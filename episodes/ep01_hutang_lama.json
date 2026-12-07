@@ -148,11 +148,9 @@
           "shot": "Wide Action Shot — Bima memberi aba-aba, 2 anak buah menerjang",
           "prompt": "Korean action webtoon wide dynamic shot in the twilight purple-indigo concrete courtyard. In the background, Bima (spiky ash-silver hair, maroon varsity jacket over black tank top, nose scar) snaps his fingers angrily, while two burly teenage thugs charge violently forward toward the foreground swinging wooden bats and fists with sharp speed lines. Sharp ink lineart, cel-shading. 100% textless.",
           "speech_bubbles": [
-            { "lines": ["HANCURKAN DIA!", "BIAR TAHU SIAPA", "PENGUASA SEKARANG!"], "cx": 265, "cy": 120, "tail": [430, 210], "font_size": 21 }
+            { "lines": ["HANCURKAN DIA!", "BIAR TAHU SIAPA", "PENGUASA SEKARANG!"], "cx": 420, "cy": 108, "tail": [585, 195], "font_size": 21 }
           ],
-          "sfx": [
-            { "text": "GRAAHH!!", "x": 690, "y": 560, "font_size": 52, "angle": -10, "fill": "#FFD6D6", "stroke_fill": "#180A10" }
-          ]
+          "sfx": []
         },
         {
           "type": "panel",
@@ -164,8 +162,8 @@
           "shot": "Impact Action — Damar melumpuhkan 2 anak buah dalam 1 detik",
           "prompt": "Explosive Korean action manhwa fight panel referencing Damar (messy jet-black hair, amber eyes, black unbuttoned bomber jacket, white tee, silver chain, white wrist tape). Damar slips inside a thug's wild swing and drives a devastating right straight punch with his taped fist straight into the first thug's jaw with radial impact shockwaves and flying sweat, while the second thug stumbles backward in shock. Twilight purple-indigo concrete courtyard lighting. Sharp ink lineart, zero text. 100% textless.",
           "sfx": [
-            { "text": "BUAGH!!", "x": 670, "y": 330, "font_size": 76, "angle": -12, "fill": "#FFF3C4", "stroke_fill": "#140D18" },
-            { "text": "BRAAK!", "x": 270, "y": 820, "font_size": 54, "angle": 8 }
+            { "text": "BUAGH!!", "x": 255, "y": 240, "font_size": 76, "angle": -12, "fill": "#FFF3C4", "stroke_fill": "#140D18" },
+            { "text": "BRAAK!", "x": 725, "y": 860, "font_size": 52, "angle": 8 }
           ]
         },
         {
@@ -178,10 +176,10 @@
           "shot": "Close Action — Bima mengayunkan pipa, Damar menahan dengan 1 tangan",
           "prompt": "Intense close-up Korean action manhwa duel panel in twilight purple-indigo courtyard. Bima (spiky ash-silver undercut hair, nose scar, maroon varsity jacket, black tank top) lunges downward swinging a rusty iron pipe with full fury, but Damar (messy black hair, amber eyes, dark bomber jacket, white taped wrists) catches the metal pipe dead-stop with one bare taped left hand, shockwave ripples radiating from the grip while Bima's eyes widen in disbelief. Sharp ink lineart. 100% textless.",
           "sfx": [
-            { "text": "GREEKK!!", "x": 470, "y": 140, "font_size": 62, "angle": -6, "fill": "#E8F0FF" }
+            { "text": "GREEKK!!", "x": 250, "y": 145, "font_size": 60, "angle": -8, "fill": "#E8F0FF" }
           ],
           "speech_bubbles": [
-            { "lines": ["A-APA?!", "TANGAN KOSONG?!"], "cx": 745, "cy": 135, "tail": [610, 240], "font_size": 22 }
+            { "lines": ["A-APA?!", "TANGAN KOSONG?!"], "cx": 255, "cy": 285, "tail": [520, 215], "font_size": 22 }
           ]
         },
         {
@@ -194,10 +192,10 @@
           "shot": "Finishing Blow — Pukulan ulu hati Damar mementalkan Bima",
           "prompt": "Brutal Korean action manhwa impact shot in twilight courtyard. Damar steps in low and buries a heavy left-hand liver punch deep into Bima's midsection; Bima doubles over gasping in agony with eyes bulging and white impact shockwaves exploding behind his back. Keep exact character designs for both Damar and Bima. Crisp cel-shading and speed lines. 100% textless.",
           "sfx": [
-            { "text": "DUUAGH!!", "x": 480, "y": 480, "font_size": 84, "angle": -10, "fill": "#FFECE6", "stroke_fill": "#140A12" }
+            { "text": "DUUAGH!!", "x": 250, "y": 165, "font_size": 84, "angle": -12, "fill": "#FFECE6", "stroke_fill": "#140A12" }
           ],
           "speech_bubbles": [
-            { "lines": ["GHHK--!!"], "cx": 760, "cy": 210, "tail": [610, 310], "font_size": 24 }
+            { "lines": ["GHHK--!!"], "cx": 785, "cy": 155, "tail": [740, 275], "font_size": 24 }
           ]
         },
         {

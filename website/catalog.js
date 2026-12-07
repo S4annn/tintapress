@@ -36,7 +36,7 @@ window.COMIC_CATALOG = {
                               "../output/ep01/ep01_page03.jpg"
                       ],
                       "pdf": "../output/ep01/blok_selatan_ep01.pdf",
-                      "art_done": 6,
+                      "art_done": 10,
                       "art_total": 12,
                       "palette": [
                               "#1a1e38",
@@ -60,7 +60,7 @@ window.COMIC_CATALOG = {
                               "../output/ep02/ep02_page03.jpg"
                       ],
                       "pdf": "../output/ep02/blok_selatan_ep02.pdf",
-                      "art_done": 0,
+                      "art_done": 1,
                       "art_total": 12,
                       "palette": [
                               "#0f1529",
@@ -84,7 +84,7 @@ window.COMIC_CATALOG = {
                               "../output/ep03/ep03_page03.jpg"
                       ],
                       "pdf": "../output/ep03/blok_selatan_ep03.pdf",
-                      "art_done": 0,
+                      "art_done": 2,
                       "art_total": 12,
                       "palette": [
                               "#0d1824",
@@ -133,7 +133,7 @@ window.COMIC_CATALOG = {
                               "../output/ep05/ep05_page04.jpg"
                       ],
                       "pdf": "../output/ep05/blok_selatan_ep05.pdf",
-                      "art_done": 0,
+                      "art_done": 1,
                       "art_total": 13,
                       "palette": [
                               "#1a1b32",

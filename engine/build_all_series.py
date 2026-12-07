@@ -13,6 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from webtoon_composer import (
     load_font,
+    fit_cover,
     draw_centered_lines,
     draw_narration_box,
     draw_nameplate,
@@ -347,7 +348,11 @@ def compile_simple_episode(series_spec, ep_spec):
 
             panel_counter += 1
             h = blk.get("height", 620)
-            p_img = make_themed_panel(PANEL_W, h, f"{ep_id}_p{panel_counter:02d}", blk["shot"], palette, accent, panel_counter)
+            real_panel_path = os.path.join(ASSETS_DIR, slug, ep_id, f"p{panel_counter:02d}.jpg")
+            if os.path.exists(real_panel_path):
+                p_img = fit_cover(Image.open(real_panel_path), PANEL_W, h, anchor_x=blk.get("anchor_x", 0.5), anchor_y=blk.get("anchor_y", 0.35))
+            else:
+                p_img = make_themed_panel(PANEL_W, h, f"{ep_id}_p{panel_counter:02d}", blk["shot"], palette, accent, panel_counter)
             draw_panel_frame(canvas, p_img, MARGIN_X, y, border_w=4)
 
             for nb in blk.get("narration", []):
@@ -694,11 +699,16 @@ def main():
         s_asset_dir = os.path.join(ASSETS_DIR, "series", slug)
         os.makedirs(s_asset_dir, exist_ok=True)
 
-        # 1. Generate bespoke graphic printshop cover (900x1200)
-        cover_img = s["cover_fn"](900, 1200)
+        # 1. Use full-color illustrated cover art if present, else fallback to graphic cover
+        real_cover_art = os.path.join(s_asset_dir, "cover_art.jpg")
         cover_path = os.path.join(s_asset_dir, "cover.jpg")
-        cover_img.save(cover_path, quality=94, subsampling=0)
-        print(f"Generated Cover: {cover_path}")
+        if os.path.exists(real_cover_art):
+            fit_cover(Image.open(real_cover_art), 900, 1200, anchor_x=0.5, anchor_y=0.3).save(cover_path, quality=94, subsampling=0)
+            print(f"Used Full-Color Cover Art: {cover_path}")
+        else:
+            cover_img = s["cover_fn"](900, 1200)
+            cover_img.save(cover_path, quality=94, subsampling=0)
+            print(f"Generated Graphic Cover: {cover_path}")
 
         # 2. Compile all 3 episodes (vertical JPG pages + downloadable PDF)
         ep_entries = []
