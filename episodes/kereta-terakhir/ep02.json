@@ -1,0 +1,108 @@
+{
+  "id": "ep02",
+  "number": 2,
+  "title": "GERBONG TANPA BAYANGAN",
+  "time_of_day": "00:14 — Di Dalam Kereta",
+  "summary": "Raka menyadari lantai di bawah kaki para penumpang benar-benar kosong tanpa bayangan—dan seorang gadis menarik lengannya.",
+  "ending_narration": [
+    "LANGKAH SEPATU BERAT TERDENGAR DARI GERBONG DEPAN.",
+    "KONDEKTUR 07 SEDANG MEMERIKSA TIKET."
+  ],
+  "next_teaser": "SELANJUTNYA: EPISODE 3 — STASIUN AKHIR",
+  "panels": [
+    {
+      "height": 620,
+      "shot": "Eerie Detail — Lantai gerbong berkedip hijau; hanya Raka yang punya bayangan",
+      "narration": [
+        {
+          "lines": [
+            "DI BAWAH LAMPU NEON YANG BERKEDIP..."
+          ],
+          "x": 56,
+          "y": 22
+        }
+      ],
+      "bubbles": [
+        {
+          "lines": [
+            "MEREKA... TIDAK PUNYA",
+            "BAYANGAN SAMA SEKALI."
+          ],
+          "cx": 710,
+          "cy": 500,
+          "tail": [
+            535,
+            390
+          ]
+        }
+      ]
+    },
+    {
+      "height": 640,
+      "shot": "Sudden Grab — Sari menarik jaket Raka menjauh dari jendela berkabut",
+      "sfx": [
+        {
+          "text": "GREP!",
+          "x": 240,
+          "y": 210,
+          "font_size": 56,
+          "angle": -10
+        }
+      ],
+      "nameplates": [
+        {
+          "title": "SARI",
+          "subtitle": [
+            "PENUMPANG GERBONG 4"
+          ],
+          "x": 900,
+          "y": 485
+        }
+      ],
+      "bubbles": [
+        {
+          "lines": [
+            "JANGAN TATAP MATA MEREKA!",
+            "TUNDUKKAN KEPALAMU SEKARANG!"
+          ],
+          "cx": 280,
+          "cy": 125,
+          "tail": [
+            430,
+            250
+          ]
+        }
+      ]
+    },
+    {
+      "height": 580,
+      "shot": "Tension — Ketukan pelan terdengar dari kaca jendela luar di tengah terowongan gelap",
+      "sfx": [
+        {
+          "text": "TOK... TOK... TOK...",
+          "x": 490,
+          "y": 240,
+          "font_size": 48,
+          "angle": -4
+        }
+      ]
+    },
+    {
+      "height": 660,
+      "shot": "Cliffhanger — Pintu penghubung gerbong bergeser terbuka, siluet Kondektur 07 muncul",
+      "bubbles": [
+        {
+          "lines": [
+            "TIKET... HARAP DISIAPKAN."
+          ],
+          "cx": 690,
+          "cy": 135,
+          "tail": [
+            510,
+            265
+          ]
+        }
+      ]
+    }
+  ]
+}

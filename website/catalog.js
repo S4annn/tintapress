@@ -25,6 +25,7 @@ window.COMIC_CATALOG = {
       genre: "Action · Urban Drama",
       tags: ["action", "drama"],
       status: "SEASON 1 AKTIF",
+      accent: "#d62828",
       cover: "../assets/ep01/p02_damar_entrance.jpg",
       banner: "../assets/ep01/p01_establishing.jpg",
       synopsis:
@@ -296,6 +297,674 @@ window.COMIC_CATALOG = {
           note: "Aset terpisah sisi kanan-bawah yang dipotong diagonal vektor di engine compositor."
         }
       ]
+    },
+    // === EXTRA_SERIES_START ===
+    {
+          "id": "kereta-terakhir",
+          "title": "KERETA TERAKHIR 00:07",
+          "tagline": "JANGAN NAIK JIKA KAU MASIH PUNYA BAYANGAN",
+          "season": "SEASON 1",
+          "genre": "Supernatural Horror · Mystery",
+          "tags": [
+                "horror",
+                "mystery"
+          ],
+          "status": "BARU · 3 EPISODE",
+          "accent": "#1e8c75",
+          "cover": "../assets/series/kereta-terakhir/cover.jpg",
+          "banner": "../assets/series/kereta-terakhir/cover.jpg",
+          "synopsis": "Setiap malam pukul 00:07, satu rangkaian KRL tua berhenti di peron kosong yang tak ada di jadwal resmi. Raka, masinis magang yang mencari kakaknya yang hilang 3 tahun lalu, nekat melangkah masuk ke gerbong yang seluruh penumpangnya tidak memiliki bayangan.",
+          "episodes": [
+                {
+                      "id": "ep01",
+                      "number": 1,
+                      "title": "PERON NOL",
+                      "time_of_day": "Tengah Malam (00:05)",
+                      "palette": [
+                            "#081414",
+                            "#1a3d3c",
+                            "#49b69b",
+                            "#d9e6e2"
+                      ],
+                      "summary": "Lampu peron berkedip hijau saat jadwal digital berubah sendiri menjadi 00:07—dan kereta tua tanpa masinis meluncur masuk.",
+                      "thumb": "../assets/series/kereta-terakhir/cover.jpg",
+                      "pages": [
+                            "../output/kereta-terakhir/ep01/ep01_page01.jpg",
+                            "../output/kereta-terakhir/ep01/ep01_page02.jpg"
+                      ],
+                      "pdf": "../output/kereta-terakhir/ep01/kereta-terakhir_ep01.pdf",
+                      "art_done": 0,
+                      "art_total": 4
+                },
+                {
+                      "id": "ep02",
+                      "number": 2,
+                      "title": "GERBONG TANPA BAYANGAN",
+                      "time_of_day": "00:14 — Di Dalam Kereta",
+                      "palette": [
+                            "#081414",
+                            "#1a3d3c",
+                            "#49b69b",
+                            "#d9e6e2"
+                      ],
+                      "summary": "Raka menyadari lantai di bawah kaki para penumpang benar-benar kosong tanpa bayangan—dan seorang gadis menarik lengannya.",
+                      "thumb": "../assets/series/kereta-terakhir/cover.jpg",
+                      "pages": [
+                            "../output/kereta-terakhir/ep02/ep02_page01.jpg",
+                            "../output/kereta-terakhir/ep02/ep02_page02.jpg"
+                      ],
+                      "pdf": "../output/kereta-terakhir/ep02/kereta-terakhir_ep02.pdf",
+                      "art_done": 0,
+                      "art_total": 4
+                },
+                {
+                      "id": "ep03",
+                      "number": 3,
+                      "title": "STASIUN AKHIR",
+                      "time_of_day": "00:29 — Menuju Lokomotif",
+                      "palette": [
+                            "#081414",
+                            "#1a3d3c",
+                            "#49b69b",
+                            "#d9e6e2"
+                      ],
+                      "summary": "Berlari menembus gerbong yang memanjang tanpa ujung, Raka menemukan suara kakaknya di ruang kemudi lokomotif.",
+                      "thumb": "../assets/series/kereta-terakhir/cover.jpg",
+                      "pages": [
+                            "../output/kereta-terakhir/ep03/ep03_page01.jpg",
+                            "../output/kereta-terakhir/ep03/ep03_page02.jpg"
+                      ],
+                      "pdf": "../output/kereta-terakhir/ep03/kereta-terakhir_ep03.pdf",
+                      "art_done": 0,
+                      "art_total": 3
+                }
+          ],
+          "characters": [
+                {
+                      "name": "RAKA",
+                      "alias": "MASINIS MAGANG // PENCARI",
+                      "sector": "PERON NOL",
+                      "age": "20 Tahun",
+                      "style": "Observasi Jalur & Senter Darurat",
+                      "quote": "Kalau Kakak masih ada di jalur ini, aku akan menjemputnya.",
+                      "debutEp": 0,
+                      "portrait": null,
+                      "debut": "PROTAGONIS",
+                      "stats": {
+                            "kekuatan": 58,
+                            "kecepatan": 74,
+                            "taktik": 86,
+                            "ketahanan": 88
+                      },
+                      "bio": "Masinis magang pendiam yang menemukan jam saku kakaknya tertinggal di dekat rel mati Stasiun Manggarai."
+                },
+                {
+                      "name": "KONDEKTUR 07",
+                      "alias": "PENJAGA GERBONG // TANPA WAJAH",
+                      "sector": "GERBONG 01",
+                      "age": "Tak Diketahui",
+                      "style": "Pemeriksa Tiket Jiwa",
+                      "quote": "Tiket pulang hanya berlaku bagi yang belum menoleh ke belakang.",
+                      "debutEp": 0,
+                      "portrait": null,
+                      "debut": "ENTITAS UTAMA",
+                      "stats": {
+                            "kekuatan": 90,
+                            "kecepatan": 82,
+                            "taktik": 94,
+                            "ketahanan": 99
+                      },
+                      "bio": "Sosok berseragam masinis tua tahun 1980-an yang muncul setiap pintu otomatis menutup tepat pukul 00:07."
+                },
+                {
+                      "name": "SARI",
+                      "alias": "PENUMPANG GERBONG 4",
+                      "sector": "GERBONG 04",
+                      "age": "19 Tahun",
+                      "style": "Ingatan Terpotong",
+                      "quote": "Jangan duduk di kursi dekat jendela, mereka suka mengetuk dari luar.",
+                      "debutEp": 1,
+                      "portrait": null,
+                      "debut": "DEBUT EP 02",
+                      "stats": {
+                            "kekuatan": 44,
+                            "kecepatan": 65,
+                            "taktik": 84,
+                            "ketahanan": 72
+                      },
+                      "bio": "Satu-satunya penumpang yang masih menyadari bahwa kereta ini tidak pernah benar-benar tiba di stasiun tujuan."
+                },
+                {
+                      "name": "BAGAS",
+                      "alias": "KAKAK RAKA // MASINIS HILANG",
+                      "sector": "LOKOMOTIF",
+                      "age": "25 Tahun",
+                      "style": "Peta Rel Bawah Tanah",
+                      "quote": "Hentikan rem darurat sebelum melewati Terowongan Kelima.",
+                      "debutEp": 2,
+                      "portrait": null,
+                      "debut": "DEBUT EP 03",
+                      "stats": {
+                            "kekuatan": 72,
+                            "kecepatan": 70,
+                            "taktik": 92,
+                            "ketahanan": 85
+                      },
+                      "bio": "Kakak Raka yang menghilang tiga tahun silam saat bertugas di shift tengah malam."
+                }
+          ]
+    },
+    {
+          "id": "neon-jakarta",
+          "title": "NEON JAKARTA 2089",
+          "tagline": "INGATANMU ADALAH BARANG SELUNDUPAN",
+          "season": "SEASON 1",
+          "genre": "Cyberpunk · Sci-Fi Action",
+          "tags": [
+                "cyberpunk",
+                "action"
+          ],
+          "status": "BARU · 3 EPISODE",
+          "accent": "#e8452c",
+          "cover": "../assets/series/neon-jakarta/cover.jpg",
+          "banner": "../assets/series/neon-jakarta/cover.jpg",
+          "synopsis": "Di bawah kubah pelindung banjir megakota Jakarta 2089, kurir memori ilegal bernama Kael ('Volt') mencuri chip kenangan terlarang milik korporasi Nusantara Grid—dan menemukan wajahnya sendiri dalam berkas proyek eksperimen yang seharusnya sudah dimusnahkan.",
+          "episodes": [
+                {
+                      "id": "ep01",
+                      "number": 1,
+                      "title": "KURIR MEMORI",
+                      "time_of_day": "22:40 — Hujan Neon",
+                      "palette": [
+                            "#0c0f1d",
+                            "#1b2240",
+                            "#ff4d2e",
+                            "#38e4d9"
+                      ],
+                      "summary": "Melompati gedung pencakar langit di bawah kubah banjir, Kael kabur dari drone Nusantara Grid dengan chip merah di tangannya.",
+                      "thumb": "../assets/series/neon-jakarta/cover.jpg",
+                      "pages": [
+                            "../output/neon-jakarta/ep01/ep01_page01.jpg",
+                            "../output/neon-jakarta/ep01/ep01_page02.jpg"
+                      ],
+                      "pdf": "../output/neon-jakarta/ep01/neon-jakarta_ep01.pdf",
+                      "art_done": 0,
+                      "art_total": 4
+                },
+                {
+                      "id": "ep02",
+                      "number": 2,
+                      "title": "SEKTOR BAWAH TANGGUL",
+                      "time_of_day": "01:15 — Pasar Gelap",
+                      "palette": [
+                            "#0c0f1d",
+                            "#1b2240",
+                            "#ff4d2e",
+                            "#38e4d9"
+                      ],
+                      "summary": "Unit pembersih Nusantara Grid dipimpin Kapten Vera mengepung pasar bawah tanggul untuk merebut paksa chip 09.",
+                      "thumb": "../assets/series/neon-jakarta/cover.jpg",
+                      "pages": [
+                            "../output/neon-jakarta/ep02/ep02_page01.jpg",
+                            "../output/neon-jakarta/ep02/ep02_page02.jpg"
+                      ],
+                      "pdf": "../output/neon-jakarta/ep02/neon-jakarta_ep02.pdf",
+                      "art_done": 0,
+                      "art_total": 3
+                },
+                {
+                      "id": "ep03",
+                      "number": 3,
+                      "title": "PROTOKOL HANTU",
+                      "time_of_day": "03:00 — Menara Kubah",
+                      "palette": [
+                            "#0c0f1d",
+                            "#1b2240",
+                            "#ff4d2e",
+                            "#38e4d9"
+                      ],
+                      "summary": "Kael mengaktifkan cadangan memori di dalam chip 09—membuka kembali kemampuan bertarung yang lama terkunci di otaknya.",
+                      "thumb": "../assets/series/neon-jakarta/cover.jpg",
+                      "pages": [
+                            "../output/neon-jakarta/ep03/ep03_page01.jpg",
+                            "../output/neon-jakarta/ep03/ep03_page02.jpg"
+                      ],
+                      "pdf": "../output/neon-jakarta/ep03/neon-jakarta_ep03.pdf",
+                      "art_done": 0,
+                      "art_total": 3
+                }
+          ],
+          "characters": [
+                {
+                      "name": "KAEL",
+                      "alias": "KURIR MEMORI // VOLT",
+                      "sector": "SEKTOR TANGGUL",
+                      "age": "21 Tahun",
+                      "style": "Parkour Cyber-Frame & Taser Glove",
+                      "quote": "Di kota ini, nyawa murah—yang mahal cuma kebenaran.",
+                      "debutEp": 0,
+                      "portrait": null,
+                      "debut": "PROTAGONIS",
+                      "stats": {
+                            "kekuatan": 78,
+                            "kecepatan": 95,
+                            "taktik": 84,
+                            "ketahanan": 80
+                      },
+                      "bio": "Kurir data bawah tanah dengan implan refleks optik murah yang berlari di atas atap menara hujan asam."
+                },
+                {
+                      "name": "MIRA",
+                      "alias": "PERETAS SINYAL // ECHO",
+                      "sector": "PASAR GLODOK 2.0",
+                      "age": "19 Tahun",
+                      "style": "Drone Jammer & Dekripsi Neural",
+                      "quote": "Chip yang kau curi itu bukan data bank, Kael. Itu namamu.",
+                      "debutEp": 0,
+                      "portrait": null,
+                      "debut": "PARTNER",
+                      "stats": {
+                            "kekuatan": 48,
+                            "kecepatan": 76,
+                            "taktik": 97,
+                            "ketahanan": 64
+                      },
+                      "bio": "Teknisi peretas dari pasar gelap elektronik bawah tanggul yang memandu Kael lewat kanal radio terenkripsi."
+                },
+                {
+                      "name": "KAPTEN VERA",
+                      "alias": "EKSEKUTOR NUSANTARA GRID",
+                      "sector": "MENARA KUBAH",
+                      "age": "28 Tahun",
+                      "style": "Exo-Blade & Drone Pemburu",
+                      "quote": "Aset hilang nomor 09 harus kembali—utuh atau dalam bentuk chip.",
+                      "debutEp": 1,
+                      "portrait": null,
+                      "debut": "ANTAGONIS",
+                      "stats": {
+                            "kekuatan": 92,
+                            "kecepatan": 90,
+                            "taktik": 88,
+                            "ketahanan": 91
+                      },
+                      "bio": "Komandan unit pembersih korporasi yang tak pernah gagal melacak buronan di seluruh 40 lantai kota."
+                }
+          ]
+    },
+    {
+          "id": "warung-kopi",
+          "title": "WARUNG KOPI PUKUL TIGA",
+          "tagline": "SECANGKIR KOPI UNTUK SATU PENYESALAN",
+          "season": "SEASON 1",
+          "genre": "Slice of Life · Healing Drama",
+          "tags": [
+                "slice-of-life",
+                "drama"
+          ],
+          "status": "BARU · 3 EPISODE",
+          "accent": "#b86b24",
+          "cover": "../assets/series/warung-kopi/cover.jpg",
+          "banner": "../assets/series/warung-kopi/cover.jpg",
+          "synopsis": "Di sudut gang sempit Yogyakarta, sebuah warung kopi kecil hanya buka dari tengah malam sampai subuh. Bapak Sena dan cucunya Laras memberi secangkir kopi tubruk gratis bagi siapa pun yang mau menuliskan satu penyesalan di buku catatan warung.",
+          "episodes": [
+                {
+                      "id": "ep01",
+                      "number": 1,
+                      "title": "TAMU PERTAMA",
+                      "time_of_day": "01:10 — Gang Yogyakarta",
+                      "palette": [
+                            "#1f1611",
+                            "#523627",
+                            "#d9934c",
+                            "#f7e3c6"
+                      ],
+                      "summary": "Seorang pekerja kantoran yang baru kehilangan pekerjaannya tersesat masuk ke warung kecil berbau kopi arang.",
+                      "thumb": "../assets/series/warung-kopi/cover.jpg",
+                      "pages": [
+                            "../output/warung-kopi/ep01/ep01_page01.jpg",
+                            "../output/warung-kopi/ep01/ep01_page02.jpg"
+                      ],
+                      "pdf": "../output/warung-kopi/ep01/warung-kopi_ep01.pdf",
+                      "art_done": 0,
+                      "art_total": 3
+                },
+                {
+                      "id": "ep02",
+                      "number": 2,
+                      "title": "HUJAN DI ATAS CANGKIR",
+                      "time_of_day": "02:45 — Gerimis Subuh",
+                      "palette": [
+                            "#1f1611",
+                            "#523627",
+                            "#d9934c",
+                            "#f7e3c6"
+                      ],
+                      "summary": "Dua musisi jalanan yang berselisih paham berteduh di warung yang sama—dan menemukan sketsa lama mereka di dinding.",
+                      "thumb": "../assets/series/warung-kopi/cover.jpg",
+                      "pages": [
+                            "../output/warung-kopi/ep02/ep02_page01.jpg",
+                            "../output/warung-kopi/ep02/ep02_page02.jpg"
+                      ],
+                      "pdf": "../output/warung-kopi/ep02/warung-kopi_ep02.pdf",
+                      "art_done": 0,
+                      "art_total": 2
+                },
+                {
+                      "id": "ep03",
+                      "number": 3,
+                      "title": "SURAT UNTUK BESOK",
+                      "time_of_day": "04:50 — Menjelang Pagi",
+                      "palette": [
+                            "#1f1611",
+                            "#523627",
+                            "#d9934c",
+                            "#f7e3c6"
+                      ],
+                      "summary": "Saat warung hendak tutup, Laras menemukan halaman pertama buku catatan yang ternyata ditulis sendiri oleh kakeknya bertahun lalu.",
+                      "thumb": "../assets/series/warung-kopi/cover.jpg",
+                      "pages": [
+                            "../output/warung-kopi/ep03/ep03_page01.jpg",
+                            "../output/warung-kopi/ep03/ep03_page02.jpg"
+                      ],
+                      "pdf": "../output/warung-kopi/ep03/warung-kopi_ep03.pdf",
+                      "art_done": 0,
+                      "art_total": 2
+                }
+          ],
+          "characters": [
+                {
+                      "name": "PAK SENA",
+                      "alias": "PERACIK KOPI // PENJAGA BUKU",
+                      "sector": "GANG SELATAN YOGYA",
+                      "age": "67 Tahun",
+                      "style": "Kopi Tubruk Arang & Pendengar Sunyi",
+                      "quote": "Kopi yang pahit tidak dibuat untuk dibuang, Nak. Cukup diminum pelan-pelan.",
+                      "debutEp": 0,
+                      "portrait": null,
+                      "debut": "PROTAGONIS",
+                      "stats": {
+                            "kekuatan": 40,
+                            "kecepatan": 45,
+                            "taktik": 90,
+                            "ketahanan": 94
+                      },
+                      "bio": "Pensiunan penyair yang membuka warung kopi tengah malam sejak istrinya berpulang."
+                },
+                {
+                      "name": "LARAS",
+                      "alias": "CUCU PAK SENA // ILUSTRATOR",
+                      "sector": "MEJA KAYU",
+                      "age": "21 Tahun",
+                      "style": "Sketsa Pensil & Teh Jahe",
+                      "quote": "Setiap tamu selalu pulang dengan bahu sedikit lebih ringan.",
+                      "debutEp": 0,
+                      "portrait": null,
+                      "debut": "CO-PROTAGONIS",
+                      "stats": {
+                            "kekuatan": 42,
+                            "kecepatan": 60,
+                            "taktik": 85,
+                            "ketahanan": 82
+                      },
+                      "bio": "Mahasiswi seni yang membantu kakeknya sambil diam-diam menggambar potret kecil para tamu malam."
+                }
+          ]
+    },
+    {
+          "id": "pedang-tanah-merah",
+          "title": "PEDANG TANAH MERAH",
+          "tagline": "DI BAWAH KABUT BESI, SATU BILAH MENENTUKAN TAKDIR",
+          "season": "SEASON 1",
+          "genre": "Historical Silat · Fantasy Action",
+          "tags": [
+                "fantasy",
+                "action"
+          ],
+          "status": "BARU · 3 EPISODE",
+          "accent": "#b3261e",
+          "cover": "../assets/series/pedang-tanah-merah/cover.jpg",
+          "banner": "../assets/series/pedang-tanah-merah/cover.jpg",
+          "synopsis": "Di era kerajaan Nusantara kuno yang terbelah oleh perang kabut besi, pendekar bayaran bermata satu bernama Surya mengawal gulungan peta pusaka menuju Gunung Api—dikejar tujuh panglima bayangan Laskar Gading.",
+          "episodes": [
+                {
+                      "id": "ep01",
+                      "number": 1,
+                      "title": "SUMPAH BESI",
+                      "time_of_day": "Senja Vulkanik",
+                      "palette": [
+                            "#1a0e0e",
+                            "#6e1d1d",
+                            "#d49a3a",
+                            "#f2dfc4"
+                      ],
+                      "summary": "Di kedai pinggir jurang berdebu merah, Surya menerima keping emas terakhir dari Kirana tepat saat pasukan berkuda Laskar Gading tiba.",
+                      "thumb": "../assets/series/pedang-tanah-merah/cover.jpg",
+                      "pages": [
+                            "../output/pedang-tanah-merah/ep01/ep01_page01.jpg",
+                            "../output/pedang-tanah-merah/ep01/ep01_page02.jpg"
+                      ],
+                      "pdf": "../output/pedang-tanah-merah/ep01/pedang-tanah-merah_ep01.pdf",
+                      "art_done": 0,
+                      "art_total": 3
+                },
+                {
+                      "id": "ep02",
+                      "number": 2,
+                      "title": "PENYERGAPAN LEMBAH KABUT",
+                      "time_of_day": "Malam Berkabut",
+                      "palette": [
+                            "#1a0e0e",
+                            "#6e1d1d",
+                            "#d49a3a",
+                            "#f2dfc4"
+                      ],
+                      "summary": "Di jembatan gantung yang bergoyang di atas jurang, anak panah Kirana dan bilah Surya membuka jalan dari sergapan pemanah bayangan.",
+                      "thumb": "../assets/series/pedang-tanah-merah/cover.jpg",
+                      "pages": [
+                            "../output/pedang-tanah-merah/ep02/ep02_page01.jpg",
+                            "../output/pedang-tanah-merah/ep02/ep02_page02.jpg"
+                      ],
+                      "pdf": "../output/pedang-tanah-merah/ep02/pedang-tanah-merah_ep02.pdf",
+                      "art_done": 0,
+                      "art_total": 2
+                },
+                {
+                      "id": "ep03",
+                      "number": 3,
+                      "title": "PANGLIMA KEENAM",
+                      "time_of_day": "Dini Hari — Jurang Batu",
+                      "palette": [
+                            "#1a0e0e",
+                            "#6e1d1d",
+                            "#d49a3a",
+                            "#f2dfc4"
+                      ],
+                      "summary": "Duel silat jarak dekat melawan tombak panjang Senopati Kala—Surya mematahkan gagang tombak dengan jurus Langkah Kabut.",
+                      "thumb": "../assets/series/pedang-tanah-merah/cover.jpg",
+                      "pages": [
+                            "../output/pedang-tanah-merah/ep03/ep03_page01.jpg",
+                            "../output/pedang-tanah-merah/ep03/ep03_page02.jpg"
+                      ],
+                      "pdf": "../output/pedang-tanah-merah/ep03/pedang-tanah-merah_ep03.pdf",
+                      "art_done": 0,
+                      "art_total": 2
+                }
+          ],
+          "characters": [
+                {
+                      "name": "SURYA",
+                      "alias": "PENDEKAR MATA SATU // TANAH MERAH",
+                      "sector": "LEMBAH VULKANIK",
+                      "age": "26 Tahun",
+                      "style": "Silat Golok Ganda & Langkah Kabut",
+                      "quote": "Bilahku tidak memilih tuan—hanya memilih janji yang sudah kuucap.",
+                      "debutEp": 0,
+                      "portrait": null,
+                      "debut": "PROTAGONIS",
+                      "stats": {
+                            "kekuatan": 91,
+                            "kecepatan": 89,
+                            "taktik": 85,
+                            "ketahanan": 94
+                      },
+                      "bio": "Mantan pengawal istana yang kehilangan satu mata saat melindungi warga desa dari pembakaran Laskar Gading."
+                },
+                {
+                      "name": "KIRANA",
+                      "alias": "PEWARIS PETA PUSAKA",
+                      "sector": "GUNUNG API",
+                      "age": "18 Tahun",
+                      "style": "Panah Bambu & Ramuan Hutan",
+                      "quote": "Kalau peta ini jatuh ke tangan mereka, seluruh lembah akan jadi abu.",
+                      "debutEp": 0,
+                      "portrait": null,
+                      "debut": "CO-PROTAGONIS",
+                      "stats": {
+                            "kekuatan": 56,
+                            "kecepatan": 84,
+                            "taktik": 90,
+                            "ketahanan": 74
+                      },
+                      "bio": "Penjaga terakhir arsip batu keramat yang menyewa Surya untuk menembus kepungan tujuh panglima."
+                },
+                {
+                      "name": "SENOPATI KALA",
+                      "alias": "PANGLIMA KEENAM // LASKAR GADING",
+                      "sector": "GERBANG KABUT",
+                      "age": "32 Tahun",
+                      "style": "Tombak Panjang & Hantaman Gempa",
+                      "quote": "Seorang pengkhianat bermata satu berani menghadang Laskar Gading?",
+                      "debutEp": 1,
+                      "portrait": null,
+                      "debut": "ANTAGONIS",
+                      "stats": {
+                            "kekuatan": 96,
+                            "kecepatan": 79,
+                            "taktik": 82,
+                            "ketahanan": 93
+                      },
+                      "bio": "Panglima raksasa berzirah gading yang memburu Surya di sepanjang jembatan gantung Lembah Kabut."
+                }
+          ]
+    },
+    {
+          "id": "meja-no-9",
+          "title": "MEJA NO. 9",
+          "tagline": "SATU KEBOHONGAN, SATU KURSI KOSONG",
+          "season": "SEASON 1",
+          "genre": "Psychological Thriller · Mind Game",
+          "tags": [
+                "thriller",
+                "mystery"
+          ],
+          "status": "BARU · 3 EPISODE",
+          "accent": "#9e1b32",
+          "cover": "../assets/series/meja-no-9/cover.jpg",
+          "banner": "../assets/series/meja-no-9/cover.jpg",
+          "synopsis": "Di akademi elit berasrama, sembilan siswa terpilih diundang ke ruang bawah tanah Meja No. 9 untuk permainan deduksi berhadiah beasiswa penuh—dan pengusiran permanen bagi yang kalah. Nadia, siswi pendiam bangku belakang, ternyata sudah membaca seluruh trik sejak kartu pertama dibagikan.",
+          "episodes": [
+                {
+                      "id": "ep01",
+                      "number": 1,
+                      "title": "KARTU PERTAMA",
+                      "time_of_day": "21:00 — Ruang Bawah Tanah",
+                      "palette": [
+                            "#110f14",
+                            "#381722",
+                            "#c92a3e",
+                            "#f3ece2"
+                      ],
+                      "summary": "Sembilan amplop merah terbuka di atas meja bundar. Dion langsung membentuk aliansi mayoritas untuk menyingkirkan Nadia di ronde pertama.",
+                      "thumb": "../assets/series/meja-no-9/cover.jpg",
+                      "pages": [
+                            "../output/meja-no-9/ep01/ep01_page01.jpg",
+                            "../output/meja-no-9/ep01/ep01_page02.jpg"
+                      ],
+                      "pdf": "../output/meja-no-9/ep01/meja-no-9_ep01.pdf",
+                      "art_done": 0,
+                      "art_total": 3
+                },
+                {
+                      "id": "ep02",
+                      "number": 2,
+                      "title": "ALIBI YANG RETAK",
+                      "time_of_day": "21:45 — Ronde Kedua",
+                      "palette": [
+                            "#110f14",
+                            "#381722",
+                            "#c92a3e",
+                            "#f3ece2"
+                      ],
+                      "summary": "Nadia membongkar kode ketukan jari rahasia antara Dion dan kursi nomor 4, memicu kepanikan di seluruh meja.",
+                      "thumb": "../assets/series/meja-no-9/cover.jpg",
+                      "pages": [
+                            "../output/meja-no-9/ep02/ep02_page01.jpg",
+                            "../output/meja-no-9/ep02/ep02_page02.jpg"
+                      ],
+                      "pdf": "../output/meja-no-9/ep02/meja-no-9_ep02.pdf",
+                      "art_done": 0,
+                      "art_total": 2
+                },
+                {
+                      "id": "ep03",
+                      "number": 3,
+                      "title": "SKAKMAT",
+                      "time_of_day": "22:30 — Ronde Penentuan",
+                      "palette": [
+                            "#110f14",
+                            "#381722",
+                            "#c92a3e",
+                            "#f3ece2"
+                      ],
+                      "summary": "Tersisa hanya Nadia dan Dion. Dengan satu pertukaran kartu terakhir, Nadia membalik seluruh papan dan menuntut jawaban siapa pendiri Meja No. 9.",
+                      "thumb": "../assets/series/meja-no-9/cover.jpg",
+                      "pages": [
+                            "../output/meja-no-9/ep03/ep03_page01.jpg",
+                            "../output/meja-no-9/ep03/ep03_page02.jpg"
+                      ],
+                      "pdf": "../output/meja-no-9/ep03/meja-no-9_ep03.pdf",
+                      "art_done": 0,
+                      "art_total": 2
+                }
+          ],
+          "characters": [
+                {
+                      "name": "NADIA",
+                      "alias": "KURSI NO. 9 // PENGAMAT",
+                      "sector": "BANGKU BELAKANG",
+                      "age": "17 Tahun",
+                      "style": "Membaca Mikro-Ekspresi & Probabilitas",
+                      "quote": "Orang yang paling keras menuduh biasanya memegang kartu terburuk.",
+                      "debutEp": 0,
+                      "portrait": null,
+                      "debut": "PROTAGONIS",
+                      "stats": {
+                            "kekuatan": 40,
+                            "kecepatan": 64,
+                            "taktik": 99,
+                            "ketahanan": 86
+                      },
+                      "bio": "Siswi beasiswa pendiam yang mengamati pola taruhan akademi selama satu tahun penuh sebelum menerima undangan."
+                },
+                {
+                      "name": "DION",
+                      "alias": "KETUA OSIS // KURSI NO. 1",
+                      "sector": "DEWAN SISWA",
+                      "age": "18 Tahun",
+                      "style": "Manipulasi Aliansi & Gertakan",
+                      "quote": "Aturan di meja ini sederhana: mayoritas selalu benar.",
+                      "debutEp": 0,
+                      "portrait": null,
+                      "debut": "RIVAL UTAMA",
+                      "stats": {
+                            "kekuatan": 65,
+                            "kecepatan": 72,
+                            "taktik": 93,
+                            "ketahanan": 80
+                      },
+                      "bio": "Juara debat akademi yang tak pernah kalah di Meja No. 9 selama tiga semester berturut-turut."
+                }
+          ]
     }
   ]
 };

@@ -1,0 +1,81 @@
+{
+  "id": "ep02",
+  "number": 2,
+  "title": "SEKTOR BAWAH TANGGUL",
+  "time_of_day": "01:15 — Pasar Gelap",
+  "summary": "Unit pembersih Nusantara Grid dipimpin Kapten Vera mengepung pasar bawah tanggul untuk merebut paksa chip 09.",
+  "ending_narration": [
+    "SARUNG TANGAN VOLT MENYALA BIRU.",
+    "DUEL DI ATAS JEMBATAN KACA DIMULAI."
+  ],
+  "next_teaser": "SELANJUTNYA: EPISODE 3 — PROTOKOL HANTU",
+  "panels": [
+    {
+      "height": 620,
+      "shot": "Ambush — Kapten Vera mendarat dari helikopter senyap ke tengah pasar neon",
+      "sfx": [
+        {
+          "text": "KRAAASH!!",
+          "x": 490,
+          "y": 240,
+          "font_size": 74,
+          "angle": -9
+        }
+      ],
+      "nameplates": [
+        {
+          "title": "VERA",
+          "subtitle": [
+            "EKSEKUTOR GRID"
+          ],
+          "x": 58,
+          "y": 470,
+          "align": "left"
+        }
+      ]
+    },
+    {
+      "height": 640,
+      "shot": "Confrontation — Pedang plasma Vera menyala di depan Kael yang melindungi Mira",
+      "bubbles": [
+        {
+          "lines": [
+            "SERAHKAN CHIP 09.",
+            "KAU CUMA BARANG RUSAK",
+            "YANG LUPA PULANG."
+          ],
+          "cx": 280,
+          "cy": 135,
+          "tail": [
+            440,
+            265
+          ]
+        },
+        {
+          "lines": [
+            "COBA AMBIL SENDIRI."
+          ],
+          "cx": 725,
+          "cy": 525,
+          "tail": [
+            565,
+            410
+          ]
+        }
+      ]
+    },
+    {
+      "height": 660,
+      "shot": "Action Clash — Sarung tangan kejut Kael menahan bilah cyber Vera memercikkan petir",
+      "sfx": [
+        {
+          "text": "ZZZAAAP!!",
+          "x": 470,
+          "y": 310,
+          "font_size": 78,
+          "angle": -11
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "ep03",
+  "number": 3,
+  "title": "SKAKMAT",
+  "time_of_day": "22:30 — Ronde Penentuan",
+  "summary": "Tersisa hanya Nadia dan Dion. Dengan satu pertukaran kartu terakhir, Nadia membalik seluruh papan dan menuntut jawaban siapa pendiri Meja No. 9.",
+  "ending_narration": [
+    "KARTU TERAKHIR TERBUKA: IX WAJIK.",
+    "PERMAINAN SEBENARNYA BARU DIMULAI."
+  ],
+  "next_teaser": "ARC BERIKUTNYA SEGERA HADIR DI TINTA PRESS",
+  "panels": [
+    {
+      "height": 640,
+      "shot": "Final Standoff — Nadia dan Dion saling menatap tajam melintasi meja merah",
+      "bubbles": [
+        {
+          "lines": [
+            "KAU SUDAH KALAH, DION.",
+            "SEKARANG KATAKAN... SIAPA",
+            "YANG DUDUK DI BALIK KACA ITU?"
+          ],
+          "cx": 290,
+          "cy": 140,
+          "tail": [
+            450,
+            270
+          ]
+        }
+      ]
+    },
+    {
+      "type": "black_pause",
+      "height": 165,
+      "text": "SKAKMAT."
+    },
+    {
+      "height": 600,
+      "shot": "Cliffhanger — Di balik cermin satu arah, seorang pria bertepuk tangan pelan",
+      "narration": [
+        {
+          "lines": [
+            "SELAMAT DATANG DI BABAK KEDUA, KURSI NOMOR SEMBILAN."
+          ],
+          "x": 480,
+          "y": 505,
+          "align": "center"
+        }
+      ]
+    }
+  ]
+}

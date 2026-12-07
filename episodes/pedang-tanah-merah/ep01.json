@@ -1,0 +1,69 @@
+{
+  "id": "ep01",
+  "number": 1,
+  "title": "SUMPAH BESI",
+  "time_of_day": "Senja Vulkanik",
+  "summary": "Di kedai pinggir jurang berdebu merah, Surya menerima keping emas terakhir dari Kirana tepat saat pasukan berkuda Laskar Gading tiba.",
+  "ending_narration": [
+    "GOLOK TANAH MERAH TERHUNUS.",
+    "TUJUH PANGLIMA AKAN TAHU IA MASIH HIDUP."
+  ],
+  "next_teaser": "SELANJUTNYA: EPISODE 2 — PENYERGAPAN LEMBAH KABUT",
+  "panels": [
+    {
+      "height": 560,
+      "shot": "Epic Landscape — Gunung Api berasap di balik langit merah darah, pengelana berjalan sendiri",
+      "narration": [
+        {
+          "lines": [
+            "KETIKA KERAJAAN RUNTUH, HANYA BESI YANG MASIH SETIA."
+          ],
+          "x": 56,
+          "y": -18
+        }
+      ]
+    },
+    {
+      "height": 680,
+      "shot": "Hero Reveal — Surya menaruh cangkir bambu dan menyentuh gagang golok usangnya",
+      "nameplates": [
+        {
+          "title": "SURYA",
+          "subtitle": [
+            "PENDEKAR TANAH MERAH"
+          ],
+          "x": 900,
+          "y": 515
+        }
+      ],
+      "bubbles": [
+        {
+          "lines": [
+            "DUA PULUH PASUKAN DI LUAR.",
+            "BAYARANMU TIDAK CUKUP",
+            "UNTUK INI, NONA."
+          ],
+          "cx": 270,
+          "cy": 135,
+          "tail": [
+            435,
+            265
+          ]
+        }
+      ]
+    },
+    {
+      "height": 640,
+      "shot": "Clash Action — Surya menebas tiga tombak sekaligus dalam satu tarikan kilat",
+      "sfx": [
+        {
+          "text": "TRAAAANG!!",
+          "x": 490,
+          "y": 240,
+          "font_size": 78,
+          "angle": -11
+        }
+      ]
+    }
+  ]
+}

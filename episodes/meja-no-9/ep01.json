@@ -1,0 +1,86 @@
+{
+  "id": "ep01",
+  "number": 1,
+  "title": "KARTU PERTAMA",
+  "time_of_day": "21:00 — Ruang Bawah Tanah",
+  "summary": "Sembilan amplop merah terbuka di atas meja bundar. Dion langsung membentuk aliansi mayoritas untuk menyingkirkan Nadia di ronde pertama.",
+  "ending_narration": [
+    "NADIA MENYIMPAN KARTUNYA TERBALIK.",
+    "“KALIAN SALAH MENGHITUNG SATU KARTU.”"
+  ],
+  "next_teaser": "SELANJUTNYA: EPISODE 2 — ALIBI YANG RETAK",
+  "panels": [
+    {
+      "height": 540,
+      "shot": "Noir Establishing — Lampu gantung tunggal menyorot meja bundar merah dengan 9 kursi",
+      "narration": [
+        {
+          "lines": [
+            "SEMBILAN SISWA. SATU PEMENANG. TIDAK ADA ATURAN TENTANG KEJUJURAN."
+          ],
+          "x": 56,
+          "y": -18
+        }
+      ]
+    },
+    {
+      "height": 660,
+      "shot": "Character Intro — Dion mengetuk meja sambil tersenyum penuh percaya diri",
+      "nameplates": [
+        {
+          "title": "DION",
+          "subtitle": [
+            "KURSI NO. 1 // KETUA OSIS"
+          ],
+          "x": 58,
+          "y": 500,
+          "align": "left"
+        }
+      ],
+      "bubbles": [
+        {
+          "lines": [
+            "MARI KITA SINGKIRKAN",
+            "YANG PALING PENDIAM DULU.",
+            "SETUJU, SEMUANYA?"
+          ],
+          "cx": 700,
+          "cy": 140,
+          "tail": [
+            525,
+            275
+          ]
+        }
+      ]
+    },
+    {
+      "height": 660,
+      "shot": "Sharp Counter — Nadia mengangkat tatapannya tenang, jari mengetuk kartu berangka IX",
+      "nameplates": [
+        {
+          "title": "NADIA",
+          "subtitle": [
+            "KURSI NO. 9 // PENGAMAT"
+          ],
+          "x": 900,
+          "y": 500
+        }
+      ],
+      "bubbles": [
+        {
+          "lines": [
+            "MENARIK. TAPI KARTU DI TANGANMU",
+            "BARU SAJA MEMBONGKAR",
+            "KEBOHONGANMU SENDIRI."
+          ],
+          "cx": 280,
+          "cy": 140,
+          "tail": [
+            450,
+            275
+          ]
+        }
+      ]
+    }
+  ]
+}

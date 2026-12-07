@@ -1,0 +1,94 @@
+{
+  "id": "ep01",
+  "number": 1,
+  "title": "TAMU PERTAMA",
+  "time_of_day": "01:10 — Gang Yogyakarta",
+  "summary": "Seorang pekerja kantoran yang baru kehilangan pekerjaannya tersesat masuk ke warung kecil berbau kopi arang.",
+  "ending_narration": [
+    "DI BUKU CATATAN TUA, SATU KALIMAT BARU TERTULIS.",
+    "“AKU LUPA KAPAN TERAKHIR KALI PULANG.”"
+  ],
+  "next_teaser": "SELANJUTNYA: EPISODE 2 — HUJAN DI ATAS CANGKIR",
+  "panels": [
+    {
+      "height": 540,
+      "shot": "Warm Establishing — Lentera kuning menyala hangat di ujung gang batu yang lengang",
+      "narration": [
+        {
+          "lines": [
+            "PADA JAM TIGA PAGI, KOTA TERASA TERLALU LUAS UNTUK SENDIRIAN."
+          ],
+          "x": 56,
+          "y": -18
+        }
+      ]
+    },
+    {
+      "height": 640,
+      "shot": "Cozy Interior — Pak Sena menyeduh kopi tubruk dengan air mendidih perlahan",
+      "sfx": [
+        {
+          "text": "SHHHH...",
+          "x": 230,
+          "y": 460,
+          "font_size": 44,
+          "angle": -4
+        }
+      ],
+      "nameplates": [
+        {
+          "title": "PAK SENA",
+          "subtitle": [
+            "PERACIK WARUNG PUKUL TIGA"
+          ],
+          "x": 900,
+          "y": 485
+        }
+      ],
+      "bubbles": [
+        {
+          "lines": [
+            "DUDUKLAH, NAK.",
+            "MALAM INI DINGIN SEKALI."
+          ],
+          "cx": 270,
+          "cy": 135,
+          "tail": [
+            430,
+            260
+          ]
+        }
+      ]
+    },
+    {
+      "height": 620,
+      "shot": "Emotional Beat — Tamu menatap uap kopi yang naik sambil memegang pulpen",
+      "bubbles": [
+        {
+          "lines": [
+            "KALAU SAYA TULIS PENYESALAN",
+            "DI BUKU INI... BENAR GRATIS?"
+          ],
+          "cx": 700,
+          "cy": 135,
+          "tail": [
+            520,
+            265
+          ]
+        },
+        {
+          "lines": [
+            "GRATIS. ASAL KAU HABISKAN",
+            "SELAGI HANGAT."
+          ],
+          "cx": 265,
+          "cy": 500,
+          "tail": [
+            425,
+            390
+          ]
+        }
+      ]
+    }
+  ]
+}

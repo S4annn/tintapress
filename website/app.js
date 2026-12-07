@@ -23,6 +23,7 @@
     activeSectorId: "utara",
     epFilter: "all",
     shelfFilter: "all",
+    shelfSort: "default",
     readerOpen: false,
     readerMode: "scroll", // 'scroll' | 'flip'
     flipPageIdx: 0,
@@ -137,13 +138,64 @@
     persist();
   });
 
-  // ==================== HERO & TIMELINE ====================
+  // ==================== SERIES RIBBON & HERO & TIMELINE ====================
+  function selectSeries(idx) {
+    const all = getAllSeries();
+    if (!all.length) return;
+    state.activeSeriesIdx = (idx + all.length) % all.length;
+    state.epFilter = "all";
+    $("episode-filters").querySelectorAll(".filter-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.epFilter === "all");
+    });
+    renderAllHome();
+  }
+
+  function renderSeriesRibbon() {
+    const ribbon = $("series-ribbon");
+    if (!ribbon) return;
+    const all = getAllSeries();
+    ribbon.innerHTML = all
+      .map((s, i) => {
+        const dotCol = s.accent || "#d62828";
+        return `
+          <button type="button" class="ribbon-tab ${i === state.activeSeriesIdx ? "active" : ""}" data-ribbon-idx="${i}">
+            <span class="ribbon-dot" style="background:${dotCol}"></span>
+            <span>${pad2(i + 1)} · ${s.title}</span>
+          </button>
+        `;
+      })
+      .join("");
+    ribbon.querySelectorAll("[data-ribbon-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => selectSeries(Number(btn.dataset.ribbonIdx)));
+    });
+  }
+
   function renderHero() {
     const s = getActiveSeries();
+    const all = getAllSeries();
     if (!s) return;
+
+    // Apply subtle adaptive series accent color
+    document.documentElement.style.setProperty("--red", s.accent || "#d62828");
+
+    $("hero-spine-num").textContent = `SERI NO. ${pad2(state.activeSeriesIdx + 1)}`;
+    $("hero-spine-genre").textContent = (s.genre || "KOMIK").split("·")[0].trim().toUpperCase();
+    $("hero-spine-season").textContent = s.season || "SEASON 1";
+    $("hero-stamp-top").textContent = s.isLocal ? "LOKAL" : "SERIAL AKTIF";
+    $("hero-stamp-num").textContent = `${pad2(state.activeSeriesIdx + 1)}/${pad2(all.length)}`;
+    $("hero-pager-count").textContent = `${pad2(state.activeSeriesIdx + 1)} / ${pad2(all.length)}`;
+
     $("hero-title").textContent = s.title;
-    $("hero-poster-img").src = s.cover;
-    $("hero-poster-img").alt = `Poster ${s.title}`;
+    $("hero-tagline").textContent = s.tagline || s.genre || "SERIAL ORISINAL TINTA PRESS";
+    $("hero-synopsis").textContent = s.synopsis || "";
+    $("hero-genre-val").textContent = s.genre || "Komik Orisinal";
+    $("hero-status-val").textContent = s.status || "AKTIF";
+    $("hero-ep-tag").textContent = `${s.episodes.length} EPISODE · VERTICAL SCROLL + PDF`;
+
+    if (s.cover) {
+      $("hero-poster-img").src = s.cover;
+      $("hero-poster-img").alt = `Poster ${s.title}`;
+    }
 
     const totalPanels = s.episodes.reduce((acc, e) => acc + (e.art_total || e.pages.length), 0);
     const totalPages = s.episodes.reduce((acc, e) => acc + e.pages.length, 0);
@@ -160,14 +212,14 @@
   }
 
   function renderTimeline() {
-    const s = getPrimarySeries();
+    const s = getActiveSeries();
     const el = $("timeline-strip");
     if (!s || !el) return;
     el.innerHTML = s.episodes
       .map(
         (ep, idx) => `
         <button type="button" class="timeline-cell" data-tl-ep="${idx}">
-          <span class="tl-time">EP ${pad2(ep.number)} · ${ep.time_of_day}</span>
+          <span class="tl-time">EP ${pad2(ep.number)} · ${ep.time_of_day || "Episode"}</span>
           <span class="tl-title">${ep.title}</span>
           <div class="palette-dots">
             ${(ep.palette || []).map((c) => `<span class="palette-dot" style="background:${c}"></span>`).join("")}
@@ -177,7 +229,7 @@
       )
       .join("");
     el.querySelectorAll("[data-tl-ep]").forEach((btn) => {
-      btn.addEventListener("click", () => openReader(0, Number(btn.dataset.tlEp)));
+      btn.addEventListener("click", () => openReader(state.activeSeriesIdx, Number(btn.dataset.tlEp)));
     });
   }
 
@@ -345,11 +397,16 @@
 
   // ==================== CHARACTER DOSSIER & DATABOOK MODAL ====================
   function renderDossier() {
-    const s = getPrimarySeries();
+    const s = getActiveSeries();
     const grid = $("dossier-grid");
-    if (!s || !s.characters) return;
+    const chars = (s && s.characters && s.characters.length) ? s.characters : (getPrimarySeries().characters || []);
+    const ownerSeries = (s && s.characters && s.characters.length) ? s : getPrimarySeries();
+    const ownerIdx = (s && s.characters && s.characters.length) ? state.activeSeriesIdx : 0;
 
-    grid.innerHTML = s.characters
+    $("dossier-kicker").textContent = `DOSSIER KARAKTER // ${ownerSeries.title}`;
+    $("dossier-title").textContent = `TOKOH & DATABOOK — ${ownerSeries.title}`;
+
+    grid.innerHTML = chars
       .map((c, idx) => {
         const media = c.portrait
           ? `<img src="${c.portrait}" alt="${c.name}" loading="lazy" />`
@@ -360,7 +417,7 @@
             </div>
           `;
         return `
-          <article class="char-card" data-char-idx="${idx}" tabindex="0">
+          <article class="char-card" data-char-idx="${idx}" data-char-series="${ownerIdx}" tabindex="0">
             <div class="char-portrait">
               ${media}
               <span class="char-sector">${c.sector}</span>
@@ -377,7 +434,7 @@
       .join("");
 
     grid.querySelectorAll("[data-char-idx]").forEach((card) => {
-      const open = () => openCharModal(Number(card.dataset.charIdx));
+      const open = () => openCharModal(Number(card.dataset.charIdx), Number(card.dataset.charSeries));
       card.addEventListener("click", open);
       card.addEventListener("keydown", (e) => {
         if (e.key === "Enter") open();
@@ -385,8 +442,10 @@
     });
   }
 
-  function openCharModal(idx) {
-    const s = getPrimarySeries();
+  function openCharModal(idx, seriesIdx = state.activeSeriesIdx) {
+    const all = getAllSeries();
+    const s = (all[seriesIdx] && all[seriesIdx].characters) ? all[seriesIdx] : getPrimarySeries();
+    const resolvedSeriesIdx = (all[seriesIdx] && all[seriesIdx].characters) ? seriesIdx : 0;
     const c = s && s.characters[idx];
     if (!c) return;
 
@@ -429,7 +488,7 @@
 
     $("char-debut-btn").addEventListener("click", () => {
       charModal.classList.add("hidden");
-      openReader(0, c.debutEp || 0);
+      openReader(resolvedSeriesIdx, c.debutEp || 0);
     });
     charModal.classList.remove("hidden");
   }
@@ -483,7 +542,14 @@
   function renderShelf() {
     const grid = $("shelf-grid");
     const all = getAllSeries();
-    const filtered = all
+    const totalEps = all.reduce((acc, s) => acc + s.episodes.length, 0);
+    const totalChars = all.reduce((acc, s) => acc + (s.characters ? s.characters.length : 0), 0);
+    const kicker = $("press-stats-kicker");
+    if (kicker) {
+      kicker.textContent = `KOLEKSI SERI // ${all.length} KOMIK · ${totalEps} EPISODE · ${totalChars} TOKOH DATABOOK`;
+    }
+
+    let filtered = all
       .map((s, idx) => ({ s, idx }))
       .filter(({ s }) => {
         if (state.shelfFilter === "all") return true;
@@ -491,14 +557,21 @@
         return (s.tags || []).includes(state.shelfFilter);
       });
 
+    if (state.shelfSort === "az") {
+      filtered.sort((a, b) => a.s.title.localeCompare(b.s.title));
+    } else if (state.shelfSort === "episodes") {
+      filtered.sort((a, b) => b.s.episodes.length - a.s.episodes.length);
+    }
+
     const cardsHtml = filtered
       .map(({ s, idx }) => {
         const isSelected = idx === state.activeSeriesIdx;
+        const accent = s.accent || "#d62828";
         const coverHtml = s.cover
           ? `<img src="${s.cover}" alt="Sampul ${s.title}" loading="lazy" />`
           : `<div class="series-cover-placeholder"><span class="big-plus">PDF</span><strong>${s.title}</strong></div>`;
         return `
-          <article class="series-card">
+          <article class="series-card" style="border-top:5px solid ${accent};">
             <div class="series-cover">
               ${coverHtml}
               <span class="series-badge">${s.status || "SERIAL"}</span>
@@ -509,7 +582,7 @@
               <p class="series-desc">${s.synopsis || "Komik lokal siap dibaca di Cinema Reader."}</p>
               <div class="ep-actions">
                 <button type="button" class="ep-read-btn" data-read-series="${idx}">BACA EP.01 →</button>
-                <button type="button" class="ep-pdf-btn" data-select-series="${idx}">${isSelected ? "AKTIF ✓" : "LIHAT EP"}</button>
+                <button type="button" class="ep-pdf-btn" data-select-series="${idx}">${isSelected ? "AKTIF ✓" : "PILIH SERI"}</button>
               </div>
             </div>
           </article>
@@ -545,9 +618,8 @@
     });
     grid.querySelectorAll("[data-select-series]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.activeSeriesIdx = Number(btn.dataset.selectSeries);
-        renderAllHome();
-        document.getElementById("episodes").scrollIntoView({ behavior: "smooth" });
+        selectSeries(Number(btn.dataset.selectSeries));
+        document.getElementById("featured").scrollIntoView({ behavior: "smooth" });
       });
     });
     const shelfBtn = $("shelf-open-importer");
@@ -618,9 +690,9 @@
       (s.characters || []).forEach((c, cIdx) => {
         if (c.name.toLowerCase().includes(query) || c.alias.toLowerCase().includes(query) || c.sector.toLowerCase().includes(query)) {
           hits.push({
-            type: `KARAKTER · ${c.sector}`,
+            type: `KARAKTER · ${s.title}`,
             title: `${c.name} — ${c.alias}`,
-            action: () => openCharModal(cIdx)
+            action: () => openCharModal(cIdx, sIdx)
           });
         }
       });
@@ -1024,6 +1096,12 @@
 
   // ==================== EVENT LISTENERS ====================
   $("hero-read-btn").addEventListener("click", () => openReader(state.activeSeriesIdx, 0));
+  $("hero-prev-series").addEventListener("click", () => selectSeries(state.activeSeriesIdx - 1));
+  $("hero-next-series").addEventListener("click", () => selectSeries(state.activeSeriesIdx + 1));
+  $("shelf-sort").addEventListener("change", (e) => {
+    state.shelfSort = e.target.value;
+    renderShelf();
+  });
   $("open-importer-btn").addEventListener("click", openImporter);
   $("close-importer-btn").addEventListener("click", closeImporter);
   importerModal.addEventListener("click", (e) => {
@@ -1189,6 +1267,7 @@
 
   function renderAllHome() {
     applySiteTheme();
+    renderSeriesRibbon();
     renderHero();
     renderTimeline();
     renderEpisodes();

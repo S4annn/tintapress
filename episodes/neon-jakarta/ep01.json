@@ -1,0 +1,96 @@
+{
+  "id": "ep01",
+  "number": 1,
+  "title": "KURIR MEMORI",
+  "time_of_day": "22:40 — Hujan Neon",
+  "summary": "Melompati gedung pencakar langit di bawah kubah banjir, Kael kabur dari drone Nusantara Grid dengan chip merah di tangannya.",
+  "ending_narration": [
+    "LAYAR DEKRIPSI MIRA MENYALA.",
+    "SUBJEK 09: KAEL — STATUS: DIMUSNAHKAN."
+  ],
+  "next_teaser": "SELANJUTNYA: EPISODE 2 — SEKTOR BAWAH TANGGUL",
+  "panels": [
+    {
+      "height": 540,
+      "shot": "Wide Cyber Skyline — Megakota Jakarta 2089 bermandikan neon oranye dan hujan",
+      "narration": [
+        {
+          "lines": [
+            "JAKARTA 2089. DI BAWAH KUBAH, SEMUA INGATAN BISA DIBELI."
+          ],
+          "x": 56,
+          "y": -18
+        }
+      ]
+    },
+    {
+      "height": 680,
+      "shot": "Parkour Action — Kael melompat antar atap menara menghindari laser drone",
+      "sfx": [
+        {
+          "text": "BZZZTTT!!",
+          "x": 265,
+          "y": 195,
+          "font_size": 68,
+          "angle": -12
+        }
+      ],
+      "nameplates": [
+        {
+          "title": "KAEL",
+          "subtitle": [
+            "KURIR MEMORI // VOLT"
+          ],
+          "x": 900,
+          "y": 515
+        }
+      ],
+      "bubbles": [
+        {
+          "lines": [
+            "MIRA! MATIKAN SENSOR",
+            "BLOK 14 SEKARANG!"
+          ],
+          "cx": 700,
+          "cy": 125,
+          "tail": [
+            535,
+            250
+          ]
+        }
+      ]
+    },
+    {
+      "height": 620,
+      "shot": "Workshop — Di markas bawah tanah, Mira menyambungkan chip merah ke monitor",
+      "bubbles": [
+        {
+          "lines": [
+            "KAEL... KAU HARUS LIHAT INI.",
+            "FILE INI BUKAN MILIK KLIEN."
+          ],
+          "cx": 270,
+          "cy": 135,
+          "tail": [
+            430,
+            260
+          ]
+        }
+      ]
+    },
+    {
+      "height": 640,
+      "shot": "Twist Close-Up — Wajah Kael terpampang di layar merah korporasi: SUBJEK 09",
+      "narration": [
+        {
+          "lines": [
+            "INGATAN YANG KUCURI... ADALAH MASA LALUKU SENDIRI."
+          ],
+          "x": 900,
+          "y": 545,
+          "align": "right"
+        }
+      ]
+    }
+  ]
+}

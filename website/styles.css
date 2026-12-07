@@ -215,6 +215,70 @@ button { font-family: inherit; cursor: pointer; }
   box-shadow: 3px 3px 0 var(--shadow-ink);
 }
 
+/* 6-Series Editorial Switcher Ribbon */
+.series-ribbon-bar {
+  border-top: var(--border);
+  background: var(--paper-deep);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.series-ribbon-inner {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+}
+
+.ribbon-tab {
+  background: transparent;
+  color: var(--ink-muted);
+  border: none;
+  border-right: var(--border);
+  padding: 9px 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.ribbon-tab:first-child { border-left: var(--border); }
+.ribbon-tab:hover { background: var(--surface-hover); color: var(--ink); }
+.ribbon-tab.active { background: var(--ink); color: var(--paper); }
+.ribbon-dot { width: 8px; height: 8px; display: inline-block; border: 1px solid rgba(255,255,255,0.4); }
+
+/* Hero Series Pager */
+.hero-pager { display: inline-flex; align-items: center; gap: 6px; }
+.pager-btn {
+  width: 30px;
+  height: 30px;
+  background: var(--surface-card);
+  color: var(--ink);
+  border: var(--border);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 13px;
+}
+.pager-btn:hover { background: var(--red); color: #fff; border-color: var(--red); }
+.pager-count { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--ink-muted); padding: 0 4px; }
+
+.shelf-sort {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 7px 10px;
+  border: var(--border);
+  background: var(--surface-card);
+  color: var(--ink);
+}
+
 /* ======================== HERO MAGAZINE SPREAD ======================== */
 .hero-spread { max-width: 1340px; margin: 0 auto; padding: 42px 24px 52px; }
 
@@ -393,7 +457,7 @@ button { font-family: inherit; cursor: pointer; }
   max-width: 1340px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
@@ -685,7 +749,7 @@ button { font-family: inherit; cursor: pointer; }
 
 .series-card { background: var(--surface-card); border: 2px solid var(--border-col); box-shadow: 6px 6px 0 var(--shadow-ink); display: flex; flex-direction: column; overflow: hidden; transition: transform 0.16s ease, box-shadow 0.16s ease; }
 .series-card:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--red); }
-.series-cover { height: 300px; background: var(--sumi); position: relative; overflow: hidden; border-bottom: 2px solid var(--border-col); }
+.series-cover { aspect-ratio: 3 / 4; height: auto; background: var(--sumi); position: relative; overflow: hidden; border-bottom: 2px solid var(--border-col); }
 .series-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
 .series-cover-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 26px; color: #d6d2c8; background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px); background-size: 12px 12px; }
 .series-cover-placeholder .big-plus { font-family: var(--font-display); font-size: 56px; color: var(--red); line-height: 1; margin-bottom: 10px; }

@@ -1,0 +1,60 @@
+{
+  "id": "ep02",
+  "number": 2,
+  "title": "ALIBI YANG RETAK",
+  "time_of_day": "21:45 — Ronde Kedua",
+  "summary": "Nadia membongkar kode ketukan jari rahasia antara Dion dan kursi nomor 4, memicu kepanikan di seluruh meja.",
+  "ending_narration": [
+    "KEPERCAYAAN ALIANSI RUNTUH DALAM 30 DETIK.",
+    "KINI SEMUA SALING MENCURIGAI."
+  ],
+  "next_teaser": "SELANJUTNYA: EPISODE 3 — SKAKMAT",
+  "panels": [
+    {
+      "height": 620,
+      "shot": "Close-Up Detail — Keringat dingin menetes di pelipis Dion saat Nadia menaruh dua kartu bukti",
+      "sfx": [
+        {
+          "text": "TAK!",
+          "x": 480,
+          "y": 230,
+          "font_size": 64,
+          "angle": -6
+        }
+      ],
+      "bubbles": [
+        {
+          "lines": [
+            "TIGA KETUKAN UNTUK KARTU MERAH.",
+            "KAU PIKIR TAK ADA YANG",
+            "MENGHITUNGNYA?"
+          ],
+          "cx": 280,
+          "cy": 135,
+          "tail": [
+            445,
+            265
+          ]
+        }
+      ]
+    },
+    {
+      "height": 620,
+      "shot": "Chaos — Para siswa lain mulai saling menuduh di bawah sorot lampu merah",
+      "bubbles": [
+        {
+          "lines": [
+            "JADI SELAMA INI KAU",
+            "BERSEKONGKOL DENGANNYA?!"
+          ],
+          "cx": 700,
+          "cy": 135,
+          "tail": [
+            535,
+            265
+          ]
+        }
+      ]
+    }
+  ]
+}

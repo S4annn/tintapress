@@ -1,0 +1,61 @@
+{
+  "id": "ep02",
+  "number": 2,
+  "title": "HUJAN DI ATAS CANGKIR",
+  "time_of_day": "02:45 — Gerimis Subuh",
+  "summary": "Dua musisi jalanan yang berselisih paham berteduh di warung yang sama—dan menemukan sketsa lama mereka di dinding.",
+  "ending_narration": [
+    "HUJAN REDA MENJELANG SUBUH.",
+    "GITAR TUA KEMBALI DIPETIK PELAN."
+  ],
+  "next_teaser": "SELANJUTNYA: EPISODE 3 — SURAT UNTUK BESOK",
+  "panels": [
+    {
+      "height": 600,
+      "shot": "Rainy Shelter — Laras menyerahkan dua handuk hangat kepada tamu yang basah kuyup",
+      "nameplates": [
+        {
+          "title": "LARAS",
+          "subtitle": [
+            "CUCU PAK SENA"
+          ],
+          "x": 58,
+          "y": 455,
+          "align": "left"
+        }
+      ],
+      "bubbles": [
+        {
+          "lines": [
+            "TEH JAHE ATAU KOPI TUBRUK?",
+            "BIAR TAK MASUK ANGIN."
+          ],
+          "cx": 700,
+          "cy": 135,
+          "tail": [
+            520,
+            260
+          ]
+        }
+      ]
+    },
+    {
+      "height": 620,
+      "shot": "Warm Resolution — Kedua sahabat lama saling melirik canggung lalu tertawa pelan",
+      "bubbles": [
+        {
+          "lines": [
+            "TERNYATA KITA MASIH SAMA-SAMA",
+            "SUKA KOPI TANPA GULA."
+          ],
+          "cx": 285,
+          "cy": 140,
+          "tail": [
+            445,
+            265
+          ]
+        }
+      ]
+    }
+  ]
+}

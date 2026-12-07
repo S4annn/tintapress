@@ -1,0 +1,59 @@
+{
+  "id": "ep03",
+  "number": 3,
+  "title": "PROTOKOL HANTU",
+  "time_of_day": "03:00 — Menara Kubah",
+  "summary": "Kael mengaktifkan cadangan memori di dalam chip 09—membuka kembali kemampuan bertarung yang lama terkunci di otaknya.",
+  "ending_narration": [
+    "SIARAN PERETASAN MIRA MENEMBUS SELURUH LAYAR KOTA.",
+    "REVOLUSI DIMULAI."
+  ],
+  "next_teaser": "ARC BERIKUTNYA SEGERA HADIR DI TINTA PRESS",
+  "panels": [
+    {
+      "height": 620,
+      "shot": "Neural Awakening — Mata cyber Kael menyala cyan terang saat memori lama terbuka",
+      "sfx": [
+        {
+          "text": "SYNC 100%",
+          "x": 480,
+          "y": 200,
+          "font_size": 58,
+          "angle": -4
+        }
+      ]
+    },
+    {
+      "height": 680,
+      "shot": "Finishing Move — Kael melesat melewati pertahanan Vera dan memutus sinyal drone kota",
+      "bubbles": [
+        {
+          "lines": [
+            "NAMAKU KAEL.",
+            "DAN AKU BUKAN ASET SIAPA PUN."
+          ],
+          "cx": 290,
+          "cy": 135,
+          "tail": [
+            455,
+            265
+          ]
+        }
+      ]
+    },
+    {
+      "height": 600,
+      "shot": "Wide Finale — Seluruh papan reklame raksasa Jakarta 2089 berkedip menampilkan bukti rahasia Grid",
+      "narration": [
+        {
+          "lines": [
+            "MALAM INI, KOTA AKAN TERBANGUN."
+          ],
+          "x": 480,
+          "y": 510,
+          "align": "center"
+        }
+      ]
+    }
+  ]
+}

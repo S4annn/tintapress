@@ -1,0 +1,122 @@
+{
+  "id": "ep01",
+  "number": 1,
+  "title": "PERON NOL",
+  "time_of_day": "Tengah Malam (00:05)",
+  "summary": "Lampu peron berkedip hijau saat jadwal digital berubah sendiri menjadi 00:07—dan kereta tua tanpa masinis meluncur masuk.",
+  "ending_narration": [
+    "PINTU OTOMATIS MENUTUP.",
+    "TIDAK ADA JALAN KELUAR SAMPAI STASIUN BERIKUTNYA."
+  ],
+  "next_teaser": "SELANJUTNYA: EPISODE 2 — GERBONG TANPA BAYANGAN",
+  "panels": [
+    {
+      "height": 540,
+      "shot": "Wide Shot — Peron stasiun kosong berkabut tipis jam 00:05",
+      "narration": [
+        {
+          "lines": [
+            "KERETA TERAKHIR SEHARUSNYA BERANGKAT PUKUL 23.45."
+          ],
+          "x": 56,
+          "y": -18
+        }
+      ],
+      "sfx": [
+        {
+          "text": "KRRRZZT...",
+          "x": 720,
+          "y": 440,
+          "font_size": 44,
+          "angle": -5
+        }
+      ]
+    },
+    {
+      "height": 680,
+      "shot": "Medium Shot — Raka menatap papan jadwal yang berubah jadi 00:07",
+      "nameplates": [
+        {
+          "title": "RAKA",
+          "subtitle": [
+            "MASINIS MAGANG"
+          ],
+          "x": 900,
+          "y": 510
+        }
+      ],
+      "bubbles": [
+        {
+          "lines": [
+            "PERON NOL?",
+            "SEJAK KAPAN STASIUN INI",
+            "PUNYA PERON NOL?!"
+          ],
+          "cx": 270,
+          "cy": 135,
+          "tail": [
+            430,
+            260
+          ]
+        }
+      ]
+    },
+    {
+      "height": 620,
+      "shot": "Dramatic Reveal — Rangkaian KRL tua bercahaya hijau pucat berhenti perlahan",
+      "sfx": [
+        {
+          "text": "CIIIIITTT!!",
+          "x": 480,
+          "y": 210,
+          "font_size": 72,
+          "angle": -9
+        }
+      ],
+      "narration": [
+        {
+          "lines": [
+            "DI DALAM KACA BEREMBUN, PULUHAN ORANG BERDIRI DIAM."
+          ],
+          "x": 900,
+          "y": 530,
+          "align": "right"
+        }
+      ]
+    },
+    {
+      "type": "black_pause",
+      "height": 165,
+      "text": "PINTU TERBUKA."
+    },
+    {
+      "height": 680,
+      "shot": "Suspense — Raka melihat jam saku kakaknya tergeletak di lantai gerbong",
+      "bubbles": [
+        {
+          "lines": [
+            "ITU... JAM SAKU KAK BAGAS!"
+          ],
+          "cx": 260,
+          "cy": 130,
+          "tail": [
+            410,
+            250
+          ]
+        },
+        {
+          "lines": [
+            "SILAKAN MASUK.",
+            "KERETA AKAN BERANGKAT."
+          ],
+          "cx": 710,
+          "cy": 540,
+          "tail": [
+            555,
+            420
+          ]
+        }
+      ]
+    }
+  ]
+}

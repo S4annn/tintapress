@@ -1,0 +1,44 @@
+{
+  "id": "ep03",
+  "number": 3,
+  "title": "SURAT UNTUK BESOK",
+  "time_of_day": "04:50 — Menjelang Pagi",
+  "summary": "Saat warung hendak tutup, Laras menemukan halaman pertama buku catatan yang ternyata ditulis sendiri oleh kakeknya bertahun lalu.",
+  "ending_narration": [
+    "LAMPU LENTERA DIPADAMKAN.",
+    "SAMPAI JUMPA LAGI PUKUL TIGA ESOK MALAM."
+  ],
+  "next_teaser": "ARC BERIKUTNYA SEGERA HADIR DI TINTA PRESS",
+  "panels": [
+    {
+      "height": 620,
+      "shot": "Golden Dawn — Cahaya fajar masuk lewat jendela kayu menyinari buku catatan penuh tulisan",
+      "narration": [
+        {
+          "lines": [
+            "RIBUAN PENYESALAN TERTINGGAL DI SINI—AGAR ESOK BISA DIMULAI LAGI."
+          ],
+          "x": 56,
+          "y": 24
+        }
+      ]
+    },
+    {
+      "height": 640,
+      "shot": "Heartwarming Close — Pak Sena dan Laras tersenyum menutup pintu kayu warung",
+      "bubbles": [
+        {
+          "lines": [
+            "BESOK KITA SEDUH LAGI, KEK."
+          ],
+          "cx": 715,
+          "cy": 135,
+          "tail": [
+            530,
+            260
+          ]
+        }
+      ]
+    }
+  ]
+}

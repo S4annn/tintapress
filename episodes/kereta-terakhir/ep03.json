@@ -1,0 +1,78 @@
+{
+  "id": "ep03",
+  "number": 3,
+  "title": "STASIUN AKHIR",
+  "time_of_day": "00:29 — Menuju Lokomotif",
+  "summary": "Berlari menembus gerbong yang memanjang tanpa ujung, Raka menemukan suara kakaknya di ruang kemudi lokomotif.",
+  "ending_narration": [
+    "REM DARURAT DITARIK.",
+    "TETAPI PINTU DEPAN TERBUKA KE KOTA YANG TAK DIKENAL."
+  ],
+  "next_teaser": "ARC BERIKUTNYA SEGERA HADIR DI TINTA PRESS",
+  "panels": [
+    {
+      "height": 660,
+      "shot": "Chase Action — Raka dan Sari berlari melewati lorong gerbong yang mulai membeku",
+      "sfx": [
+        {
+          "text": "BRAAK!!",
+          "x": 250,
+          "y": 215,
+          "font_size": 68,
+          "angle": -11
+        }
+      ],
+      "bubbles": [
+        {
+          "lines": [
+            "PINTU LOKOMOTIF DI DEPAN!",
+            "JANGAN MENOLEH!"
+          ],
+          "cx": 700,
+          "cy": 130,
+          "tail": [
+            530,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "height": 640,
+      "shot": "Reveal — Kabin masinis kosong, namun radio kabin menyala dengan suara Bagas",
+      "bubbles": [
+        {
+          "lines": [
+            "RAKA?! KAU NAIK KERETA ITU?!",
+            "TARIK TUAS MERAH SEKARANG JUGA!"
+          ],
+          "cx": 285,
+          "cy": 140,
+          "tail": [
+            440,
+            270
+          ]
+        }
+      ]
+    },
+    {
+      "type": "black_pause",
+      "height": 165,
+      "text": "KRRREEEEKKK..."
+    },
+    {
+      "height": 680,
+      "shot": "Season Hook — Kereta berhenti di stasiun tua yang terbalik di bawah langit zamrud",
+      "narration": [
+        {
+          "lines": [
+            "SELAMAT DATANG DI STASIUN AKHIR."
+          ],
+          "x": 480,
+          "y": 585,
+          "align": "center"
+        }
+      ]
+    }
+  ]
+}

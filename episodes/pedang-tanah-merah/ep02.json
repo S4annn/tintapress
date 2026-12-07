@@ -1,0 +1,65 @@
+{
+  "id": "ep02",
+  "number": 2,
+  "title": "PENYERGAPAN LEMBAH KABUT",
+  "time_of_day": "Malam Berkabut",
+  "summary": "Di jembatan gantung yang bergoyang di atas jurang, anak panah Kirana dan bilah Surya membuka jalan dari sergapan pemanah bayangan.",
+  "ending_narration": [
+    "DI UJUNG JEMBATAN, TOMBAK RAKSASA MENGHANTAM BATU.",
+    "PANGLIMA KEENAM TELAH MENUNGGU."
+  ],
+  "next_teaser": "SELANJUTNYA: EPISODE 3 — PANGLIMA KEENAM",
+  "panels": [
+    {
+      "height": 620,
+      "shot": "Action — Kirana melepaskan tiga panah berapi menembus kabut tebal",
+      "sfx": [
+        {
+          "text": "SWIISH!!",
+          "x": 270,
+          "y": 210,
+          "font_size": 60,
+          "angle": -12
+        }
+      ],
+      "nameplates": [
+        {
+          "title": "KIRANA",
+          "subtitle": [
+            "PEWARIS PETA PUSAKA"
+          ],
+          "x": 58,
+          "y": 465,
+          "align": "left"
+        }
+      ]
+    },
+    {
+      "height": 660,
+      "shot": "Boss Entrance — Senopati Kala berdiri tegak menghalangi ujung jembatan batu",
+      "sfx": [
+        {
+          "text": "DUMMM!!",
+          "x": 495,
+          "y": 495,
+          "font_size": 72,
+          "angle": -6
+        }
+      ],
+      "bubbles": [
+        {
+          "lines": [
+            "SERAHKAN PETA ITU...",
+            "ATAU JATUH BERSAMA JURANG INI."
+          ],
+          "cx": 685,
+          "cy": 135,
+          "tail": [
+            505,
+            265
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "ep03",
+  "number": 3,
+  "title": "PANGLIMA KEENAM",
+  "time_of_day": "Dini Hari — Jurang Batu",
+  "summary": "Duel silat jarak dekat melawan tombak panjang Senopati Kala—Surya mematahkan gagang tombak dengan jurus Langkah Kabut.",
+  "ending_narration": [
+    "SATU PANGLIMA TUMBANG.",
+    "ENAM LAINNYA MENUNGGU DI KAKI GUNUNG API."
+  ],
+  "next_teaser": "ARC BERIKUTNYA SEGERA HADIR DI TINTA PRESS",
+  "panels": [
+    {
+      "height": 660,
+      "shot": "Sword Duel — Golok Surya meluncur di sepanjang batang tombak Kala menimbulkan percikan api",
+      "sfx": [
+        {
+          "text": "CRIIING!!",
+          "x": 480,
+          "y": 250,
+          "font_size": 76,
+          "angle": -10
+        }
+      ]
+    },
+    {
+      "height": 660,
+      "shot": "Finishing Strike — Surya melompat menembus kabut dan menumbangkan zirah gading Kala",
+      "bubbles": [
+        {
+          "lines": [
+            "SAMPAIKAN PADA ENAM REKANMU...",
+            "TANAH MERAH SUDAH KEMBALI."
+          ],
+          "cx": 295,
+          "cy": 135,
+          "tail": [
+            455,
+            260
+          ]
+        }
+      ]
+    }
+  ]
+}
