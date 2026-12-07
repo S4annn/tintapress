@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BLOK SELATAN — Season 1 Webtoon Reader</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0b0d16; color: #f2f4fb; font-family: 'Segoe UI', system-ui, sans-serif; }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(11, 13, 22, 0.94); backdrop-filter: blur(10px);
+    border-bottom: 1px solid #22273d; padding: 14px 20px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { font-weight: 900; letter-spacing: 2px; font-size: 18px; color: #fff; }
+  .brand span { color: #e52a3f; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.ep-btn {
+    background: #171b2d; color: #c7cde0; border: 1px solid #2c3352;
+    padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 13px;
+    transition: all .15s ease;
+  }
+  button.ep-btn:hover { border-color: #e4c67c; color: #fff; }
+  button.ep-btn.active { background: #e52a3f; border-color: #e52a3f; color: #fff; }
+  .meta-bar {
+    max-width: 960px; margin: 18px auto 12px; padding: 12px 18px;
+    background: #131626; border: 1px solid #242a42; border-radius: 8px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    font-size: 13px; color: #aeb6cf;
+  }
+  .meta-bar strong { color: #f5d782; }
+  .meta-bar a { color: #ff6b7d; text-decoration: none; font-weight: 700; }
+  main { max-width: 960px; margin: 0 auto 80px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.65); }
+  main img { display: block; width: 100%; height: auto; }
+  .footer-nav {
+    max-width: 960px; margin: 0 auto 60px; display: flex; justify-content: space-between; padding: 16px 0;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">BLOK <span>SELATAN</span> · SEASON 1</div>
+  <nav id="ep-nav"></nav>
+</header>
+<div class="meta-bar" id="meta-bar"></div>
+<main id="strip"></main>
+<div class="footer-nav" id="footer-nav"></div>
+<script>
+const EPISODES = [
+  {
+    "id": "ep01",
+    "number": 1,
+    "title": "HUTANG LAMA",
+    "time_of_day": "Senja (18:00)",
+    "pages": [
+      "ep01/ep01_page01.jpg",
+      "ep01/ep01_page02.jpg",
+      "ep01/ep01_page03.jpg"
+    ],
+    "pdf": "ep01/blok_selatan_ep01.pdf",
+    "art_done": 6,
+    "art_total": 12
+  },
+  {
+    "id": "ep02",
+    "number": 2,
+    "title": "TARING UTARA",
+    "time_of_day": "Malam Hujan (21:30)",
+    "pages": [
+      "ep02/ep02_page01.jpg",
+      "ep02/ep02_page02.jpg",
+      "ep02/ep02_page03.jpg"
+    ],
+    "pdf": "ep02/blok_selatan_ep02.pdf",
+    "art_done": 0,
+    "art_total": 12
+  },
+  {
+    "id": "ep03",
+    "number": 3,
+    "title": "PERON TERLARANG",
+    "time_of_day": "Tengah Malam Berkabut (00:30)",
+    "pages": [
+      "ep03/ep03_page01.jpg",
+      "ep03/ep03_page02.jpg",
+      "ep03/ep03_page03.jpg"
+    ],
+    "pdf": "ep03/blok_selatan_ep03.pdf",
+    "art_done": 0,
+    "art_total": 12
+  },
+  {
+    "id": "ep04",
+    "number": 4,
+    "title": "PENGKHIANATAN BAJA",
+    "time_of_day": "Dini Hari di Gerbong Karat (03:00)",
+    "pages": [
+      "ep04/ep04_page01.jpg",
+      "ep04/ep04_page02.jpg",
+      "ep04/ep04_page03.jpg"
+    ],
+    "pdf": "ep04/blok_selatan_ep04.pdf",
+    "art_done": 0,
+    "art_total": 12
+  },
+  {
+    "id": "ep05",
+    "number": 5,
+    "title": "TAKHTA BLOK SELATAN",
+    "time_of_day": "Fajar Menyingsing (05:30)",
+    "pages": [
+      "ep05/ep05_page01.jpg",
+      "ep05/ep05_page02.jpg",
+      "ep05/ep05_page03.jpg",
+      "ep05/ep05_page04.jpg"
+    ],
+    "pdf": "ep05/blok_selatan_ep05.pdf",
+    "art_done": 0,
+    "art_total": 13
+  }
+];
+let currentIdx = 0;
+
+function render(idx) {
+  currentIdx = idx;
+  const ep = EPISODES[idx];
+  const nav = document.getElementById('ep-nav');
+  nav.innerHTML = EPISODES.map((e, i) =>
+    `<button class="ep-btn ${i===idx?'active':''}" onclick="render(${i})">EP ${e.number}: ${e.title}</button>`
+  ).join('');
+
+  document.getElementById('meta-bar').innerHTML = `
+    <div><strong>EPISODE ${ep.number} — ${ep.title}</strong> · ${ep.time_of_day}</div>
+    <div>Ilustrasi ter-render: <strong>${ep.art_done}/${ep.art_total} panel</strong> · <a href="${ep.pdf}" target="_blank">Buka PDF ↗</a></div>
+  `;
+
+  document.getElementById('strip').innerHTML = ep.pages.map(p => `<img src="${p}" loading="lazy" />`).join('');
+
+  document.getElementById('footer-nav').innerHTML = `
+    <button class="ep-btn" ${idx===0?'disabled style="opacity:.35"':''} onclick="render(${Math.max(0,idx-1)})">← Episode Sebelumnya</button>
+    <button class="ep-btn" ${idx===EPISODES.length-1?'disabled style="opacity:.35"':''} onclick="render(${Math.min(EPISODES.length-1,idx+1)})">Episode Berikutnya →</button>
+  `;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+render(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+{
+  "id": "ep04",
+  "number": 4,
+  "title": "PENGKHIANATAN BAJA",
+  "subtitle": "EPISODE 4  •  PENGKHIANATAN BAJA",
+  "time_of_day": "Dini Hari di Gerbong Karat (03:00)",
+  "palette_theme": "Dark charcoal-indigo (#141320) with flickering warm tungsten cargo-yard light (#c76b30)",
+  "pages": [
+    {
+      "page_number": 1,
+      "blocks": [
+        { "type": "title_banner", "include_episode": true },
+        {
+          "type": "panel",
+          "id": "ep04_p01",
+          "height": 760,
+          "image": "p01_flashback_2years.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_rendi_ref.jpg", "refs/char_mahendra_ref.jpg"],
+          "shot": "Flashback (2 Tahun Lalu) — Mahendra memaksa Rendi tunduk demi keluarganya",
+          "prompt": "Desaturated moody sepia-indigo flashback Korean manhwa panel. Two years ago in a dim concrete basement lit by one harsh overhead bulb, Mahendra (long slicked-back black hair, dark coat draped over shoulders, cruel half-smile) places a heavy hand on a younger bruised Rendi's shoulder while Rendi kneels trembling beside a shattered pair of glasses. 100% textless.",
+          "narration_boxes": [
+            { "lines": ["DUA TAHUN LALU — SATU MINGGU SETELAH DAMAR DITAHAN."], "x": 56, "y": -20, "align": "left", "font_size": 21 }
+          ],
+          "speech_bubbles": [
+            { "lines": ["OTAKMU BERGUNA, RENDI.", "KERJA UNTUKKU... ATAU", "KELUARGAMU YANG BAYAR."], "cx": 685, "cy": 135, "tail": [515, 255], "font_size": 20 }
+          ]
+        },
+        {
+          "type": "whitespace_beat",
+          "height": 120,
+          "boxed_title": ["KINI — PUKUL 03.00. GERBONG KARAT PERON 4."],
+          "box_font_size": 23
+        },
+        {
+          "type": "panel",
+          "id": "ep04_p02",
+          "height": 920,
+          "image": "p02_damar_slammed_car.jpg",
+          "aspect": "3:4",
+          "refs": ["refs/char_damar_ref.jpg", "refs/char_guntur_ref.jpg"],
+          "shot": "Brutal Impact — Guntur membanting Damar hingga dinding gerbong penyok!",
+          "prompt": "Brutal Korean action manhwa combat impact in dark rail yard lit by flickering warm tungsten lamps. Massive brute Guntur slams Damar violently into the rusted steel side of an abandoned cargo train car, denting the thick metal inward with sparks, dust, and blood dripping from Damar's temple. 100% textless.",
+          "sfx": [
+            { "text": "BAAAAM!!", "x": 480, "y": 265, "font_size": 84, "angle": -11, "fill": "#FFE8CC", "stroke_fill": "#140C10" }
+          ],
+          "speech_bubbles": [
+            { "lines": ["AKHH--!!"], "cx": 230, "cy": 785, "tail": [370, 650], "font_size": 24 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep04_p03",
+          "height": 660,
+          "image": "p03_damar_bleeding_kneel.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_damar_ref.jpg"],
+          "shot": "Struggle — Damar berdarah di pelipis, rusuk memar, terengah di tanah",
+          "prompt": "Gritty dramatic Korean manhwa medium close-up of Damar dropping to one knee beside the dented rusty freight car, clutching his bruised ribs with one hand, thin trail of blood running past his left cheek scar, breathing heavily under dim orange tungsten light. 100% textless.",
+          "narration_boxes": [
+            { "lines": ["KEKUATANNYA DI LUAR NALAR.", "SATU HANTAMAN LAGI... TULANG RUSUKKU PATAH."], "x": 56, "y": 24, "align": "left", "font_size": 21 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep04_p04",
+          "height": 640,
+          "image": "p04_guntur_overhead_swing.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_guntur_ref.jpg"],
+          "shot": "Looming Threat — Guntur mengangkat palang besi tinggi-tinggi",
+          "prompt": "Terrifying low-angle Korean action manhwa shot looking up at towering Guntur standing right over the viewer, raising his massive steel railway bar high with both leather-strapped hands to deliver a crushing overhead blow, silhouetted against dark sky and flickering orange yard light. 100% textless.",
+          "sfx": [
+            { "text": "HUUUUSH...", "x": 715, "y": 170, "font_size": 52, "angle": 10 }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 2,
+      "blocks": [
+        {
+          "type": "panel",
+          "id": "ep04_p05",
+          "height": 540,
+          "image": "p05_damar_reads_footwork.jpg",
+          "aspect": "16:9",
+          "refs": ["refs/char_damar_ref.jpg"],
+          "shot": "Tactical Insight — Mata emas Damar mengunci celah tumpuan kaki Guntur",
+          "prompt": "Sharp intense Korean action manhwa tactical close-up of Damar's blood-streaked face and razor-focused glowing amber-gold eyes narrowing sharply as he spots an opening, dynamic contrast lighting in dark indigo and warm tungsten orange. 100% textless.",
+          "speech_bubbles": [
+            { "lines": ["...KETEMU.", "TUMPUAN KAKI KIRIMU", "TERLALU LEBAR."], "cx": 715, "cy": 135, "tail": [540, 240], "font_size": 21 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep04_p06",
+          "height": 880,
+          "image": "p06_slip_inside_bar.jpg",
+          "aspect": "3:4",
+          "refs": ["refs/char_damar_ref.jpg", "refs/char_guntur_ref.jpg"],
+          "shot": "Micro-Second Dodge — Damar menyelinap masuk ke ruang kosong di dalam ayunan!",
+          "prompt": "Dynamic Korean action manhwa fight choreography panel! Guntur's massive steel bar crashes violently into the gravel right behind Damar as Damar ducks impossibly low and explodes forward inside Guntur's guard, driving a blistering low kick straight into the back of Guntur's planted left knee. Gravel flying, fierce speed lines. 100% textless.",
+          "sfx": [
+            { "text": "KRAKK!!", "x": 270, "y": 720, "font_size": 74, "angle": -12, "fill": "#FFF0C2" },
+            { "text": "DUMM!!", "x": 720, "y": 245, "font_size": 62, "angle": 10 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep04_p07",
+          "height": 960,
+          "image": "p07_elbow_barrage.jpg",
+          "aspect": "3:4",
+          "refs": ["refs/char_damar_ref.jpg", "refs/char_guntur_ref.jpg"],
+          "shot": "Relentless Combo — Siku beruntun Damar menghantam rahang sang raksasa!",
+          "prompt": "Fierce Korean action manhwa climax combo shot! As giant Guntur drops to one knee from the leg sweep, Damar leaps upward driving a razor-sharp spinning right elbow straight across Guntur's scarred jaw with explosive white impact rings and flying sweat in dark tungsten-lit rail yard. 100% textless.",
+          "sfx": [
+            { "text": "BAAAAGH!!", "x": 470, "y": 295, "font_size": 86, "angle": -10, "fill": "#FFEAD0", "stroke_fill": "#140A0E" }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep04_p08",
+          "height": 640,
+          "image": "p08_guntur_falls.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_guntur_ref.jpg", "refs/char_damar_ref.jpg"],
+          "shot": "Giant Tumbles — Guntur tumbang menggetarkan tanah rel",
+          "prompt": "Wide dramatic Korean action manhwa panel. The towering brute Guntur crashes face-first onto the gravel beside the train tracks in a cloud of dust, unconscious, while battered bleeding Damar stands panting beside him, one hand resting on his knee. 100% textless.",
+          "sfx": [
+            { "text": "GDUBRAAK!!", "x": 495, "y": 495, "font_size": 68, "angle": -5 }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 3,
+      "blocks": [
+        {
+          "type": "panel",
+          "id": "ep04_p09",
+          "height": 740,
+          "image": "p09_rendi_steps_forward.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_rendi_ref.jpg", "refs/char_damar_ref.jpg"],
+          "shot": "Confrontation — Damar dan Rendi berhadapan di keheningan dini hari",
+          "prompt": "Quiet emotional Korean action manhwa confrontation between rusted train cars at pre-dawn. Bleeding Damar glares tiredly at Rendi standing ten paces away; Rendi slowly removes his cracked glasses, revealing exhausted guilt-ridden eyes for the first time. 100% textless.",
+          "speech_bubbles": [
+            { "lines": ["SEKARANG GILIRANMU, REN?"], "cx": 250, "cy": 135, "tail": [340, 260], "font_size": 22 },
+            { "lines": ["...SURAT UNTUK NAYA ITU", "AKU YANG KIRIM DIAM-DIAM."], "cx": 700, "cy": 585, "tail": [585, 440], "font_size": 21 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep04_p10",
+          "height": 680,
+          "image": "p10_key_toss.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_rendi_ref.jpg", "refs/char_damar_ref.jpg"],
+          "shot": "Redemption — Rendi melempar kunci gerbang Menara Baja ke Damar",
+          "prompt": "Dramatic close-focus Korean manhwa shot. A heavy tarnished iron padlock key spins mid-air catching a glint of warm orange light as Rendi tosses it cleanly across the frame toward Damar's outstretched white-taped hand. 100% textless.",
+          "sfx": [
+            { "text": "CLING!", "x": 490, "y": 230, "font_size": 50, "angle": -10, "fill": "#FFF2CC" }
+          ],
+          "speech_bubbles": [
+            { "lines": ["CUMA ITU CARA SUPAYA", "KAU PULANG SEBELUM MAHENDRA", "MENGUASAI SELURUH SELATAN."], "cx": 285, "cy": 545, "tail": [430, 440], "font_size": 20 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep04_p11",
+          "height": 660,
+          "image": "p11_rendi_whisper.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_rendi_ref.jpg"],
+          "shot": "Emotional Beat — Rendi menatap sahabatnya dengan senyum pahit",
+          "prompt": "Emotional Korean manhwa portrait of Rendi holding his cracked glasses in one hand, faint bittersweet smile on his face in the pre-dawn shadow, eyes finally clear and resolute. 100% textless.",
+          "speech_bubbles": [
+            { "lines": ["AKHIRI MALAM INI, MAR.", "AKU TAHAN BALA BANTUAN", "DI BAWAH."], "cx": 685, "cy": 140, "tail": [515, 255], "font_size": 21 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep04_p12",
+          "height": 960,
+          "image": "p12_steel_tower_looming.jpg",
+          "aspect": "3:4",
+          "refs": ["refs/char_damar_ref.jpg"],
+          "shot": "Finale Setup — Damar membuka gembok & menatap Menara Baja raksasa",
+          "prompt": "Epic low-angle Korean action manhwa closing shot at earliest pre-dawn. Damar stands at the open iron gate holding the unlocked padlock, looking straight up at a towering weathered industrial steel water tower & rooftop fortress looming against the first faint crimson-orange streak breaking across the dark indigo sky. 100% textless.",
+          "narration_boxes": [
+            { "lines": ["SATU LANTAI TERAKHIR.", "SATU PENGUASA TERAKHIR."], "x": 56, "y": 24, "align": "left", "font_size": 23 }
+          ]
+        },
+        {
+          "type": "ending_banner",
+          "narration": ["JALAN MENUJU PUNCAK TERBUKA.", "SAATNYA MENJATUHKAN RAJA BESI."],
+          "next_teaser": "SELANJUTNYA: EPISODE 5 (FINALE) — TAKHTA BLOK SELATAN"
+        }
+      ]
+    }
+  ]
+}

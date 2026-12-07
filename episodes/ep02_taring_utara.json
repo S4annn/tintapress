@@ -1,0 +1,209 @@
+{
+  "id": "ep02",
+  "number": 2,
+  "title": "TARING UTARA",
+  "subtitle": "EPISODE 2  •  TARING UTARA",
+  "time_of_day": "Malam Hujan (21:30)",
+  "palette_theme": "Midnight rain blue (#0f1529) with wet neon amber streetlight reflections (#e88c3a)",
+  "pages": [
+    {
+      "page_number": 1,
+      "blocks": [
+        { "type": "title_banner", "include_episode": true },
+        {
+          "type": "panel",
+          "id": "ep02_p01",
+          "height": 520,
+          "image": "p01_workshop_rain.jpg",
+          "aspect": "16:9",
+          "refs": ["refs/env_blok_selatan_twilight.jpg"],
+          "shot": "Establishing Night — Bengkel tua keluarga Damar di bawah hujan rintik",
+          "prompt": "Wide Korean action manhwa night shot of a small weathered Indonesian motorbike repair workshop along a rain-slick backstreet at night. Warm amber fluorescent light spills out from the half-open rolling shutter onto wet dark asphalt, deep midnight blue rain falling with sharp streaks. 100% textless.",
+          "narration_boxes": [
+            { "lines": ["PUKUL 21.30. BENGKEL TUA KELUARGA DAMAR."], "x": 56, "y": -20, "align": "left", "font_size": 22 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep02_p02",
+          "height": 900,
+          "image": "p02_naya_reunion.jpg",
+          "aspect": "3:4",
+          "refs": ["refs/char_naya_ref.jpg"],
+          "shot": "Character Intro — Naya menghentikan kunci inggrisnya, syok melihat Damar",
+          "prompt": "Sharp Korean webtoon medium portrait inside a warm-lit cluttered motorbike workshop at night. Naya (16-year-old Indonesian teenage girl, black hair in messy low ponytail with loose strands, olive-green rolled-sleeve utility shirt over dark tee, grease smudges on cheek) freezes holding a metal wrench, eyes wide in emotional shock and disbelief looking toward the open rain-wet doorway. 100% textless.",
+          "speech_bubbles": [
+            { "lines": ["KAK... DAMAR?!", "KENAPA KAKAK PULANG?!"], "cx": 270, "cy": 125, "tail": [445, 240], "font_size": 22 }
+          ],
+          "nameplates": [
+            { "title": "NAYA", "subtitle": ["ADIK DAMAR", "PENJAGA BENGKEL"], "x": 902, "y": 735, "align": "right" }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep02_p03",
+          "height": 720,
+          "image": "p03_sibling_tension.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_damar_ref.jpg", "refs/char_naya_ref.jpg"],
+          "shot": "Two-Shot Drama — Naya marah takut Damar kembali bertarung",
+          "prompt": "Emotional Korean manhwa two-shot inside the warmly lit motorbike workshop. Rain drips off Damar's dark bomber jacket as he stands calmly near the doorway; Naya confronts him with tears of frustration welling in her eyes, clutching her wrench tightly. Warm amber interior vs cold midnight blue rain behind Damar. 100% textless.",
+          "speech_bubbles": [
+            { "lines": ["DUA TAHUN KAKAK HILANG!", "KALAU KAKAK BERKELAHI LAGI,", "SIAPA YANG AKAN..."], "cx": 285, "cy": 135, "tail": [380, 260], "font_size": 20 },
+            { "lines": ["NAYA. TENANGLAH.", "AKU DI SINI UNTUK", "MEMBERESKAN SEMUANYA."], "cx": 715, "cy": 135, "tail": [615, 250], "font_size": 20 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep02_p04",
+          "height": 640,
+          "image": "p04_glass_shatter.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_damar_ref.jpg", "refs/char_naya_ref.jpg"],
+          "shot": "Sudden Ambush — Batu menghantam kaca jendela bengkel!",
+          "prompt": "Explosive Korean manhwa ambush panel inside the workshop. A jagged brick smashes violently through the workshop glass window in a shower of glittering glass shards! Damar instinctively steps in front of Naya shielding her with one arm, his eyes snapping coldly toward the rain-soaked street outside. 100% textless.",
+          "sfx": [
+            { "text": "PRAAANG!!", "x": 465, "y": 235, "font_size": 78, "angle": -11, "fill": "#FFFFFF", "stroke_fill": "#101424" }
+          ],
+          "speech_bubbles": [
+            { "lines": ["MASUK KE BELAKANG.", "KUNCI PINTUNYA."], "cx": 740, "cy": 525, "tail": [580, 440], "font_size": 22 }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 2,
+      "blocks": [
+        {
+          "type": "panel",
+          "id": "ep02_p05",
+          "height": 740,
+          "image": "p05_bima_mob_rain.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_bima_ref.jpg"],
+          "shot": "Wide Intimidation — Bima dan 20 orang Blok Utara di bawah hujan",
+          "prompt": "Dramatic wide Korean action manhwa night rain scene. Under glowing wet amber streetlights, Bima (spiky ash-silver hair, nose scar, maroon varsity jacket soaked with rain, black tank top) stands at the front dragging a heavy rusty steel chain wrapped around his right forearm, backed by twenty menacing silhouetted gang members holding pipes and bats. 100% textless.",
+          "sfx": [
+            { "text": "KRIIING...", "x": 220, "y": 595, "font_size": 44, "angle": -6, "fill": "#D4DEFF" }
+          ],
+          "speech_bubbles": [
+            { "lines": ["KELUAR, DAMAR!!", "MALAM INI BENGKEL INI", "RATA DENGAN TANAH!"], "cx": 670, "cy": 135, "tail": [505, 260], "font_size": 21 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep02_p06",
+          "height": 980,
+          "image": "p06_damar_tape_tighten.jpg",
+          "aspect": "3:4",
+          "refs": ["refs/char_damar_ref.jpg"],
+          "shot": "Iconic Hero Beat — Damar mengencangkan perban tangan di tengah hujan",
+          "prompt": "Badass Korean action manhwa hero shot in pouring midnight rain under warm amber backlight. Damar steps out onto the wet asphalt alone, rain dripping from his jet-black hair and dark bomber jacket, biting the end of his white wrist tape to pull it tight around his knuckles, amber-gold eyes glowing fiercely in the rain. 100% textless.",
+          "narration_boxes": [
+            { "lines": ["DUA PULUH ORANG. SATU JALAN BUNTU."], "x": 56, "y": 24, "align": "left", "font_size": 22 }
+          ],
+          "speech_bubbles": [
+            { "lines": ["MAJU SEMUANYA.", "BIAR CEPAT SELESAI."], "cx": 715, "cy": 835, "tail": [575, 675], "font_size": 22 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep02_p07",
+          "height": 780,
+          "image": "p07_rain_brawl_sweep.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_damar_ref.jpg"],
+          "shot": "Choreography Spread — Damar menerobos barisan anak buah Bima",
+          "prompt": "High-octane Korean action manhwa brawl wide panel in midnight rain. Damar weaves smoothly between lunging thugs, smashing one with a crisp elbow strike while sweeping another off his feet across rain-splashed puddles, dynamic water droplets frozen mid-air, sharp speed lines and glowing amber streetlight reflections. 100% textless.",
+          "sfx": [
+            { "text": "DUAK!!", "x": 250, "y": 230, "font_size": 66, "angle": -12, "fill": "#FFE8B8" },
+            { "text": "BRAAAK!!", "x": 725, "y": 610, "font_size": 64, "angle": 9 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep02_p08",
+          "height": 840,
+          "image": "p08_bima_chain_whip.jpg",
+          "aspect": "3:4",
+          "refs": ["refs/char_bima_ref.jpg", "refs/char_damar_ref.jpg"],
+          "shot": "Danger Hit — Rantai besi Bima menyabet bahu Damar!",
+          "prompt": "Gritty Korean action manhwa clash in midnight rain. Bima roars savagely as he whips his heavy iron chain in a wide arc; the metallic links rip across Damar's dark bomber jacket shoulder sending sparks, rainwater, and a slight spray of blood flying while Damar grits his teeth. 100% textless.",
+          "sfx": [
+            { "text": "CTAAAR!!", "x": 480, "y": 275, "font_size": 78, "angle": -14, "fill": "#FFD4C4", "stroke_fill": "#1A0A0E" }
+          ],
+          "speech_bubbles": [
+            { "lines": ["KENA KAU!!", "MATI SAJA DI SINI!!"], "cx": 250, "cy": 135, "tail": [365, 255], "font_size": 22 }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 3,
+      "blocks": [
+        {
+          "type": "panel",
+          "id": "ep02_p09",
+          "height": 740,
+          "image": "p09_chain_yank.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_damar_ref.jpg", "refs/char_bima_ref.jpg"],
+          "shot": "Counter Reversal — Damar melilit & menarik rantai Bima!",
+          "prompt": "Dramatic close Korean action manhwa reversal shot in rain. Damar ignores the bleeding graze on his shoulder, wraps Bima's steel chain tightly around his own taped forearm, and yanks violently forward—pulling a horrified, off-balance Bima straight toward him! Rain splashing violently, intense gold eye glare. 100% textless.",
+          "sfx": [
+            { "text": "SRAAAK!!", "x": 495, "y": 410, "font_size": 68, "angle": -8 }
+          ],
+          "speech_bubbles": [
+            { "lines": ["SENJATA CUMA BIKIN", "GERAKANMU LAMBAT."], "cx": 265, "cy": 125, "tail": [395, 240], "font_size": 21 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep02_p10",
+          "height": 1060,
+          "image": "p10_bima_ko_finish.jpg",
+          "aspect": "3:4",
+          "refs": ["refs/char_damar_ref.jpg", "refs/char_bima_ref.jpg"],
+          "shot": "Climactic KO — Lutut & pukulan penutup Damar meretakkan aspal!",
+          "prompt": "Showstopping Korean action manhwa finishing KO panel in pouring rain! Damar slams a devastating downward right cross straight into Bima's jaw, smashing Bima backward onto the wet asphalt with crater cracks radiating beneath him and a massive explosive halo of rainwater bursting outward under amber streetlamp light. 100% textless.",
+          "sfx": [
+            { "text": "BLAAAAR!!", "x": 480, "y": 340, "font_size": 90, "angle": -11, "fill": "#FFF2B2", "stroke_fill": "#120A16" }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep02_p11",
+          "height": 680,
+          "image": "p11_bima_confession.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_damar_ref.jpg", "refs/char_bima_ref.jpg"],
+          "shot": "Interrogation — Damar mencengkeram kerah Bima yang babak belur",
+          "prompt": "Tense moody Korean action manhwa shot in wet night alley. Rain falls steadily as Damar crouches gripping the collar of a bruised, defeated Bima lying on the cracked wet road; Bima breathes heavily with swollen cheek, staring up in fear at Damar's cold amber eyes. 100% textless.",
+          "speech_bubbles": [
+            { "lines": ["SIAPA YANG SURUH", "GANGGU BENGKEL ADIKKU?"], "cx": 260, "cy": 125, "tail": [380, 250], "font_size": 21 },
+            { "lines": ["B-BUKAN AKU...", "PERINTAHNYA DARI... PERON 4."], "cx": 715, "cy": 545, "tail": [565, 445], "font_size": 21 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep02_p12",
+          "height": 740,
+          "image": "p12_walk_to_peron4.jpg",
+          "aspect": "3:4",
+          "refs": ["refs/char_damar_ref.jpg"],
+          "shot": "Closing Hook — Damar berjalan menuju kabut jalur rel Peron 4",
+          "prompt": "Cinematic back-view Korean manhwa closing shot. Damar walks away down a rain-slick dark street toward the distant fog-shrouded silhouette of an abandoned railway overpass, steam rising from his shoulders, streetlights glowing amber behind him while fallen Blok Utara thugs lie scattered on the wet asphalt. 100% textless.",
+          "narration_boxes": [
+            { "lines": ["PERON 4. TEMPAT SEMUANYA HANCUR DUA TAHUN LALU."], "x": 56, "y": 24, "align": "left", "font_size": 22 },
+            { "lines": ["KALI INI, AKU TIDAK AKAN LARI."], "x": 904, "y": 655, "align": "right", "font_size": 22 }
+          ]
+        },
+        {
+          "type": "ending_banner",
+          "narration": ["TARING UTARA TELAH PATAH.", "PERJALANAN MENUJU PERON 4 DIMULAI."],
+          "next_teaser": "SELANJUTNYA: EPISODE 3 — PERON TERLARANG"
+        }
+      ]
+    }
+  ]
+}

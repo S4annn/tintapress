@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="id" data-site-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TINTA PRESS — Arsip & Studio Komik Orisinal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ======================== MAIN EDITORIAL SHELL ======================== -->
+  <div id="site-shell">
+    <!-- TOP MASTHEAD -->
+    <header class="masthead">
+      <div class="masthead-inner">
+        <a href="#featured" class="brand" id="brand-home">
+          <span class="seal" aria-hidden="true">印</span>
+          <div class="brand-text">
+            <span class="brand-name">TINTA PRESS</span>
+            <span class="brand-sub">STUDIO KOMIK &amp; WEBTOON ORISINAL</span>
+          </div>
+        </a>
+
+        <div class="search-wrap" role="search">
+          <input
+            type="search"
+            id="global-search"
+            class="search-input"
+            placeholder="Cari episode, karakter, seri... (/)"
+            aria-label="Cari di arsip komik"
+          />
+          <div id="search-results" class="search-dropdown hidden"></div>
+        </div>
+
+        <nav class="main-nav" aria-label="Navigasi utama">
+          <a href="#episodes" class="nav-link">EPISODE</a>
+          <a href="#worldmap" class="nav-link">PETA</a>
+          <a href="#dossier" class="nav-link">KARAKTER</a>
+          <a href="#gallery" class="nav-link">GALERI</a>
+          <a href="#shelf" class="nav-link">RAK</a>
+          <button type="button" class="nav-icon-btn" id="site-theme-btn" title="Ganti tema Kertas / Tinta">◐ TINTA</button>
+          <button type="button" class="nav-pill" id="open-importer-btn">+ PREVIEW LOKAL</button>
+          <button type="button" class="nav-resume hidden" id="resume-reading-btn">LANJUT BACA ↗</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- HERO SPREAD (ASYMMETRIC MANGA MAGAZINE COVER) -->
+    <section id="featured" class="hero-spread">
+      <div class="hero-grid">
+        <!-- Left Poster Column -->
+        <div class="hero-poster-col">
+          <div class="poster-frame">
+            <div class="poster-spine">
+              <span>SERI NO. 01</span>
+              <span class="spine-dot"></span>
+              <span>ACTION MANHWA</span>
+              <span class="spine-dot"></span>
+              <span>SEASON 1</span>
+            </div>
+            <img
+              id="hero-poster-img"
+              src="../assets/ep01/p02_damar_entrance.jpg"
+              alt="Poster Utama Blok Selatan — Damar"
+              class="poster-img"
+            />
+            <div class="poster-stamp">
+              <span class="stamp-top">SERIAL AKTIF</span>
+              <span class="stamp-num">S01</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Editorial Column -->
+        <div class="hero-editorial-col">
+          <div class="issue-meta-row">
+            <span class="mono-tag">EDISI 2026 // ARSIP PRIBADI</span>
+            <span class="mono-tag tag-red">5 EPISODE · VERTICAL SCROLL + PDF</span>
+          </div>
+
+          <h1 class="hero-title" id="hero-title">BLOK SELATAN</h1>
+          <p class="hero-tagline">KEMBALINYA HANTU SELATAN</p>
+
+          <p class="hero-synopsis">
+            Di ujung kota industri yang ditinggalkan aparat, hukum hanya milik yang terkuat.
+            Dua tahun setelah menanggung kesalahan di Peron 4, <strong>Damar</strong> kembali saat
+            senja turun—bukan untuk merebut takhta besi, melainkan karena mereka berani
+            mengirim surat ancaman pada satu-satunya keluarganya.
+          </p>
+
+          <div class="spec-grid">
+            <div class="spec-cell">
+              <span class="spec-label">GENRE</span>
+              <span class="spec-val">Action · Urban Drama</span>
+            </div>
+            <div class="spec-cell">
+              <span class="spec-label">FORMAT</span>
+              <span class="spec-val">Webtoon Scroll · Manga Flip · PDF</span>
+            </div>
+            <div class="spec-cell">
+              <span class="spec-label">TOTAL PANEL</span>
+              <span class="spec-val" id="hero-panel-stat">61 Panel · 16 Halaman</span>
+            </div>
+            <div class="spec-cell">
+              <span class="spec-label">PROGRESI WAKTU</span>
+              <span class="spec-val">18:00 Senja → 05:30 Fajar</span>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <button type="button" class="btn-primary" id="hero-read-btn">
+              <span>BACA EPISODE 01</span>
+              <span class="btn-arrow">→</span>
+            </button>
+            <a href="#episodes" class="btn-outline">DAFTAR EPISODE</a>
+            <a href="../output/ep01/blok_selatan_ep01.pdf" target="_blank" class="btn-ghost" id="hero-pdf-link">UNDUH PDF EP.01 ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CINEMATIC EYES SLIT & 12-HOUR COLOR PROGRESSION BAR -->
+    <section class="cinema-slit" aria-label="Atmosfer Season 1">
+      <div class="slit-image-wrap">
+        <img src="../assets/ep01/p05_damar_eyes.jpg" alt="Tatapan Damar — Blok Selatan" />
+        <div class="slit-overlay">
+          <span class="slit-quote">“AKU TIDAK BUTUH TAKHTA. CUKUP PASTIKAN TAK ADA LAGI YANG MENANGIS DI SINI.”</span>
+          <span class="slit-credit">— DAMAR, EPISODE 05</span>
+        </div>
+      </div>
+      <div class="timeline-strip" id="timeline-strip"></div>
+    </section>
+
+    <!-- EPISODE INDEX (MANGA TABLE OF CONTENTS) -->
+    <section id="episodes" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">DAFTAR ISI // SEASON 01</span>
+          <h2 class="section-title" id="active-series-heading">BLOK SELATAN — EPISODE</h2>
+        </div>
+        <div class="section-head-right">
+          <div class="filter-bar" id="episode-filters">
+            <button type="button" class="filter-btn active" data-ep-filter="all">SEMUA</button>
+            <button type="button" class="filter-btn" data-ep-filter="bookmarked">★ DISIMPAN (<span id="bookmark-count">0</span>)</button>
+          </div>
+          <span class="mono-note" id="series-art-summary">Memuat status produksi...</span>
+        </div>
+      </div>
+
+      <div class="episode-list" id="episode-list"></div>
+    </section>
+
+    <!-- INTERACTIVE TERRITORY & FACTION BLUEPRINT MAP -->
+    <section id="worldmap" class="section-block section-tinted">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">ARSIP WILAYAH // BLUEPRINT TAKTIS</span>
+          <h2 class="section-title">PETA KEKUASAAN BLOK SELATAN</h2>
+        </div>
+        <span class="mono-note">KLIK SEKTOR UNTUK INSPEKSI &amp; BACA EPISODE</span>
+      </div>
+
+      <div class="map-layout">
+        <div class="map-canvas-box">
+          <div class="map-header-tag">DENAH KAWASAN SELATAN // SKALA 1:4000</div>
+          <svg viewBox="0 0 640 420" class="sector-svg" id="sector-svg" role="img" aria-label="Peta Taktis 4 Sektor Blok Selatan">
+            <!-- Architectural grid -->
+            <defs>
+              <pattern id="gridPat" width="32" height="32" patternUnits="userSpaceOnUse">
+                <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(242,237,228,0.08)" stroke-width="1" />
+              </pattern>
+            </defs>
+            <rect width="640" height="420" fill="#10121c" />
+            <rect width="640" height="420" fill="url(#gridPat)" />
+
+            <!-- Railway & main road schematic paths -->
+            <path d="M 30 355 Q 170 320 265 250 T 465 160 L 585 95" fill="none" stroke="#343b57" stroke-width="12" stroke-linecap="round" />
+            <path d="M 30 355 Q 170 320 265 250 T 465 160 L 585 95" fill="none" stroke="#c69a3c" stroke-width="2" stroke-dasharray="10 8" />
+            <path d="M 110 110 L 265 250 L 180 340" fill="none" stroke="#2c334c" stroke-width="4" stroke-dasharray="5 6" />
+            <path d="M 465 160 L 525 320" fill="none" stroke="#2c334c" stroke-width="3" stroke-dasharray="4 6" />
+
+            <!-- District silhouette blocks -->
+            <rect x="64" y="66" width="110" height="62" fill="#1a1e30" stroke="#3f4768" stroke-width="1.5" />
+            <rect x="132" y="286" width="118" height="68" fill="#1a1e30" stroke="#3f4768" stroke-width="1.5" />
+            <rect x="330" y="164" width="144" height="74" fill="#1a1e30" stroke="#3f4768" stroke-width="1.5" />
+            <polygon points="510,56 592,56 592,138 510,138" fill="#211622" stroke="#d62828" stroke-width="1.8" />
+
+            <!-- Labels -->
+            <text x="42" y="392" fill="#707899" font-family="IBM Plex Mono, monospace" font-size="11">JALUR REL BARANG TERBENGKALAI ──▶</text>
+
+            <!-- Clickable Sector Nodes -->
+            <g class="map-node active" data-sector="utara" transform="translate(119, 97)" tabindex="0">
+              <circle r="24" class="node-pulse" />
+              <circle r="15" class="node-core" />
+              <text y="5" text-anchor="middle" class="node-num">01</text>
+              <text x="26" y="4" class="node-label">BLOK UTARA</text>
+            </g>
+
+            <g class="map-node" data-sector="bengkel" transform="translate(191, 320)" tabindex="0">
+              <circle r="24" class="node-pulse" />
+              <circle r="15" class="node-core" />
+              <text y="5" text-anchor="middle" class="node-num">02</text>
+              <text x="26" y="4" class="node-label">BENGKEL TUA</text>
+            </g>
+
+            <g class="map-node" data-sector="peron4" transform="translate(402, 201)" tabindex="0">
+              <circle r="24" class="node-pulse" />
+              <circle r="15" class="node-core" />
+              <text y="5" text-anchor="middle" class="node-num">03</text>
+              <text x="26" y="4" class="node-label">PERON 4</text>
+            </g>
+
+            <g class="map-node" data-sector="menara" transform="translate(551, 97)" tabindex="0">
+              <circle r="26" class="node-pulse" />
+              <circle r="16" class="node-core node-boss" />
+              <text y="5" text-anchor="middle" class="node-num">04</text>
+              <text x="-16" y="42" text-anchor="middle" class="node-label">MENARA BAJA</text>
+            </g>
+          </svg>
+        </div>
+
+        <aside class="sector-inspector" id="sector-inspector"></aside>
+      </div>
+    </section>
+
+    <!-- CHARACTER DOSSIER (CLICK FOR TANKOBON PROFILE MODAL) -->
+    <section id="dossier" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">DOSSIER KARAKTER // BLOK SELATAN</span>
+          <h2 class="section-title">PETA KEKUATAN &amp; TOKOH</h2>
+        </div>
+        <span class="mono-note">KLIK KARAKTER UNTUK BUKA DATABOOK &amp; STAT</span>
+      </div>
+
+      <div class="dossier-grid" id="dossier-grid"></div>
+    </section>
+
+    <!-- TEXTLESS KEY-ART GALLERY + LIGHTBOX -->
+    <section id="gallery" class="section-block section-tinted">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">GALERI STUDIO // PANEL TANPA TEKS</span>
+          <h2 class="section-title">ARSIP ILUSTRASI &amp; KEY-ART</h2>
+        </div>
+        <span class="mono-note">7 PANEL HIGH-RES · KLIK UNTUK ZOOM FULLSCREEN</span>
+      </div>
+
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </section>
+
+    <!-- COMIC LIBRARY SHELF (MULTI-SERIES READY) -->
+    <section id="shelf" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">KOLEKSI SERI // RAK KOMIK</span>
+          <h2 class="section-title">ARSIP JUDUL KOMIK</h2>
+        </div>
+        <div class="filter-bar" id="shelf-filters">
+          <button type="button" class="filter-btn active" data-filter="all">SEMUA</button>
+          <button type="button" class="filter-btn" data-filter="action">ACTION</button>
+          <button type="button" class="filter-btn" data-filter="local">IMPOR LOKAL</button>
+        </div>
+      </div>
+
+      <div class="shelf-grid" id="shelf-grid"></div>
+    </section>
+
+    <!-- CREATOR STUDIO LOG & ROADMAP -->
+    <section id="studio-log" class="section-block section-tinted">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">MEJA KREATOR // STATUS PRODUKSI</span>
+          <h2 class="section-title">LOG STUDIO &amp; ROADMAP SEASON</h2>
+        </div>
+        <span class="mono-note">PIPELINE ANTI-AI-SLOP · UPDATE OTOMATIS</span>
+      </div>
+
+      <div class="studio-grid" id="studio-grid"></div>
+    </section>
+
+    <!-- EDITORIAL FOOTER -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <span class="footer-brand">TINTA PRESS</span>
+          <p class="footer-desc">
+            Platform baca &amp; arsip komik pribadi. Tambah seri baru cukup lewat <code>website/catalog.js</code>
+            atau tarik folder gambar / file PDF langsung lewat Studio Importer.
+          </p>
+        </div>
+        <div class="footer-right">
+          <span class="mono-tag">SHORTCUT: / CARI · ← / → EPISODE · H FOKUS · ESC TUTUP</span>
+          <span class="mono-tag">MODE BACA: VERTICAL SCROLL · MANGA FLIP · AUTO-SCROLL</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ======================== CHARACTER DATABOOK MODAL ======================== -->
+  <div id="char-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="char-modal-name">
+    <div class="modal-card modal-wide">
+      <button type="button" class="modal-close modal-float-close" id="close-char-btn" aria-label="Tutup">✕</button>
+      <div class="char-modal-grid" id="char-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ======================== ART GALLERY LIGHTBOX ======================== -->
+  <div id="lightbox-modal" class="lightbox-backdrop hidden" role="dialog" aria-modal="true">
+    <button type="button" class="lightbox-close" id="close-lightbox-btn" aria-label="Tutup">✕ ESC</button>
+    <button type="button" class="lightbox-arrow lightbox-prev" id="lightbox-prev-btn" aria-label="Sebelumnya">←</button>
+    <figure class="lightbox-figure">
+      <img id="lightbox-img" src="" alt="" />
+      <figcaption class="lightbox-cap">
+        <span class="mono-tag tag-red" id="lightbox-tag"></span>
+        <strong id="lightbox-title"></strong>
+        <p id="lightbox-note"></p>
+      </figcaption>
+    </figure>
+    <button type="button" class="lightbox-arrow lightbox-next" id="lightbox-next-btn" aria-label="Berikutnya">→</button>
+  </div>
+
+  <!-- ======================== LOCAL COMIC IMPORTER MODAL (IMAGES + PDF) ======================== -->
+  <div id="importer-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="importer-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="section-kicker">STUDIO READER // PREVIEW INSTAN</span>
+          <h3 id="importer-title">BUKA KOMIK LOKAL (GAMBAR / PDF)</h3>
+        </div>
+        <button type="button" class="modal-close" id="close-importer-btn" aria-label="Tutup">✕</button>
+      </div>
+
+      <p class="modal-desc">
+        Punya folder gambar halaman komik (<code>.jpg</code>, <code>.png</code>, <code>.webp</code>) atau file <strong><code>.pdf</code></strong>
+        (seperti komik lain buatanmu)? Pilih atau tarik ke kotak di bawah—langsung terbuka di Cinema Reader tanpa upload ke internet.
+      </p>
+
+      <div class="drop-zone" id="drop-zone">
+        <input type="file" id="local-files-input" multiple accept="image/*,application/pdf,.pdf" hidden />
+        <input type="text" id="local-title-input" class="studio-input" placeholder="Judul komik (opsional, misal: BRANDALZ EP 1)" />
+        <div class="drop-area" id="drop-area-trigger">
+          <span class="drop-stamp">PILIH / TARIK GAMBAR ATAU PDF</span>
+          <span class="drop-hint">Mendukung banyak halaman JPG/PNG/WEBP (diurutkan otomatis) atau 1 file PDF langsung</span>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <span class="mono-note" id="import-status">Belum ada file dipilih.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== CINEMA WEBTOON READER v2.0 ======================== -->
+  <div id="reader-view" class="reader-view hidden" data-theme="sumi" data-mode="scroll">
+    <div class="read-progress-track">
+      <div class="read-progress-bar" id="read-progress-bar"></div>
+    </div>
+
+    <!-- Top Floating HUD -->
+    <div class="reader-hud reader-hud-top" id="reader-hud-top">
+      <div class="hud-left">
+        <button type="button" class="hud-btn" id="reader-back-btn">← KATALOG</button>
+        <div class="hud-title-wrap">
+          <span class="hud-series" id="hud-series-name">BLOK SELATAN</span>
+          <select id="hud-ep-select" class="hud-select" aria-label="Pilih Episode"></select>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button type="button" class="hud-btn" id="hud-bookmark-btn" title="Simpan episode ini">☆ SIMPAN</button>
+        <button type="button" class="hud-btn" id="hud-mode-btn" title="Ganti Scroll Vertikal / Flip Halaman">MODE: SCROLL</button>
+        <button type="button" class="hud-btn" id="hud-autoscroll-btn" title="Auto-scroll otomatis">▶ AUTO</button>
+        <button type="button" class="hud-btn" id="hud-audio-btn" title="Suara hujan ambient">♪ HUJAN: OFF</button>
+        <div class="hud-group" aria-label="Lebar baca">
+          <button type="button" class="hud-chip" data-width="540">HP</button>
+          <button type="button" class="hud-chip active" data-width="760">NYAMAN</button>
+          <button type="button" class="hud-chip" data-width="960">PENUH</button>
+        </div>
+        <button type="button" class="hud-btn" id="hud-dim-btn" title="Redupkan kecerahan halaman">☀ 100%</button>
+        <button type="button" class="hud-btn" id="hud-theme-btn" title="Ganti latar baca">SUMI</button>
+        <a href="#" target="_blank" class="hud-btn hud-btn-red" id="hud-pdf-btn">PDF ↗</a>
+      </div>
+    </div>
+
+    <!-- Vertical Strip / Manga Flip / PDF Canvas -->
+    <main class="reader-canvas" id="reader-canvas">
+      <div class="reader-strip" id="reader-strip"></div>
+
+      <!-- Manga Page-Flip Bar (only visible in Flip mode) -->
+      <div class="flip-nav-bar hidden" id="flip-nav-bar">
+        <button type="button" class="hud-btn" id="flip-prev-page">← HALAMAN SEBELUMNYA</button>
+        <span class="mono-note" id="flip-page-indicator">HALAMAN 1 / 3</span>
+        <button type="button" class="hud-btn" id="flip-next-page">HALAMAN BERIKUTNYA →</button>
+      </div>
+
+      <!-- End of Episode Editorial Card + Creator Notes -->
+      <div class="reader-endcard" id="reader-endcard">
+        <span class="endcard-kicker" id="endcard-kicker">AKHIR EPISODE</span>
+        <h3 class="endcard-title" id="endcard-title">BLOK SELATAN</h3>
+        <div class="endcard-actions">
+          <button type="button" class="btn-outline-light" id="end-prev-btn">← EPISODE SEBELUMNYA</button>
+          <button type="button" class="btn-primary" id="end-next-btn">EPISODE BERIKUTNYA →</button>
+        </div>
+
+        <!-- Episode Creator / Reader Notes Box -->
+        <div class="notes-panel">
+          <div class="notes-head">
+            <span class="mono-tag tag-red">CATATAN KREATOR &amp; REVISI EPISODE</span>
+            <span class="mono-note">Tersimpan lokal di browser</span>
+          </div>
+          <form id="note-form" class="note-form">
+            <input type="text" id="note-input" class="note-input" placeholder="Tulis catatan dialog, revisi panel, atau komentar episode ini..." />
+            <button type="submit" class="hud-btn hud-btn-red">SIMPAN</button>
+          </form>
+          <ul id="notes-list" class="notes-list"></ul>
+        </div>
+
+        <button type="button" class="endcard-home-link" id="end-back-btn">Kembali ke Rak Komik</button>
+      </div>
+    </main>
+
+    <!-- Bottom Floating HUD -->
+    <div class="reader-hud reader-hud-bottom" id="reader-hud-bottom">
+      <button type="button" class="hud-btn" id="hud-prev-btn">← SEBELUMNYA</button>
+      <span class="hud-progress-label" id="hud-progress-label">0% · KLIK HALAMAN UNTUK MODE FOKUS</span>
+      <button type="button" class="hud-btn" id="hud-next-btn">BERIKUTNYA →</button>
+    </div>
+  </div>
+
+  <script src="catalog.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

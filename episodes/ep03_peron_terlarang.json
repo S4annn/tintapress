@@ -1,0 +1,200 @@
+{
+  "id": "ep03",
+  "number": 3,
+  "title": "PERON TERLARANG",
+  "subtitle": "EPISODE 3  •  PERON TERLARANG",
+  "time_of_day": "Tengah Malam Berkabut (00:30)",
+  "palette_theme": "Cold moonlit steel-teal (#0d1824) and pale blue railway fog (#5c8aa8)",
+  "pages": [
+    {
+      "page_number": 1,
+      "blocks": [
+        { "type": "title_banner", "include_episode": true },
+        {
+          "type": "panel",
+          "id": "ep03_p01",
+          "height": 540,
+          "image": "p01_peron4_establishing.jpg",
+          "aspect": "16:9",
+          "refs": [],
+          "shot": "Establishing Wide — Stasiun barang terbengkalai Peron 4 berkabut bulan",
+          "prompt": "Atmospheric wide Korean action manhwa establishing shot of an abandoned Indonesian industrial cargo train yard (Peron 4) at midnight. Cold moonlight pierces through drifting steel-blue mist, illuminating rusted freight cars, cracked concrete platforms, dangling overhead cables, and tall grass growing between iron tracks. 100% textless.",
+          "narration_boxes": [
+            { "lines": ["PUKUL 00.30. PERON 4."], "x": 56, "y": -20, "align": "left", "font_size": 23 },
+            { "lines": ["WILAYAH YANG BAHKAN GENG BLOK UTARA", "TAK BERANI MASUKI TANPA IZIN."], "x": 904, "y": 465, "align": "right", "font_size": 21 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep03_p02",
+          "height": 840,
+          "image": "p02_damar_tracks_walk.jpg",
+          "aspect": "3:4",
+          "refs": ["refs/char_damar_ref.jpg"],
+          "shot": "Atmospheric Walk — Damar berjalan di atas rel besi menembus kabut",
+          "prompt": "Moody Korean action manhwa portrait of Damar walking steadily along rusted steel train tracks through cold blue midnight fog, his torn right bomber jacket sleeve revealing minor battle bruises, amber-gold eyes scanning the dark rusted freight cars looming on both sides. 100% textless.",
+          "sfx": [
+            { "text": "KRAK...", "x": 240, "y": 730, "font_size": 42, "angle": -5, "fill": "#CBE0F5" }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep03_p03",
+          "height": 980,
+          "image": "p03_guntur_reveal.jpg",
+          "aspect": "3:4",
+          "refs": ["refs/char_guntur_ref.jpg"],
+          "shot": "Menacing Boss Reveal — Raksasa Guntur muncul dari balik kabut peron",
+          "prompt": "Intimidating extreme low-angle Korean action manhwa boss reveal at midnight in a foggy rail yard. Massive towering brute Guntur (buzzed short black hair, thick scarred jaw, emotionless heavy brow, faded dark navy mechanic jumpsuit tied at waist over dark ribbed tank top, massive leather-strapped forearms) emerges slowly from cold blue fog carrying a thick steel railway bar resting over his shoulder. 100% textless.",
+          "nameplates": [
+            { "title": "GUNTUR", "subtitle": ["\"PALANG BESI\"", "PENJAGA PERON 4"], "x": 902, "y": 805, "align": "right" }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep03_p04",
+          "height": 680,
+          "image": "p04_pillar_smash.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_guntur_ref.jpg"],
+          "shot": "Power Demonstration — Guntur menghancurkan pilar beton dengan satu ayunan",
+          "prompt": "Explosive Korean action manhwa power-showcase panel in moonlit fog. Without saying a word, Guntur swings his massive steel railway bar effortlessly into a thick concrete platform pillar—shattering concrete chunks and dust clouds across the tracks with raw terrifying force. 100% textless.",
+          "sfx": [
+            { "text": "BRAAKKK!!", "x": 490, "y": 290, "font_size": 86, "angle": -9, "fill": "#EAF4FF", "stroke_fill": "#09101C" }
+          ],
+          "narration_boxes": [
+            { "lines": ["SATU AYUNAN. TANPA BASA-BASI."], "x": 56, "y": 595, "align": "left", "font_size": 22 }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 2,
+      "blocks": [
+        {
+          "type": "panel",
+          "id": "ep03_p05",
+          "height": 760,
+          "image": "p05_damar_stance_guntur.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_damar_ref.jpg", "refs/char_guntur_ref.jpg"],
+          "shot": "Scale Contrast — Damar vs siluet raksasa Guntur di tengah peron",
+          "prompt": "Cinematic wide Korean action manhwa standoff on the misty concrete train platform. Damar stands in a crisp low boxing guard facing the towering silhouette of Guntur who looms nearly two heads taller in the blue moonlight fog, broken concrete rubble scattered between them. 100% textless.",
+          "speech_bubbles": [
+            { "lines": ["SURUH BOSMU KELUAR.", "AKU TAK PUNYA URUSAN", "DENGANMU."], "cx": 255, "cy": 130, "tail": [340, 275], "font_size": 21 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep03_p06",
+          "height": 580,
+          "image": "p06_footsteps_stairs.jpg",
+          "aspect": "16:9",
+          "refs": ["refs/char_rendi_ref.jpg"],
+          "shot": "Mystery Entrance — Sepatu pantofel hitam menuruni tangga besi peron",
+          "prompt": "Suspenseful Korean action manhwa low shot of polished dark shoes and the hem of a dark slate-gray long trench coat stepping calmly down rusted iron railway station stairs through cold moonlight fog. Atmospheric tension. 100% textless.",
+          "sfx": [
+            { "text": "KLAK...", "x": 270, "y": 215, "font_size": 44, "angle": -4 },
+            { "text": "KLAK...", "x": 520, "y": 385, "font_size": 48, "angle": -4 }
+          ],
+          "speech_bubbles": [
+            { "lines": ["TAHAN DULU, GUNTUR."], "cx": 730, "cy": 120, "tail": [645, 220], "font_size": 23 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep03_p07",
+          "height": 1000,
+          "image": "p07_rendi_reveal.jpg",
+          "aspect": "3:4",
+          "refs": ["refs/char_rendi_ref.jpg"],
+          "shot": "Shocking Twist Reveal — Rendi muncul dengan kacamata retak!",
+          "prompt": "Dramatic Korean action manhwa reveal portrait under cold blue moonlight at the train platform. Rendi (lean sharp-featured 18-year-old Indonesian male, neat dark navy parted hair, thin rectangular glasses with a subtle hairline crack on the left lens reflecting cold moonlight, calm tired unreadable eyes, dark slate-gray trench coat over black turtleneck) adjusts his glasses slowly while looking down at Damar. 100% textless.",
+          "speech_bubbles": [
+            { "lines": ["LAMA TAK BERTEMU, MAR.", "KAU MASIH SAJA", "KERAS KEPALA."], "cx": 255, "cy": 140, "tail": [425, 250], "font_size": 21 }
+          ],
+          "nameplates": [
+            { "title": "RENDI", "subtitle": ["\"KACA\" — AHLI STRATEGI", "SEKTOR TIMUR"], "x": 902, "y": 825, "align": "right" }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep03_p08",
+          "height": 520,
+          "image": "p08_damar_shock_face.jpg",
+          "aspect": "16:9",
+          "refs": ["refs/char_damar_ref.jpg"],
+          "shot": "Emotional Close-Up — Untuk pertama kalinya ekspresi Damar goyah",
+          "prompt": "Emotional dramatic close-up of Damar in cold blue moonlight. For the first time, his cold stoic mask cracks into genuine shock and quiet betrayal—amber eyes widened slightly, jaw frozen in disbelief under messy black bangs. 100% textless.",
+          "speech_bubbles": [
+            { "lines": ["REN...DI?!", "KAU... BEKERJA", "UNTUK MAHENDRA?!"], "cx": 735, "cy": 135, "tail": [585, 255], "font_size": 21 }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 3,
+      "blocks": [
+        {
+          "type": "panel",
+          "id": "ep03_p09",
+          "height": 740,
+          "image": "p09_rendi_cold_verdict.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_rendi_ref.jpg"],
+          "shot": "Cold Dialogue — Rendi menatap dingin dari balik lensa retak",
+          "prompt": "Sharp Korean manhwa medium close-up of Rendi adjusting his cracked rectangular glasses, moonlight glinting off the lenses hiding his eyes, expression ruthlessly composed while shadows fall across half his face. 100% textless.",
+          "speech_bubbles": [
+            { "lines": ["BLOK SELATAN YANG KAU KENAL", "SUDAH MATI DUA TAHUN LALU."], "cx": 275, "cy": 125, "tail": [430, 240], "font_size": 20 },
+            { "lines": ["PULANGLAH SEBELUM", "KAU MATI SIA-SIA."], "cx": 725, "cy": 585, "tail": [555, 445], "font_size": 21 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep03_p10",
+          "height": 660,
+          "image": "p10_damar_refusal.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_damar_ref.jpg"],
+          "shot": "Damar Confronts Rendi — Damar menuntut soal ancaman pada Naya",
+          "prompt": "Intense Korean action manhwa shot of Damar clenching his taped fists at his sides, glaring fiercely upward toward Rendi in the misty moonlight, aura of cold anger radiating around him. 100% textless.",
+          "speech_bubbles": [
+            { "lines": ["SURAT ANCAMAN UNTUK NAYA...", "ITU JUGA RENCANAMU, REN?!"], "cx": 670, "cy": 130, "tail": [515, 255], "font_size": 21 }
+          ]
+        },
+        { "type": "black_pause", "height": 180, "text": "..." },
+        {
+          "type": "panel",
+          "id": "ep03_p11",
+          "height": 580,
+          "image": "p11_rendi_micro_flinch.jpg",
+          "aspect": "16:9",
+          "refs": ["refs/char_rendi_ref.jpg"],
+          "shot": "Subtle Tell — Tangan Rendi di saku sedikit mengepal, lalu ia membuang muka",
+          "prompt": "Tight dramatic Korean manhwa shot of Rendi turning his face half-away into shadow, a tiny flicker of guilt behind his cracked glasses before he forces his expression back to ice and lifts two fingers to signal Guntur. 100% textless.",
+          "speech_bubbles": [
+            { "lines": ["...SINGKIRKAN DIA, GUNTUR.", "JANGAN SAMPAI DIA NAIK", "KE MENARA BAJA."], "cx": 685, "cy": 135, "tail": [515, 255], "font_size": 20 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep03_p12",
+          "height": 960,
+          "image": "p12_guntur_charge_cliffhanger.jpg",
+          "aspect": "3:4",
+          "refs": ["refs/char_guntur_ref.jpg", "refs/char_damar_ref.jpg"],
+          "shot": "Climax Hook — Guntur menerjang seperti kereta barang menghantam Damar!",
+          "prompt": "Terrifying high-impact Korean action manhwa cliffhanger panel! Massive brute Guntur charges straight through the moonlight mist like a freight train, swinging his gigantic iron railway bar overhead directly down toward Damar as cracks explode beneath his boots and dramatic speed lines fill the frame. 100% textless.",
+          "sfx": [
+            { "text": "GGGRRROOAAH!!", "x": 480, "y": 215, "font_size": 72, "angle": -9, "fill": "#E8F2FF", "stroke_fill": "#09101C" }
+          ]
+        },
+        {
+          "type": "ending_banner",
+          "narration": ["SAHABAT LAMA MENJADI LAWAN.", "TEMBOK PERON 4 HARUS RUNTUH."],
+          "next_teaser": "SELANJUTNYA: EPISODE 4 — PENGKHIANATAN BAJA"
+        }
+      ]
+    }
+  ]
+}

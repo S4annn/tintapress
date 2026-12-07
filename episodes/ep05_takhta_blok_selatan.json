@@ -1,0 +1,225 @@
+{
+  "id": "ep05",
+  "number": 5,
+  "title": "TAKHTA BLOK SELATAN",
+  "subtitle": "EPISODE 5 (FINALE)  •  TAKHTA BLOK SELATAN",
+  "time_of_day": "Fajar Menyingsing (05:30)",
+  "palette_theme": "Explosive crimson-gold dawn (#f26b3a, #ffd166) shattering deep indigo night clouds (#1a1b32)",
+  "pages": [
+    {
+      "page_number": 1,
+      "blocks": [
+        { "type": "title_banner", "include_episode": true },
+        {
+          "type": "panel",
+          "id": "ep05_p01",
+          "height": 1020,
+          "image": "p01_mahendra_throne.jpg",
+          "aspect": "3:4",
+          "refs": ["refs/char_mahendra_ref.jpg"],
+          "shot": "Final Boss Throne Reveal — Mahendra duduk di takhta besi di atap menara",
+          "prompt": "Iconic Korean action manhwa final boss throne reveal on a high industrial concrete rooftop at breaking dawn! Mahendra (tall lean-muscular 22-year-old, long slicked-back wavy black hair with loose bangs, piercing cold steel-gray eyes, faint scar through left eyebrow, cruel composed half-smile, long black tailored coat draped over shoulders like a cape, unbuttoned dark shirt showing chest scars) sits casually atop a makeshift throne welded from scrap steel chairs, glowing crimson-orange sunrise clouds erupting dramatically behind him. 100% textless.",
+          "speech_bubbles": [
+            { "lines": ["KAU SAMPAI JUGA DI ATAS,", "HANTU SELATAN."], "cx": 270, "cy": 135, "tail": [435, 255], "font_size": 21 }
+          ],
+          "nameplates": [
+            { "title": "MAHENDRA", "subtitle": ["\"RAJA BESI\"", "PENGUASA BLOK SELATAN"], "x": 902, "y": 845, "align": "right" }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep05_p02",
+          "height": 760,
+          "image": "p02_damar_arrives_rooftop.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_damar_ref.jpg"],
+          "shot": "Hero Arrival — Damar penuh luka berdiri tegak diterpa angin fajar",
+          "prompt": "Heroic Korean action manhwa rooftop entrance at crimson-gold sunrise. Battered Damar steps out from the rooftop stairwell—bruised cheek, torn bomber jacket flapping wildly in the morning wind, white wrist tape stained from battle—standing unbowed with fiery golden dawn rim lighting glowing along his silhouette. 100% textless.",
+          "speech_bubbles": [
+            { "lines": ["DUA TAHUN KAU DUDUK", "DI KURSI RONGSOKAN ITU."], "cx": 265, "cy": 120, "tail": [415, 240], "font_size": 21 },
+            { "lines": ["WAKTUNYA TURUN, MAHENDRA."], "cx": 715, "cy": 635, "tail": [555, 490], "font_size": 22 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep05_p03",
+          "height": 740,
+          "image": "p03_mahendra_coat_drop.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_mahendra_ref.jpg"],
+          "shot": "Boss Stands Up — Mahendra berdiri, mantel hitamnya jatuh tertiup angin",
+          "prompt": "Cinematic Korean action manhwa shot at sunrise. Mahendra rises smoothly from his scrap-iron throne, letting his long black coat slide off his shoulders to billow in the dawn breeze as he rolls his neck with a chilling predator grin, steel-gray eyes gleaming. 100% textless.",
+          "sfx": [
+            { "text": "WUUUSH...", "x": 745, "y": 545, "font_size": 52, "angle": -8, "fill": "#FFE4C8" }
+          ],
+          "speech_bubbles": [
+            { "lines": ["MENARIK. MARI LIHAT APAKAH", "TARINGMU MASIH TAJAM."], "cx": 285, "cy": 130, "tail": [435, 240], "font_size": 21 }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 2,
+      "blocks": [
+        {
+          "type": "panel",
+          "id": "ep05_p04",
+          "height": 880,
+          "image": "p04_first_collision.jpg",
+          "aspect": "3:4",
+          "refs": ["refs/char_damar_ref.jpg", "refs/char_mahendra_ref.jpg"],
+          "shot": "Explosive Clash — Benturan pukulan pertama mengguncang atap!",
+          "prompt": "Hyper-dynamic Korean action manhwa clash at crimson-gold dawn! Damar and Mahendra collide dead-center on the rooftop—fists clashing with massive radial shockwaves, cracked concrete dust erupting from beneath their boots, jackets whipping violently in the blast. 100% textless.",
+          "sfx": [
+            { "text": "BDOOOM!!", "x": 480, "y": 230, "font_size": 88, "angle": -10, "fill": "#FFF2B8", "stroke_fill": "#1A0A0E" }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep05_p05",
+          "height": 840,
+          "image": "p05_mahendra_dominates.jpg",
+          "aspect": "3:4",
+          "refs": ["refs/char_mahendra_ref.jpg", "refs/char_damar_ref.jpg"],
+          "shot": "Boss Dominance — Tendangan berputar Mahendra menghantam Damar ke pagar besi",
+          "prompt": "Brutal Korean action manhwa combat panel at sunrise. Mahendra unleashes a terrifying spinning roundhouse kick that blasts Damar backward into the rusted rooftop chain-link railing, bending the metal pipes inward as blood sprays against the bright orange dawn sky. 100% textless.",
+          "sfx": [
+            { "text": "KRAAANK!!", "x": 480, "y": 640, "font_size": 76, "angle": 8, "fill": "#FFD8C2" }
+          ],
+          "speech_bubbles": [
+            { "lines": ["CUMA SEGINI?!", "KECEWA AKU, DAMAR!"], "cx": 265, "cy": 125, "tail": [395, 245], "font_size": 22 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep05_p06",
+          "height": 700,
+          "image": "p06_damar_rises_memory.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_damar_ref.jpg"],
+          "shot": "Resolve Beat — Damar menyeka darah di bibir, bangkit dengan api di matanya",
+          "prompt": "Powerful emotional Korean action manhwa close-up at sunrise. Damar pushes himself off the bent steel railing, wiping blood off his split lip with the back of his tattered white-taped wrist; warm golden sunrise illuminates half his face as his amber eyes blaze with unbreakable resolve. 100% textless.",
+          "narration_boxes": [
+            { "lines": ["DUA TAHUN AKU MENUNDUK DEMI MELINDUNGI MEREKA."], "x": 56, "y": 24, "align": "left", "font_size": 21 }
+          ],
+          "speech_bubbles": [
+            { "lines": ["HARI INI... TIDAK LAGI."], "cx": 715, "cy": 585, "tail": [565, 455], "font_size": 23 }
+          ]
+        },
+        {
+          "type": "diagonal_split",
+          "id": "ep05_p07",
+          "height": 980,
+          "image_tl": "p07a_mahendra_frenzy.jpg",
+          "image_br": "p07b_damar_zone.jpg",
+          "mirror_tl": false,
+          "refs": ["refs/char_mahendra_ref.jpg", "refs/char_damar_ref.jpg"],
+          "shot": "Final Split-Screen — Mahendra mengayun maut vs Damar masuk 'Zone'",
+          "prompt": "Two separate 1:1 intense close-ups at crimson-gold dawn for diagonal split-screen climax: top-left Mahendra roaring savagely lunging down-right, bottom-right Damar utterly calm with blazing golden eyes leaning in up-left. 100% textless.",
+          "speech_bubbles": [
+            { "lines": ["BERLUTUT DI DEPAN", "RAJAMU!!"], "cx": 665, "cy": 108, "tail": [430, 195], "font_size": 22 },
+            { "lines": ["RAJA YANG TAKUT KEHILANGAN", "TAKHTANYA... BUKAN RAJA."], "cx": 290, "cy": 845, "tail": [510, 675], "font_size": 21 }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 3,
+      "blocks": [
+        {
+          "type": "panel",
+          "id": "ep05_p08",
+          "height": 680,
+          "image": "p08_final_slip_liver.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_damar_ref.jpg", "refs/char_mahendra_ref.jpg"],
+          "shot": "Precision Slip — Damar menghindari pukulan maut & menghantam ulu hati",
+          "prompt": "Razor-sharp Korean action manhwa counter panel at sunrise! Mahendra's heavy right hook whistles harmlessly millimeters above Damar's black hair as Damar pivots sharply inside, slamming a compact left hook deep into Mahendra's ribs, freezing Mahendra's arrogant expression in shock. 100% textless.",
+          "sfx": [
+            { "text": "SWOOSH!", "x": 265, "y": 145, "font_size": 48, "angle": -12 },
+            { "text": "DUK!!", "x": 685, "y": 495, "font_size": 68, "angle": 9, "fill": "#FFE6B8" }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep05_p09",
+          "height": 1120,
+          "image": "p09_dawn_uppercut_finish.jpg",
+          "aspect": "3:4",
+          "refs": ["refs/char_damar_ref.jpg", "refs/char_mahendra_ref.jpg"],
+          "shot": "SEASON FINALE IMPACT — Uppercut penentu Damar di bawah ledakan cahaya fajar!",
+          "prompt": "LEGENDARY Korean action manhwa Season Finale full-page impact panel! Against a blinding, majestic crimson-gold sunrise erupting across the sky, Damar unleashes a sky-shattering right uppercut with his bloodied white-taped fist straight into Mahendra's jaw—lifting Mahendra clean off his feet as golden shockwaves, swirling wind, and dramatic ink speed lines explode across the rooftop! 100% textless.",
+          "sfx": [
+            { "text": "BOOOMMM!!", "x": 480, "y": 215, "font_size": 94, "angle": -11, "fill": "#FFF7C2", "stroke_fill": "#1A080C" }
+          ]
+        },
+        { "type": "black_pause", "height": 180, "text": "..." },
+        {
+          "type": "panel",
+          "id": "ep05_p10",
+          "height": 740,
+          "image": "p10_throne_collapses.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_mahendra_ref.jpg", "refs/char_damar_ref.jpg"],
+          "shot": "Fall of the Iron King — Mahendra menabrak dan merobohkan takhta besinya sendiri",
+          "prompt": "Dramatic Korean action manhwa aftermath wide panel in warm golden sunrise light. Mahendra crashes backward into his own scrap-iron throne, sending metal chairs scattering across the rooftop concrete as he lies motionless staring up at the bright morning sky. In the foreground, Damar stands breathing heavily, shoulders finally relaxed. 100% textless.",
+          "narration_boxes": [
+            { "lines": ["MALAM PANJANG BLOK SELATAN... BERAKHIR."], "x": 480, "y": 640, "align": "center", "font_size": 23 }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 4,
+      "blocks": [
+        {
+          "type": "panel",
+          "id": "ep05_p11",
+          "height": 840,
+          "image": "p11_sunrise_over_blok_selatan.jpg",
+          "aspect": "3:4",
+          "refs": ["refs/char_damar_ref.jpg"],
+          "shot": "Iconic Morning Horizon — Damar menatap matahari terbit menyinari Blok Selatan",
+          "prompt": "Breathtaking cinematic Korean webtoon shot from behind Damar standing at the edge of the tall steel tower rooftop. Warm golden morning sunlight floods over the sprawling urban neighborhood of Blok Selatan below, birds soaring across a bright peach-and-blue dawn sky, Damar's dark bomber jacket fluttering peacefully. 100% textless.",
+          "narration_boxes": [
+            { "lines": ["AKU TIDAK BUTUH TAKHTA.", "CUKUP PASTIKAN TAK ADA LAGI YANG MENANGIS DI SINI."], "x": 56, "y": 26, "align": "left", "font_size": 21 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep05_p12",
+          "height": 720,
+          "image": "p12_naya_rendi_morning.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_damar_ref.jpg", "refs/char_naya_ref.jpg", "refs/char_rendi_ref.jpg"],
+          "shot": "Warm Resolution — Naya berlari memeluk Damar di bawah, Rendi tersenyum tipis",
+          "prompt": "Heartwarming Korean webtoon morning scene at the base of the iron gate bathed in bright golden sunlight. Naya runs up hugging her bruised older brother Damar tightly with relieved tears, Damar gently patting her head with a rare soft smile while Rendi watches from a few steps away holding his cracked glasses with quiet relief. 100% textless.",
+          "speech_bubbles": [
+            { "lines": ["DASAR BODOH...", "JANGAN PERGI LAGI!"], "cx": 255, "cy": 130, "tail": [415, 255], "font_size": 22 },
+            { "lines": ["IYA. AKU PULANG."], "cx": 725, "cy": 130, "tail": [565, 250], "font_size": 22 }
+          ]
+        },
+        { "type": "black_pause", "height": 175, "text": "SEMENTARA ITU, DI PUSAT KOTA..." },
+        {
+          "type": "panel",
+          "id": "ep05_p13",
+          "height": 680,
+          "image": "p13_season2_hook.jpg",
+          "aspect": "16:9",
+          "refs": [],
+          "shot": "Season 2 Epilogue Hook — Sosok berjas gelap mematikan monitor CCTV Blok Selatan",
+          "prompt": "Sinister sleek Korean thriller manhwa epilogue shot inside a high-rise glass skyscraper office overlooking the sunlit city skyline. From behind, an enigmatic figure in a sharp tailored charcoal suit wearing a gold ring taps off a sleek dark monitor displaying a blurred aerial feed of Blok Selatan, half-smiling in silhouette. 100% textless.",
+          "speech_bubbles": [
+            { "lines": ["RAJA BESI TUMBANG OLEH", "SATU ANAK KEMARIN SORE?"], "cx": 270, "cy": 125, "tail": [455, 235], "font_size": 21 },
+            { "lines": ["MENARIK. WAKTUNYA", "DEWAN PUSAT TURUN TANGAN."], "cx": 715, "cy": 545, "tail": [555, 415], "font_size": 21 }
+          ]
+        },
+        {
+          "type": "ending_banner",
+          "narration": ["SEASON 1 SELESAI.", "TERIMA KASIH TELAH MEMBACA BLOK SELATAN."],
+          "next_teaser": "SAMPAI JUMPA DI SEASON 2 — DEWAN PUSAT"
+        }
+      ]
+    }
+  ]
+}

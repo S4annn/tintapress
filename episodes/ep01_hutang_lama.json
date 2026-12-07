@@ -1,0 +1,238 @@
+{
+  "id": "ep01",
+  "number": 1,
+  "title": "HUTANG LAMA",
+  "subtitle": "EPISODE 1  •  HUTANG LAMA",
+  "time_of_day": "Senja (18:00)",
+  "palette_theme": "Twilight purple-indigo (#1a1e38) with dusty lavender-peach horizon",
+  "pages": [
+    {
+      "page_number": 1,
+      "blocks": [
+        { "type": "title_banner", "include_episode": true },
+        {
+          "type": "panel",
+          "id": "ep01_p01",
+          "height": 520,
+          "image": "p01_establishing.jpg",
+          "aspect": "16:9",
+          "refs": [],
+          "shot": "Wide Establishing Shot — Gerbang Blok Selatan saat senja",
+          "prompt": "Wide cinematic establishing shot of a gritty urban Indonesian backstreet courtyard and weathered concrete facade at twilight dusk, purple-indigo sky with warm peach horizon glow, birds flying, rusty chain-link fence, power lines, peeling concrete. Sharp Korean action manhwa lineart. 100% textless.",
+          "narration_boxes": [
+            { "lines": ["DI UJUNG KOTA,", "ADA SATU WILAYAH..."], "x": 56, "y": -22, "align": "left", "font_size": 24 },
+            { "lines": ["...YANG BAHKAN POLISI PUN", "ENGGAN MASUK."], "x": 904, "y": 474, "align": "right", "font_size": 24 }
+          ]
+        },
+        {
+          "type": "whitespace_beat",
+          "height": 235,
+          "boxed_title": ["BLOK SELATAN."],
+          "lines": ["TEMPAT INI PUNYA ATURANNYA SENDIRI.", "DAN HUKUM DI SINI HANYA MILIK YANG TERKUAT."]
+        },
+        {
+          "type": "panel",
+          "id": "ep01_p02",
+          "height": 1140,
+          "image": "p02_damar_entrance.jpg",
+          "aspect": "3:4",
+          "anchor_y": 0.25,
+          "refs": ["refs/char_damar_ref.jpg"],
+          "shot": "Full-Body Hero Entrance — Damar melangkah masuk",
+          "prompt": "Dramatic full-body Korean action manhwa portrait of Damar walking calmly down a twilight purple-indigo concrete courtyard with dark delinquent silhouettes watching behind him. 100% textless.",
+          "narration_boxes": [
+            { "lines": ["DUA TAHUN LALU, SESEORANG PERNAH PERGI.", "HARI INI... IA KEMBALI."], "x": 56, "y": -26, "align": "left", "font_size": 23 }
+          ],
+          "sfx": [
+            { "text": "TAP", "x": 215, "y": 945, "font_size": 46, "angle": -6 },
+            { "text": "TAP", "x": 340, "y": 1025, "font_size": 52, "angle": -4 }
+          ],
+          "nameplates": [
+            { "title": "DAMAR", "subtitle": ["MANTAN PENGUASA", "BLOK SELATAN"], "x": 902, "y": 968, "align": "right" }
+          ]
+        },
+        {
+          "type": "whitespace_beat",
+          "height": 115,
+          "lines": ["SATU LANGKAH MASUK... DAN SEMUA MATA TERTUJU PADANYA."]
+        }
+      ]
+    },
+    {
+      "page_number": 2,
+      "blocks": [
+        {
+          "type": "panel",
+          "id": "ep01_p03",
+          "height": 680,
+          "image": "p03_bima_intro.jpg",
+          "aspect": "4:3",
+          "anchor_y": 0.45,
+          "refs": ["refs/char_bima_ref.jpg"],
+          "shot": "Low-Angle Intro — Bima duduk di pagar beton atas",
+          "prompt": "Low-angle Korean action manhwa shot of Bima perched on a rusted concrete ledge overlooking the twilight courtyard with gang silhouettes behind him. 100% textless.",
+          "speech_bubbles": [
+            { "lines": ["HEH...", "LIHAT SIAPA", "YANG PULANG."], "cx": 205, "cy": 128, "tail": [400, 172], "font_size": 22 },
+            { "lines": ["DUA TAHUN HILANG...", "BERANI JUGA BALIK", "SENDIRIAN."], "cx": 745, "cy": 132, "tail": [545, 185], "font_size": 21 }
+          ],
+          "nameplates": [
+            { "title": "BIMA", "subtitle": ["KETUA BLOK UTARA"], "x": 58, "y": 532, "align": "left" }
+          ]
+        },
+        {
+          "type": "whitespace_beat",
+          "height": 120,
+          "boxed_title": ["DI BLOK SELATAN, SAMBUTAN TIDAK PERNAH RAMAH."],
+          "box_font_size": 24
+        },
+        {
+          "type": "panel",
+          "id": "ep01_p04",
+          "height": 1040,
+          "image": "p04_pipe_dodge.jpg",
+          "aspect": "3:4",
+          "anchor_y": 0.35,
+          "refs": ["refs/char_damar_ref.jpg"],
+          "shot": "Dynamic Action — Pipa besi melesat melewati bahu Damar",
+          "prompt": "Dynamic Korean action manhwa shot of a heavy rusty metal pipe hurtling violently past Damar's shoulder with speed lines while Damar remains completely ice-cold and unfazed. 100% textless.",
+          "sfx": [
+            { "text": "WUUUSSH!!", "x": 275, "y": 250, "font_size": 68, "angle": -14 },
+            { "text": "SWISH!", "x": 250, "y": 735, "font_size": 48, "angle": -18, "fill": "#D8E2FF" }
+          ],
+          "speech_bubbles": [
+            { "lines": ["MASIH PAKAI", "CARA LAMA?"], "cx": 790, "cy": 110, "tail": [692, 235], "font_size": 23 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep01_p05",
+          "height": 460,
+          "image": "p05_damar_eyes.jpg",
+          "aspect": "16:9",
+          "anchor_y": 0.48,
+          "refs": ["refs/char_damar_ref.jpg"],
+          "shot": "Extreme Close-Up — Tatapan mata kuning dingin Damar",
+          "prompt": "Extreme widescreen close-up of Damar's sharp amber-gold eyes glaring under messy jet-black bangs in deep indigo shadow. 100% textless."
+        },
+        { "type": "black_pause", "height": 190, "text": "..." },
+        {
+          "type": "diagonal_split",
+          "id": "ep01_p06",
+          "height": 1040,
+          "image_tl": "p06a_bima_glare.jpg",
+          "image_br": "p06b_damar_glare.jpg",
+          "mirror_tl": true,
+          "refs": ["refs/char_bima_ref.jpg", "refs/char_damar_ref.jpg"],
+          "shot": "Diagonal Split Standoff — Bima murka vs Damar dingin",
+          "prompt": "Two separate 1:1 close-ups for diagonal split standoff: Bima glaring furiously down-right, Damar looking up-left with cold amber eyes. 100% textless.",
+          "sfx": [
+            { "text": "KREK...", "x": 145, "y": 585, "font_size": 38, "angle": -8, "fill": "#FFE6E6", "stroke_fill": "#1A0A10" }
+          ],
+          "speech_bubbles": [
+            { "lines": ["BERANI SEKALI KAU", "MENATAPKU BEGITU?!"], "cx": 675, "cy": 106, "tail": [440, 195], "font_size": 21 },
+            { "lines": ["...MINGGIR.", "AKU BUKAN DATANG", "UNTUK BICARA."], "cx": 295, "cy": 895, "tail": [525, 705], "font_size": 22 }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 3,
+      "blocks": [
+        {
+          "type": "panel",
+          "id": "ep01_p07",
+          "height": 700,
+          "image": "p07_thugs_charge.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_bima_ref.jpg"],
+          "shot": "Wide Action Shot — Bima memberi aba-aba, 2 anak buah menerjang",
+          "prompt": "Korean action webtoon wide dynamic shot in the twilight purple-indigo concrete courtyard. In the background, Bima (spiky ash-silver hair, maroon varsity jacket over black tank top, nose scar) snaps his fingers angrily, while two burly teenage thugs charge violently forward toward the foreground swinging wooden bats and fists with sharp speed lines. Sharp ink lineart, cel-shading. 100% textless.",
+          "speech_bubbles": [
+            { "lines": ["HANCURKAN DIA!", "BIAR TAHU SIAPA", "PENGUASA SEKARANG!"], "cx": 265, "cy": 120, "tail": [430, 210], "font_size": 21 }
+          ],
+          "sfx": [
+            { "text": "GRAAHH!!", "x": 690, "y": 560, "font_size": 52, "angle": -10, "fill": "#FFD6D6", "stroke_fill": "#180A10" }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep01_p08",
+          "height": 980,
+          "image": "p08_damar_counter_blitz.jpg",
+          "aspect": "3:4",
+          "refs": ["refs/char_damar_ref.jpg"],
+          "shot": "Impact Action — Damar melumpuhkan 2 anak buah dalam 1 detik",
+          "prompt": "Explosive Korean action manhwa fight panel referencing Damar (messy jet-black hair, amber eyes, black unbuttoned bomber jacket, white tee, silver chain, white wrist tape). Damar slips inside a thug's wild swing and drives a devastating right straight punch with his taped fist straight into the first thug's jaw with radial impact shockwaves and flying sweat, while the second thug stumbles backward in shock. Twilight purple-indigo concrete courtyard lighting. Sharp ink lineart, zero text. 100% textless.",
+          "sfx": [
+            { "text": "BUAGH!!", "x": 670, "y": 330, "font_size": 76, "angle": -12, "fill": "#FFF3C4", "stroke_fill": "#140D18" },
+            { "text": "BRAAK!", "x": 270, "y": 820, "font_size": 54, "angle": 8 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep01_p09",
+          "height": 760,
+          "image": "p09_bima_pipe_catch.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_damar_ref.jpg", "refs/char_bima_ref.jpg"],
+          "shot": "Close Action — Bima mengayunkan pipa, Damar menahan dengan 1 tangan",
+          "prompt": "Intense close-up Korean action manhwa duel panel in twilight purple-indigo courtyard. Bima (spiky ash-silver undercut hair, nose scar, maroon varsity jacket, black tank top) lunges downward swinging a rusty iron pipe with full fury, but Damar (messy black hair, amber eyes, dark bomber jacket, white taped wrists) catches the metal pipe dead-stop with one bare taped left hand, shockwave ripples radiating from the grip while Bima's eyes widen in disbelief. Sharp ink lineart. 100% textless.",
+          "sfx": [
+            { "text": "GREEKK!!", "x": 470, "y": 140, "font_size": 62, "angle": -6, "fill": "#E8F0FF" }
+          ],
+          "speech_bubbles": [
+            { "lines": ["A-APA?!", "TANGAN KOSONG?!"], "cx": 745, "cy": 135, "tail": [610, 240], "font_size": 22 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep01_p10",
+          "height": 920,
+          "image": "p10_damar_body_blow.jpg",
+          "aspect": "3:4",
+          "refs": ["refs/char_damar_ref.jpg", "refs/char_bima_ref.jpg"],
+          "shot": "Finishing Blow — Pukulan ulu hati Damar mementalkan Bima",
+          "prompt": "Brutal Korean action manhwa impact shot in twilight courtyard. Damar steps in low and buries a heavy left-hand liver punch deep into Bima's midsection; Bima doubles over gasping in agony with eyes bulging and white impact shockwaves exploding behind his back. Keep exact character designs for both Damar and Bima. Crisp cel-shading and speed lines. 100% textless.",
+          "sfx": [
+            { "text": "DUUAGH!!", "x": 480, "y": 480, "font_size": 84, "angle": -10, "fill": "#FFECE6", "stroke_fill": "#140A12" }
+          ],
+          "speech_bubbles": [
+            { "lines": ["GHHK--!!"], "cx": 760, "cy": 210, "tail": [610, 310], "font_size": 24 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep01_p11",
+          "height": 640,
+          "image": "p11_bima_retreat.jpg",
+          "aspect": "4:3",
+          "refs": ["refs/char_bima_ref.jpg"],
+          "shot": "Medium Shot — Bima mundur dengan darah di bibir sambil bersumpah",
+          "prompt": "Dramatic twilight manhwa medium shot of Bima kneeling on one knee clutching his stomach, a thin trickle of blood at the corner of his mouth, glaring up with venomous hatred while two frightened gang members help pull him back into the shadowed alley. Purple-indigo dusk lighting. 100% textless.",
+          "speech_bubbles": [
+            { "lines": ["INGAT INI, DAMAR...", "MALAM INI BELUM SELESAI!"], "cx": 670, "cy": 130, "tail": [495, 255], "font_size": 22 }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "ep01_p12",
+          "height": 760,
+          "image": "p12_threat_note_cliffhanger.jpg",
+          "aspect": "3:4",
+          "refs": ["refs/char_damar_ref.jpg"],
+          "shot": "Cliffhanger — Damar menatap kertas ancaman kusut bertuliskan nama Naya",
+          "prompt": "Moody cinematic Korean action manhwa closing shot at darkening dusk. Close-up over Damar's shoulder as his white-taped fingers unfold a crumpled, stained piece of paper under a flickering warm amber streetlamp. Damar's jaw is clenched tight in quiet fury, eyes burning gold in shadow. Do NOT render readable words on the paper—only vague scratched red ink strokes so text can be overlaid cleanly. 100% textless.",
+          "narration_boxes": [
+            { "lines": ["AKU TIDAK PULANG UNTUK MEREBUT TAKHTA."], "x": 56, "y": 26, "align": "left", "font_size": 22 },
+            { "lines": ["TAPI MEREKA BERANI MENYENTUH", "SATU-SATUNYA KELUARGAKU — NAYA."], "x": 904, "y": 645, "align": "right", "font_size": 22 }
+          ]
+        },
+        {
+          "type": "ending_banner",
+          "narration": ["MALAM DI BLOK SELATAN...", "BARU SAJA DIMULAI."],
+          "next_teaser": "SELANJUTNYA: EPISODE 2 — TARING UTARA"
+        }
+      ]
+    }
+  ]
+}
