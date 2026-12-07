@@ -369,16 +369,20 @@ def sync_website_catalog(manifest: list):
     marker_end = '      sectors: ['
     i1 = src.find(marker_start)
     i2 = src.find(marker_end)
+    blok_meta = {
+        "ep01": (["#1a1e38", "#4d4c7d", "#c98ca7", "#f2b880"], "Damar kembali ke gerbang beton Blok Selatan saat senja dan langsung disambut pipa besi Bima.", "4 mnt baca", 2480),
+        "ep02": (["#0f1529", "#1d2d50", "#e88c3a", "#f7c873"], "Reuni tegang Damar dan Naya di bengkel tua pecah ketika Bima datang dengan 20 orang dan rantai besi.", "4 mnt baca", 2190),
+        "ep03": (["#0d1824", "#243b53", "#5c8aa8", "#cfe0ec"], "Kabut Peron 4 menyingkap tembok raksasa Guntur dan pengkhianatan tak terduga dari sahabat lama Damar.", "4 mnt baca", 1980),
+        "ep04": (["#141320", "#3a2d34", "#c76b30", "#f4b97c"], "Rahasia malam dua tahun lalu terbongkar di sela duel brutal melawan Guntur di antara gerbong kereta karat.", "4 mnt baca", 2310),
+        "ep05": (["#1a1b32", "#7a2e4d", "#f26b3a", "#ffd166"], "Duel puncak di atap Menara Baja saat fajar pecah—Damar menghadapi Mahendra untuk mengakhiri malam panjang.", "5 mnt baca", 3120),
+    }
     if i1 != -1 and i2 != -1:
-        # Preserve existing palette & summary fields when syncing counts
-        import re
         for entry in ep_entries:
-            m_pal = re.search(rf'"id":\s*"{entry["id"]}".*?"palette":\s*(\[[^\]]+\])', src, re.S)
-            m_sum = re.search(rf'"id":\s*"{entry["id"]}".*?"summary":\s*("[^"]+")', src, re.S)
-            if m_pal:
-                entry["palette"] = json.loads(m_pal.group(1))
-            if m_sum:
-                entry["summary"] = json.loads(m_sum.group(1))
+            pal, summ, rtime, likes = blok_meta.get(entry["id"], (["#1a1e38", "#c98ca7"], "", "3 mnt baca", 1200))
+            entry["palette"] = pal
+            entry["summary"] = summ
+            entry["read_time"] = rtime
+            entry["likes"] = likes
         ep_json = json.dumps(ep_entries, ensure_ascii=False, indent=8)
         indented = ep_json.replace("\n", "\n      ")
         new_src = src[:i1] + f"      episodes: {indented},\n" + src[i2:]

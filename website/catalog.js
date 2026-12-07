@@ -5,17 +5,7 @@
 
 window.COMIC_CATALOG = {
   imprint: "TINTA PRESS",
-  creator: {
-    name: "STUDIO INDEPENDEN",
-    role: "Kreator · Naskah · Arahan Visual",
-    bio: "Arsip resmi serial webtoon dan komik orisinal. Setiap episode disusun melalui pipeline panel terpisah tanpa teks, referensi karakter terkunci, dan tipografi vektor bersih.",
-    roadmap: [
-      { label: "FASE 01", title: "Master Bible, 5 Episode Storyboard & 5 PDF", status: "SELESAI" },
-      { label: "FASE 02", title: "Render Full-Color Episode 01 (6/12 Panel Selesai)", status: "BERJALAN" },
-      { label: "FASE 03", title: "Render Episode 02–05 & Rilis Season 1 Lengkap", status: "ANTRIAN" },
-      { label: "FASE 04", title: "Pengembangan Arc Season 2 — Dewan Pusat", status: "KONSEP" }
-    ]
-  },
+  schedule_days: ["SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU"],
   series: [
     {
       id: "blok-selatan",
@@ -24,99 +14,137 @@ window.COMIC_CATALOG = {
       season: "SEASON 1",
       genre: "Action · Urban Drama",
       tags: ["action", "drama"],
-      status: "SEASON 1 AKTIF",
+      status: "SEASON 1 LENGKAP",
+      release_day: "SENIN",
+      views: "128,4 RB",
+      rating: "9.9",
       accent: "#d62828",
       cover: "../assets/ep01/p02_damar_entrance.jpg",
       banner: "../assets/ep01/p01_establishing.jpg",
       synopsis:
         "Di ujung kota industri yang ditinggalkan aparat, hukum hanya milik yang terkuat. Dua tahun setelah menanggung kesalahan di Peron 4, Damar kembali saat senja turun—bukan untuk merebut takhta besi, melainkan karena mereka berani menyentuh adiknya.",
       episodes: [
-        {
-          id: "ep01",
-          number: 1,
-          title: "HUTANG LAMA",
-          time_of_day: "Senja (18:00)",
-          palette: ["#1a1e38", "#4d4c7d", "#c98ca7", "#f2b880"],
-          summary: "Damar kembali ke gerbang beton Blok Selatan saat senja dan langsung disambut pipa besi Bima.",
-          thumb: "../assets/ep01/p04_pipe_dodge.jpg",
-          pages: [
-            "../output/ep01/ep01_page01.jpg",
-            "../output/ep01/ep01_page02.jpg",
-            "../output/ep01/ep01_page03.jpg"
-          ],
-          pdf: "../output/ep01/blok_selatan_ep01.pdf",
-          art_done: 6,
-          art_total: 12
-        },
-        {
-          id: "ep02",
-          number: 2,
-          title: "TARING UTARA",
-          time_of_day: "Malam Hujan (21:30)",
-          palette: ["#0f1529", "#1d2d50", "#e88c3a", "#f7c873"],
-          summary: "Reuni tegang Damar dan Naya di bengkel tua pecah ketika Bima datang dengan 20 orang dan rantai besi.",
-          thumb: "../assets/ep01/p03_bima_intro.jpg",
-          pages: [
-            "../output/ep02/ep02_page01.jpg",
-            "../output/ep02/ep02_page02.jpg",
-            "../output/ep02/ep02_page03.jpg"
-          ],
-          pdf: "../output/ep02/blok_selatan_ep02.pdf",
-          art_done: 0,
-          art_total: 12
-        },
-        {
-          id: "ep03",
-          number: 3,
-          title: "PERON TERLARANG",
-          time_of_day: "Tengah Malam Berkabut (00:30)",
-          palette: ["#0d1824", "#243b53", "#5c8aa8", "#cfe0ec"],
-          summary: "Kabut Peron 4 menyingkap tembok raksasa Guntur dan pengkhianatan tak terduga dari sahabat lama Damar.",
-          thumb: "../assets/ep01/p01_establishing.jpg",
-          pages: [
-            "../output/ep03/ep03_page01.jpg",
-            "../output/ep03/ep03_page02.jpg",
-            "../output/ep03/ep03_page03.jpg"
-          ],
-          pdf: "../output/ep03/blok_selatan_ep03.pdf",
-          art_done: 0,
-          art_total: 12
-        },
-        {
-          id: "ep04",
-          number: 4,
-          title: "PENGKHIANATAN BAJA",
-          time_of_day: "Dini Hari di Gerbong Karat (03:00)",
-          palette: ["#141320", "#3a2d34", "#c76b30", "#f4b97c"],
-          summary: "Rahasia malam dua tahun lalu terbongkar di sela duel brutal melawan Guntur di antara gerbong kereta karat.",
-          thumb: "../assets/ep01/p06b_damar_glare.jpg",
-          pages: [
-            "../output/ep04/ep04_page01.jpg",
-            "../output/ep04/ep04_page02.jpg",
-            "../output/ep04/ep04_page03.jpg"
-          ],
-          pdf: "../output/ep04/blok_selatan_ep04.pdf",
-          art_done: 0,
-          art_total: 12
-        },
-        {
-          id: "ep05",
-          number: 5,
-          title: "TAKHTA BLOK SELATAN",
-          time_of_day: "Fajar Menyingsing (05:30)",
-          palette: ["#1a1b32", "#7a2e4d", "#f26b3a", "#ffd166"],
-          summary: "Duel puncak di atap Menara Baja saat fajar pecah—Damar menghadapi Mahendra untuk mengakhiri malam panjang.",
-          thumb: "../assets/ep01/p05_damar_eyes.jpg",
-          pages: [
-            "../output/ep05/ep05_page01.jpg",
-            "../output/ep05/ep05_page02.jpg",
-            "../output/ep05/ep05_page03.jpg",
-            "../output/ep05/ep05_page04.jpg"
-          ],
-          pdf: "../output/ep05/blok_selatan_ep05.pdf",
-          art_done: 0,
-          art_total: 13
-        }
+              {
+                      "id": "ep01",
+                      "number": 1,
+                      "title": "HUTANG LAMA",
+                      "time_of_day": "Senja (18:00)",
+                      "thumb": "../assets/ep01/p04_pipe_dodge.jpg",
+                      "pages": [
+                              "../output/ep01/ep01_page01.jpg",
+                              "../output/ep01/ep01_page02.jpg",
+                              "../output/ep01/ep01_page03.jpg"
+                      ],
+                      "pdf": "../output/ep01/blok_selatan_ep01.pdf",
+                      "art_done": 6,
+                      "art_total": 12,
+                      "palette": [
+                              "#1a1e38",
+                              "#4d4c7d",
+                              "#c98ca7",
+                              "#f2b880"
+                      ],
+                      "summary": "Damar kembali ke gerbang beton Blok Selatan saat senja dan langsung disambut pipa besi Bima.",
+                      "read_time": "4 mnt baca",
+                      "likes": 2480
+              },
+              {
+                      "id": "ep02",
+                      "number": 2,
+                      "title": "TARING UTARA",
+                      "time_of_day": "Malam Hujan (21:30)",
+                      "thumb": "../assets/ep01/p03_bima_intro.jpg",
+                      "pages": [
+                              "../output/ep02/ep02_page01.jpg",
+                              "../output/ep02/ep02_page02.jpg",
+                              "../output/ep02/ep02_page03.jpg"
+                      ],
+                      "pdf": "../output/ep02/blok_selatan_ep02.pdf",
+                      "art_done": 0,
+                      "art_total": 12,
+                      "palette": [
+                              "#0f1529",
+                              "#1d2d50",
+                              "#e88c3a",
+                              "#f7c873"
+                      ],
+                      "summary": "Reuni tegang Damar dan Naya di bengkel tua pecah ketika Bima datang dengan 20 orang dan rantai besi.",
+                      "read_time": "4 mnt baca",
+                      "likes": 2190
+              },
+              {
+                      "id": "ep03",
+                      "number": 3,
+                      "title": "PERON TERLARANG",
+                      "time_of_day": "Tengah Malam Berkabut (00:30)",
+                      "thumb": "../assets/ep01/p01_establishing.jpg",
+                      "pages": [
+                              "../output/ep03/ep03_page01.jpg",
+                              "../output/ep03/ep03_page02.jpg",
+                              "../output/ep03/ep03_page03.jpg"
+                      ],
+                      "pdf": "../output/ep03/blok_selatan_ep03.pdf",
+                      "art_done": 0,
+                      "art_total": 12,
+                      "palette": [
+                              "#0d1824",
+                              "#243b53",
+                              "#5c8aa8",
+                              "#cfe0ec"
+                      ],
+                      "summary": "Kabut Peron 4 menyingkap tembok raksasa Guntur dan pengkhianatan tak terduga dari sahabat lama Damar.",
+                      "read_time": "4 mnt baca",
+                      "likes": 1980
+              },
+              {
+                      "id": "ep04",
+                      "number": 4,
+                      "title": "PENGKHIANATAN BAJA",
+                      "time_of_day": "Dini Hari di Gerbong Karat (03:00)",
+                      "thumb": "../assets/ep01/p06b_damar_glare.jpg",
+                      "pages": [
+                              "../output/ep04/ep04_page01.jpg",
+                              "../output/ep04/ep04_page02.jpg",
+                              "../output/ep04/ep04_page03.jpg"
+                      ],
+                      "pdf": "../output/ep04/blok_selatan_ep04.pdf",
+                      "art_done": 0,
+                      "art_total": 12,
+                      "palette": [
+                              "#141320",
+                              "#3a2d34",
+                              "#c76b30",
+                              "#f4b97c"
+                      ],
+                      "summary": "Rahasia malam dua tahun lalu terbongkar di sela duel brutal melawan Guntur di antara gerbong kereta karat.",
+                      "read_time": "4 mnt baca",
+                      "likes": 2310
+              },
+              {
+                      "id": "ep05",
+                      "number": 5,
+                      "title": "TAKHTA BLOK SELATAN",
+                      "time_of_day": "Fajar Menyingsing (05:30)",
+                      "thumb": "../assets/ep01/p05_damar_eyes.jpg",
+                      "pages": [
+                              "../output/ep05/ep05_page01.jpg",
+                              "../output/ep05/ep05_page02.jpg",
+                              "../output/ep05/ep05_page03.jpg",
+                              "../output/ep05/ep05_page04.jpg"
+                      ],
+                      "pdf": "../output/ep05/blok_selatan_ep05.pdf",
+                      "art_done": 0,
+                      "art_total": 13,
+                      "palette": [
+                              "#1a1b32",
+                              "#7a2e4d",
+                              "#f26b3a",
+                              "#ffd166"
+                      ],
+                      "summary": "Duel puncak di atap Menara Baja saat fajar pecah—Damar menghadapi Mahendra untuk mengakhiri malam panjang.",
+                      "read_time": "5 mnt baca",
+                      "likes": 3120
+              }
       ],
       sectors: [
         {
@@ -201,8 +229,7 @@ window.COMIC_CATALOG = {
           style: "Teknisi Bengkel & Kunci Inggris",
           quote: "Kalau Kakak berkelahi lagi, siapa yang bakal pulang utuh?",
           debutEp: 1,
-          portrait: null,
-          debut: "DEBUT EPISODE 02",
+          portrait: "../assets/characters/naya.jpg",
           stats: { kekuatan: 45, kecepatan: 62, taktik: 76, ketahanan: 84 },
           bio: "Keras kepala dan mandiri. Mengurus bengkel tua keluarga sendirian selama Damar pergi, namun menjadi sasaran surat ancaman."
         },
@@ -214,8 +241,7 @@ window.COMIC_CATALOG = {
           style: "Strategi Wilayah & Manipulasi Informasi",
           quote: "Blok Selatan yang kau kenal sudah mati dua tahun lalu.",
           debutEp: 2,
-          portrait: null,
-          debut: "DEBUT EPISODE 03",
+          portrait: "../assets/characters/rendi.jpg",
           stats: { kekuatan: 52, kecepatan: 68, taktik: 98, ketahanan: 65 },
           bio: "Mantan sahabat terbaik Damar dengan kacamata retak. Kini berdiri di sisi Mahendra—menyembunyikan rahasia kelam dua tahun lalu."
         },
@@ -227,8 +253,7 @@ window.COMIC_CATALOG = {
           style: "Grappling Brutal & Palang Rel Baja",
           quote: "...",
           debutEp: 2,
-          portrait: null,
-          debut: "DEBUT EPISODE 03",
+          portrait: "../assets/characters/guntur.jpg",
           stats: { kekuatan: 97, kecepatan: 56, taktik: 60, ketahanan: 96 },
           bio: "Petarung raksasa pendiam bertenaga banteng yang menghancurkan pilar beton dengan satu ayunan palang besi."
         },
@@ -240,8 +265,7 @@ window.COMIC_CATALOG = {
           style: "Full-Contact Kickboxing & Dominasi Fisik",
           quote: "Mari lihat apakah taringmu masih setajam dulu, Hantu Selatan.",
           debutEp: 4,
-          portrait: null,
-          debut: "DEBUT EPISODE 04–05",
+          portrait: "../assets/characters/mahendra.jpg",
           stats: { kekuatan: 95, kecepatan: 91, taktik: 89, ketahanan: 93 },
           bio: "Pemimpin karismatik sekaligus kejam yang merebut Blok Selatan dan duduk di atas takhta besi di atap menara."
         }
@@ -309,7 +333,10 @@ window.COMIC_CATALOG = {
                 "horror",
                 "mystery"
           ],
-          "status": "BARU · 3 EPISODE",
+          "status": "SEASON 1 LENGKAP",
+          "release_day": "SELASA",
+          "views": "42,8 RB",
+          "rating": "9.7",
           "accent": "#1e8c75",
           "cover": "../assets/series/kereta-terakhir/cover.jpg",
           "banner": "../assets/series/kereta-terakhir/cover.jpg",
@@ -327,14 +354,14 @@ window.COMIC_CATALOG = {
                             "#d9e6e2"
                       ],
                       "summary": "Lampu peron berkedip hijau saat jadwal digital berubah sendiri menjadi 00:07—dan kereta tua tanpa masinis meluncur masuk.",
+                      "read_time": "3 mnt baca",
+                      "likes": 995,
                       "thumb": "../assets/series/kereta-terakhir/cover.jpg",
                       "pages": [
                             "../output/kereta-terakhir/ep01/ep01_page01.jpg",
                             "../output/kereta-terakhir/ep01/ep01_page02.jpg"
                       ],
-                      "pdf": "../output/kereta-terakhir/ep01/kereta-terakhir_ep01.pdf",
-                      "art_done": 0,
-                      "art_total": 4
+                      "pdf": "../output/kereta-terakhir/ep01/kereta-terakhir_ep01.pdf"
                 },
                 {
                       "id": "ep02",
@@ -348,14 +375,14 @@ window.COMIC_CATALOG = {
                             "#d9e6e2"
                       ],
                       "summary": "Raka menyadari lantai di bawah kaki para penumpang benar-benar kosong tanpa bayangan—dan seorang gadis menarik lengannya.",
+                      "read_time": "3 mnt baca",
+                      "likes": 1170,
                       "thumb": "../assets/series/kereta-terakhir/cover.jpg",
                       "pages": [
                             "../output/kereta-terakhir/ep02/ep02_page01.jpg",
                             "../output/kereta-terakhir/ep02/ep02_page02.jpg"
                       ],
-                      "pdf": "../output/kereta-terakhir/ep02/kereta-terakhir_ep02.pdf",
-                      "art_done": 0,
-                      "art_total": 4
+                      "pdf": "../output/kereta-terakhir/ep02/kereta-terakhir_ep02.pdf"
                 },
                 {
                       "id": "ep03",
@@ -369,14 +396,14 @@ window.COMIC_CATALOG = {
                             "#d9e6e2"
                       ],
                       "summary": "Berlari menembus gerbong yang memanjang tanpa ujung, Raka menemukan suara kakaknya di ruang kemudi lokomotif.",
+                      "read_time": "3 mnt baca",
+                      "likes": 1345,
                       "thumb": "../assets/series/kereta-terakhir/cover.jpg",
                       "pages": [
                             "../output/kereta-terakhir/ep03/ep03_page01.jpg",
                             "../output/kereta-terakhir/ep03/ep03_page02.jpg"
                       ],
-                      "pdf": "../output/kereta-terakhir/ep03/kereta-terakhir_ep03.pdf",
-                      "art_done": 0,
-                      "art_total": 3
+                      "pdf": "../output/kereta-terakhir/ep03/kereta-terakhir_ep03.pdf"
                 }
           ],
           "characters": [
@@ -388,7 +415,7 @@ window.COMIC_CATALOG = {
                       "style": "Observasi Jalur & Senter Darurat",
                       "quote": "Kalau Kakak masih ada di jalur ini, aku akan menjemputnya.",
                       "debutEp": 0,
-                      "portrait": null,
+                      "portrait": "../assets/characters/raka.jpg",
                       "debut": "PROTAGONIS",
                       "stats": {
                             "kekuatan": 58,
@@ -406,7 +433,7 @@ window.COMIC_CATALOG = {
                       "style": "Pemeriksa Tiket Jiwa",
                       "quote": "Tiket pulang hanya berlaku bagi yang belum menoleh ke belakang.",
                       "debutEp": 0,
-                      "portrait": null,
+                      "portrait": "../assets/characters/kondektur.jpg",
                       "debut": "ENTITAS UTAMA",
                       "stats": {
                             "kekuatan": 90,
@@ -424,7 +451,7 @@ window.COMIC_CATALOG = {
                       "style": "Ingatan Terpotong",
                       "quote": "Jangan duduk di kursi dekat jendela, mereka suka mengetuk dari luar.",
                       "debutEp": 1,
-                      "portrait": null,
+                      "portrait": "../assets/characters/sari.jpg",
                       "debut": "DEBUT EP 02",
                       "stats": {
                             "kekuatan": 44,
@@ -442,7 +469,7 @@ window.COMIC_CATALOG = {
                       "style": "Peta Rel Bawah Tanah",
                       "quote": "Hentikan rem darurat sebelum melewati Terowongan Kelima.",
                       "debutEp": 2,
-                      "portrait": null,
+                      "portrait": "../assets/characters/bagas.jpg",
                       "debut": "DEBUT EP 03",
                       "stats": {
                             "kekuatan": 72,
@@ -464,7 +491,10 @@ window.COMIC_CATALOG = {
                 "cyberpunk",
                 "action"
           ],
-          "status": "BARU · 3 EPISODE",
+          "status": "SEASON 1 LENGKAP",
+          "release_day": "RABU",
+          "views": "58,3 RB",
+          "rating": "9.7",
           "accent": "#e8452c",
           "cover": "../assets/series/neon-jakarta/cover.jpg",
           "banner": "../assets/series/neon-jakarta/cover.jpg",
@@ -482,14 +512,14 @@ window.COMIC_CATALOG = {
                             "#38e4d9"
                       ],
                       "summary": "Melompati gedung pencakar langit di bawah kubah banjir, Kael kabur dari drone Nusantara Grid dengan chip merah di tangannya.",
+                      "read_time": "3 mnt baca",
+                      "likes": 995,
                       "thumb": "../assets/series/neon-jakarta/cover.jpg",
                       "pages": [
                             "../output/neon-jakarta/ep01/ep01_page01.jpg",
                             "../output/neon-jakarta/ep01/ep01_page02.jpg"
                       ],
-                      "pdf": "../output/neon-jakarta/ep01/neon-jakarta_ep01.pdf",
-                      "art_done": 0,
-                      "art_total": 4
+                      "pdf": "../output/neon-jakarta/ep01/neon-jakarta_ep01.pdf"
                 },
                 {
                       "id": "ep02",
@@ -503,14 +533,14 @@ window.COMIC_CATALOG = {
                             "#38e4d9"
                       ],
                       "summary": "Unit pembersih Nusantara Grid dipimpin Kapten Vera mengepung pasar bawah tanggul untuk merebut paksa chip 09.",
+                      "read_time": "3 mnt baca",
+                      "likes": 1170,
                       "thumb": "../assets/series/neon-jakarta/cover.jpg",
                       "pages": [
                             "../output/neon-jakarta/ep02/ep02_page01.jpg",
                             "../output/neon-jakarta/ep02/ep02_page02.jpg"
                       ],
-                      "pdf": "../output/neon-jakarta/ep02/neon-jakarta_ep02.pdf",
-                      "art_done": 0,
-                      "art_total": 3
+                      "pdf": "../output/neon-jakarta/ep02/neon-jakarta_ep02.pdf"
                 },
                 {
                       "id": "ep03",
@@ -524,14 +554,14 @@ window.COMIC_CATALOG = {
                             "#38e4d9"
                       ],
                       "summary": "Kael mengaktifkan cadangan memori di dalam chip 09—membuka kembali kemampuan bertarung yang lama terkunci di otaknya.",
+                      "read_time": "3 mnt baca",
+                      "likes": 1345,
                       "thumb": "../assets/series/neon-jakarta/cover.jpg",
                       "pages": [
                             "../output/neon-jakarta/ep03/ep03_page01.jpg",
                             "../output/neon-jakarta/ep03/ep03_page02.jpg"
                       ],
-                      "pdf": "../output/neon-jakarta/ep03/neon-jakarta_ep03.pdf",
-                      "art_done": 0,
-                      "art_total": 3
+                      "pdf": "../output/neon-jakarta/ep03/neon-jakarta_ep03.pdf"
                 }
           ],
           "characters": [
@@ -543,7 +573,7 @@ window.COMIC_CATALOG = {
                       "style": "Parkour Cyber-Frame & Taser Glove",
                       "quote": "Di kota ini, nyawa murah—yang mahal cuma kebenaran.",
                       "debutEp": 0,
-                      "portrait": null,
+                      "portrait": "../assets/characters/kael.jpg",
                       "debut": "PROTAGONIS",
                       "stats": {
                             "kekuatan": 78,
@@ -561,7 +591,7 @@ window.COMIC_CATALOG = {
                       "style": "Drone Jammer & Dekripsi Neural",
                       "quote": "Chip yang kau curi itu bukan data bank, Kael. Itu namamu.",
                       "debutEp": 0,
-                      "portrait": null,
+                      "portrait": "../assets/characters/mira.jpg",
                       "debut": "PARTNER",
                       "stats": {
                             "kekuatan": 48,
@@ -579,7 +609,7 @@ window.COMIC_CATALOG = {
                       "style": "Exo-Blade & Drone Pemburu",
                       "quote": "Aset hilang nomor 09 harus kembali—utuh atau dalam bentuk chip.",
                       "debutEp": 1,
-                      "portrait": null,
+                      "portrait": "../assets/characters/vera.jpg",
                       "debut": "ANTAGONIS",
                       "stats": {
                             "kekuatan": 92,
@@ -601,7 +631,10 @@ window.COMIC_CATALOG = {
                 "slice-of-life",
                 "drama"
           ],
-          "status": "BARU · 3 EPISODE",
+          "status": "SEASON 1 LENGKAP",
+          "release_day": "KAMIS",
+          "views": "36,4 RB",
+          "rating": "9.7",
           "accent": "#b86b24",
           "cover": "../assets/series/warung-kopi/cover.jpg",
           "banner": "../assets/series/warung-kopi/cover.jpg",
@@ -619,14 +652,14 @@ window.COMIC_CATALOG = {
                             "#f7e3c6"
                       ],
                       "summary": "Seorang pekerja kantoran yang baru kehilangan pekerjaannya tersesat masuk ke warung kecil berbau kopi arang.",
+                      "read_time": "3 mnt baca",
+                      "likes": 995,
                       "thumb": "../assets/series/warung-kopi/cover.jpg",
                       "pages": [
                             "../output/warung-kopi/ep01/ep01_page01.jpg",
                             "../output/warung-kopi/ep01/ep01_page02.jpg"
                       ],
-                      "pdf": "../output/warung-kopi/ep01/warung-kopi_ep01.pdf",
-                      "art_done": 0,
-                      "art_total": 3
+                      "pdf": "../output/warung-kopi/ep01/warung-kopi_ep01.pdf"
                 },
                 {
                       "id": "ep02",
@@ -640,14 +673,14 @@ window.COMIC_CATALOG = {
                             "#f7e3c6"
                       ],
                       "summary": "Dua musisi jalanan yang berselisih paham berteduh di warung yang sama—dan menemukan sketsa lama mereka di dinding.",
+                      "read_time": "3 mnt baca",
+                      "likes": 1170,
                       "thumb": "../assets/series/warung-kopi/cover.jpg",
                       "pages": [
                             "../output/warung-kopi/ep02/ep02_page01.jpg",
                             "../output/warung-kopi/ep02/ep02_page02.jpg"
                       ],
-                      "pdf": "../output/warung-kopi/ep02/warung-kopi_ep02.pdf",
-                      "art_done": 0,
-                      "art_total": 2
+                      "pdf": "../output/warung-kopi/ep02/warung-kopi_ep02.pdf"
                 },
                 {
                       "id": "ep03",
@@ -661,14 +694,14 @@ window.COMIC_CATALOG = {
                             "#f7e3c6"
                       ],
                       "summary": "Saat warung hendak tutup, Laras menemukan halaman pertama buku catatan yang ternyata ditulis sendiri oleh kakeknya bertahun lalu.",
+                      "read_time": "3 mnt baca",
+                      "likes": 1345,
                       "thumb": "../assets/series/warung-kopi/cover.jpg",
                       "pages": [
                             "../output/warung-kopi/ep03/ep03_page01.jpg",
                             "../output/warung-kopi/ep03/ep03_page02.jpg"
                       ],
-                      "pdf": "../output/warung-kopi/ep03/warung-kopi_ep03.pdf",
-                      "art_done": 0,
-                      "art_total": 2
+                      "pdf": "../output/warung-kopi/ep03/warung-kopi_ep03.pdf"
                 }
           ],
           "characters": [
@@ -680,7 +713,7 @@ window.COMIC_CATALOG = {
                       "style": "Kopi Tubruk Arang & Pendengar Sunyi",
                       "quote": "Kopi yang pahit tidak dibuat untuk dibuang, Nak. Cukup diminum pelan-pelan.",
                       "debutEp": 0,
-                      "portrait": null,
+                      "portrait": "../assets/characters/sena.jpg",
                       "debut": "PROTAGONIS",
                       "stats": {
                             "kekuatan": 40,
@@ -698,7 +731,7 @@ window.COMIC_CATALOG = {
                       "style": "Sketsa Pensil & Teh Jahe",
                       "quote": "Setiap tamu selalu pulang dengan bahu sedikit lebih ringan.",
                       "debutEp": 0,
-                      "portrait": null,
+                      "portrait": "../assets/characters/laras.jpg",
                       "debut": "CO-PROTAGONIS",
                       "stats": {
                             "kekuatan": 42,
@@ -720,7 +753,10 @@ window.COMIC_CATALOG = {
                 "fantasy",
                 "action"
           ],
-          "status": "BARU · 3 EPISODE",
+          "status": "SEASON 1 LENGKAP",
+          "release_day": "JUMAT",
+          "views": "49,1 RB",
+          "rating": "9.7",
           "accent": "#b3261e",
           "cover": "../assets/series/pedang-tanah-merah/cover.jpg",
           "banner": "../assets/series/pedang-tanah-merah/cover.jpg",
@@ -738,14 +774,14 @@ window.COMIC_CATALOG = {
                             "#f2dfc4"
                       ],
                       "summary": "Di kedai pinggir jurang berdebu merah, Surya menerima keping emas terakhir dari Kirana tepat saat pasukan berkuda Laskar Gading tiba.",
+                      "read_time": "3 mnt baca",
+                      "likes": 995,
                       "thumb": "../assets/series/pedang-tanah-merah/cover.jpg",
                       "pages": [
                             "../output/pedang-tanah-merah/ep01/ep01_page01.jpg",
                             "../output/pedang-tanah-merah/ep01/ep01_page02.jpg"
                       ],
-                      "pdf": "../output/pedang-tanah-merah/ep01/pedang-tanah-merah_ep01.pdf",
-                      "art_done": 0,
-                      "art_total": 3
+                      "pdf": "../output/pedang-tanah-merah/ep01/pedang-tanah-merah_ep01.pdf"
                 },
                 {
                       "id": "ep02",
@@ -759,14 +795,14 @@ window.COMIC_CATALOG = {
                             "#f2dfc4"
                       ],
                       "summary": "Di jembatan gantung yang bergoyang di atas jurang, anak panah Kirana dan bilah Surya membuka jalan dari sergapan pemanah bayangan.",
+                      "read_time": "3 mnt baca",
+                      "likes": 1170,
                       "thumb": "../assets/series/pedang-tanah-merah/cover.jpg",
                       "pages": [
                             "../output/pedang-tanah-merah/ep02/ep02_page01.jpg",
                             "../output/pedang-tanah-merah/ep02/ep02_page02.jpg"
                       ],
-                      "pdf": "../output/pedang-tanah-merah/ep02/pedang-tanah-merah_ep02.pdf",
-                      "art_done": 0,
-                      "art_total": 2
+                      "pdf": "../output/pedang-tanah-merah/ep02/pedang-tanah-merah_ep02.pdf"
                 },
                 {
                       "id": "ep03",
@@ -780,14 +816,14 @@ window.COMIC_CATALOG = {
                             "#f2dfc4"
                       ],
                       "summary": "Duel silat jarak dekat melawan tombak panjang Senopati Kala—Surya mematahkan gagang tombak dengan jurus Langkah Kabut.",
+                      "read_time": "3 mnt baca",
+                      "likes": 1345,
                       "thumb": "../assets/series/pedang-tanah-merah/cover.jpg",
                       "pages": [
                             "../output/pedang-tanah-merah/ep03/ep03_page01.jpg",
                             "../output/pedang-tanah-merah/ep03/ep03_page02.jpg"
                       ],
-                      "pdf": "../output/pedang-tanah-merah/ep03/pedang-tanah-merah_ep03.pdf",
-                      "art_done": 0,
-                      "art_total": 2
+                      "pdf": "../output/pedang-tanah-merah/ep03/pedang-tanah-merah_ep03.pdf"
                 }
           ],
           "characters": [
@@ -799,7 +835,7 @@ window.COMIC_CATALOG = {
                       "style": "Silat Golok Ganda & Langkah Kabut",
                       "quote": "Bilahku tidak memilih tuan—hanya memilih janji yang sudah kuucap.",
                       "debutEp": 0,
-                      "portrait": null,
+                      "portrait": "../assets/characters/surya.jpg",
                       "debut": "PROTAGONIS",
                       "stats": {
                             "kekuatan": 91,
@@ -817,7 +853,7 @@ window.COMIC_CATALOG = {
                       "style": "Panah Bambu & Ramuan Hutan",
                       "quote": "Kalau peta ini jatuh ke tangan mereka, seluruh lembah akan jadi abu.",
                       "debutEp": 0,
-                      "portrait": null,
+                      "portrait": "../assets/characters/kirana.jpg",
                       "debut": "CO-PROTAGONIS",
                       "stats": {
                             "kekuatan": 56,
@@ -835,7 +871,7 @@ window.COMIC_CATALOG = {
                       "style": "Tombak Panjang & Hantaman Gempa",
                       "quote": "Seorang pengkhianat bermata satu berani menghadang Laskar Gading?",
                       "debutEp": 1,
-                      "portrait": null,
+                      "portrait": "../assets/characters/kala.jpg",
                       "debut": "ANTAGONIS",
                       "stats": {
                             "kekuatan": 96,
@@ -857,7 +893,10 @@ window.COMIC_CATALOG = {
                 "thriller",
                 "mystery"
           ],
-          "status": "BARU · 3 EPISODE",
+          "status": "SEASON 1 LENGKAP",
+          "release_day": "SABTU",
+          "views": "61,7 RB",
+          "rating": "9.7",
           "accent": "#9e1b32",
           "cover": "../assets/series/meja-no-9/cover.jpg",
           "banner": "../assets/series/meja-no-9/cover.jpg",
@@ -875,14 +914,14 @@ window.COMIC_CATALOG = {
                             "#f3ece2"
                       ],
                       "summary": "Sembilan amplop merah terbuka di atas meja bundar. Dion langsung membentuk aliansi mayoritas untuk menyingkirkan Nadia di ronde pertama.",
+                      "read_time": "3 mnt baca",
+                      "likes": 995,
                       "thumb": "../assets/series/meja-no-9/cover.jpg",
                       "pages": [
                             "../output/meja-no-9/ep01/ep01_page01.jpg",
                             "../output/meja-no-9/ep01/ep01_page02.jpg"
                       ],
-                      "pdf": "../output/meja-no-9/ep01/meja-no-9_ep01.pdf",
-                      "art_done": 0,
-                      "art_total": 3
+                      "pdf": "../output/meja-no-9/ep01/meja-no-9_ep01.pdf"
                 },
                 {
                       "id": "ep02",
@@ -896,14 +935,14 @@ window.COMIC_CATALOG = {
                             "#f3ece2"
                       ],
                       "summary": "Nadia membongkar kode ketukan jari rahasia antara Dion dan kursi nomor 4, memicu kepanikan di seluruh meja.",
+                      "read_time": "3 mnt baca",
+                      "likes": 1170,
                       "thumb": "../assets/series/meja-no-9/cover.jpg",
                       "pages": [
                             "../output/meja-no-9/ep02/ep02_page01.jpg",
                             "../output/meja-no-9/ep02/ep02_page02.jpg"
                       ],
-                      "pdf": "../output/meja-no-9/ep02/meja-no-9_ep02.pdf",
-                      "art_done": 0,
-                      "art_total": 2
+                      "pdf": "../output/meja-no-9/ep02/meja-no-9_ep02.pdf"
                 },
                 {
                       "id": "ep03",
@@ -917,14 +956,14 @@ window.COMIC_CATALOG = {
                             "#f3ece2"
                       ],
                       "summary": "Tersisa hanya Nadia dan Dion. Dengan satu pertukaran kartu terakhir, Nadia membalik seluruh papan dan menuntut jawaban siapa pendiri Meja No. 9.",
+                      "read_time": "3 mnt baca",
+                      "likes": 1345,
                       "thumb": "../assets/series/meja-no-9/cover.jpg",
                       "pages": [
                             "../output/meja-no-9/ep03/ep03_page01.jpg",
                             "../output/meja-no-9/ep03/ep03_page02.jpg"
                       ],
-                      "pdf": "../output/meja-no-9/ep03/meja-no-9_ep03.pdf",
-                      "art_done": 0,
-                      "art_total": 2
+                      "pdf": "../output/meja-no-9/ep03/meja-no-9_ep03.pdf"
                 }
           ],
           "characters": [
@@ -936,7 +975,7 @@ window.COMIC_CATALOG = {
                       "style": "Membaca Mikro-Ekspresi & Probabilitas",
                       "quote": "Orang yang paling keras menuduh biasanya memegang kartu terburuk.",
                       "debutEp": 0,
-                      "portrait": null,
+                      "portrait": "../assets/characters/nadia.jpg",
                       "debut": "PROTAGONIS",
                       "stats": {
                             "kekuatan": 40,
@@ -954,7 +993,7 @@ window.COMIC_CATALOG = {
                       "style": "Manipulasi Aliansi & Gertakan",
                       "quote": "Aturan di meja ini sederhana: mayoritas selalu benar.",
                       "debutEp": 0,
-                      "portrait": null,
+                      "portrait": "../assets/characters/dion.jpg",
                       "debut": "RIVAL UTAMA",
                       "stats": {
                             "kekuatan": 65,

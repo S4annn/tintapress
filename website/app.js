@@ -1,18 +1,16 @@
 /* ==========================================================================
-   TINTA PRESS v2.0 — Complete Editorial Platform & Cinema Webtoon Engine
+   TINTA PRESS — Public Comic & Webtoon Platform Engine
    Features:
-   - Paper ↔ Sumi Editorial Site Theme Toggle
-   - Live Global Search (/) across Episodes, Characters, Sectors, Series
-   - 12-Hour Visual Timeline & Interactive SVG Tactical Sector Map
-   - Character Databook Modal with Manga Stat Bars
-   - Textless Key-Art Gallery + Fullscreen Lightbox
-   - Local Comic Importer v2 (Multi-Image Folder + Direct PDF Reader)
-   - Cinema Reader v2: Scroll / Manga Flip, Auto-Scroll (1x-3x), Dimmer,
-     3 Ambient Themes, Optional Web-Audio Rain Ambience, Bookmarks & Notes
+   - 6 Original Series with Adaptive Editorial Accent & Deep-Link Routing
+   - Paper ↔ Sumi Theme Toggle, Live Search (/), Weekly Release Schedule,
+     Top 6 Reader Ranking, Interactive Territory Map, Tankōbon Databook,
+     Key-Art Lightbox Gallery, Series & Episode Bookmarks, Episode Likes
+   - Cinema Reader: Scroll / Manga Flip, Auto-Scroll (1x–3x), Dimmer,
+     3 Ambient Themes, Optional Web-Audio Rain Ambience, Reader Comments
    ========================================================================== */
 
 (function () {
-  const STORAGE_KEY = "tintapress_state_v2";
+  const STORAGE_KEY = "tintapress_public_v4";
 
   const saved = loadStorage();
   const state = {
@@ -25,20 +23,21 @@
     shelfFilter: "all",
     shelfSort: "default",
     readerOpen: false,
-    readerMode: "scroll", // 'scroll' | 'flip'
+    readerMode: "scroll",
     flipPageIdx: 0,
-    readerTheme: "sumi", // 'sumi' | 'paper' | 'midnight'
+    readerTheme: "sumi",
     readerWidth: 760,
     brightnessIdx: 0,
     brightnessSteps: [100, 85, 70],
-    autoScrollSpeed: 0, // 0=off, 1, 2, 3
+    autoScrollSpeed: 0,
     autoScrollRaf: null,
     hudHidden: false,
     lightboxIdx: -1,
     progress: saved.progress || {},
     bookmarks: saved.bookmarks || {},
-    notes: saved.notes || {},
-    localSeriesList: [],
+    savedSeries: saved.savedSeries || {},
+    likes: saved.likes || {},
+    comments: saved.comments || {},
     rainOn: false,
     audioCtx: null,
     rainGain: null
@@ -59,21 +58,26 @@
   const hudDimBtn = $("hud-dim-btn");
   const hudAudioBtn = $("hud-audio-btn");
   const hudBookmarkBtn = $("hud-bookmark-btn");
+  const hudLikeBtn = $("hud-like-btn");
   const flipNavBar = $("flip-nav-bar");
   const flipIndicator = $("flip-page-indicator");
   const resumeBtn = $("resume-reading-btn");
   const siteThemeBtn = $("site-theme-btn");
+  const toastEl = $("toast");
 
   const searchInput = $("global-search");
   const searchDropdown = $("search-results");
   const charModal = $("char-modal");
   const charModalBody = $("char-modal-body");
   const lightboxModal = $("lightbox-modal");
-  const importerModal = $("importer-modal");
-  const localFilesInput = $("local-files-input");
-  const localTitleInput = $("local-title-input");
-  const dropAreaTrigger = $("drop-area-trigger");
-  const importStatus = $("import-status");
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 2600);
+  }
 
   function loadStorage() {
     try {
@@ -91,16 +95,18 @@
           siteTheme: state.siteTheme,
           progress: state.progress,
           bookmarks: state.bookmarks,
-          notes: state.notes
+          savedSeries: state.savedSeries,
+          likes: state.likes,
+          comments: state.comments
         })
       );
     } catch {
-      /* ignore quota errors */
+      /* ignore storage errors */
     }
   }
 
   function getAllSeries() {
-    return [...state.catalog.series, ...state.localSeriesList];
+    return state.catalog.series || [];
   }
 
   function getActiveSeries() {
@@ -109,7 +115,7 @@
   }
 
   function getPrimarySeries() {
-    return state.catalog.series[0];
+    return getAllSeries()[0];
   }
 
   function pad2(n) {
@@ -120,10 +126,21 @@
     return `${seriesId}:${epId}`;
   }
 
-  function naturalSortFiles(files) {
-    return Array.from(files).sort((a, b) =>
-      a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" })
-    );
+  function parseViewsNumber(v) {
+    const s = String(v || "0").replace(",", ".").replace(/[^0-9.]/g, "");
+    return parseFloat(s) || 0;
+  }
+
+  function copyShareLink(hash) {
+    const url = `${window.location.origin}${window.location.pathname}${hash}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(
+        () => showToast("Tautan disalin ke clipboard ✓"),
+        () => showToast(`Link siap dibagikan: ${hash}`)
+      );
+    } else {
+      showToast(`Link siap dibagikan: ${hash}`);
+    }
   }
 
   // ==================== SITE THEME ====================
@@ -138,8 +155,8 @@
     persist();
   });
 
-  // ==================== SERIES RIBBON & HERO & TIMELINE ====================
-  function selectSeries(idx) {
+  // ==================== SERIES SWITCHING & HERO ====================
+  function selectSeries(idx, updateHash = false) {
     const all = getAllSeries();
     if (!all.length) return;
     state.activeSeriesIdx = (idx + all.length) % all.length;
@@ -147,26 +164,27 @@
     $("episode-filters").querySelectorAll(".filter-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.epFilter === "all");
     });
+    if (updateHash) {
+      history.replaceState(null, "", `#series=${all[state.activeSeriesIdx].id}`);
+    }
     renderAllHome();
   }
 
   function renderSeriesRibbon() {
     const ribbon = $("series-ribbon");
-    if (!ribbon) return;
     const all = getAllSeries();
     ribbon.innerHTML = all
-      .map((s, i) => {
-        const dotCol = s.accent || "#d62828";
-        return `
-          <button type="button" class="ribbon-tab ${i === state.activeSeriesIdx ? "active" : ""}" data-ribbon-idx="${i}">
-            <span class="ribbon-dot" style="background:${dotCol}"></span>
-            <span>${pad2(i + 1)} · ${s.title}</span>
-          </button>
-        `;
-      })
+      .map(
+        (s, i) => `
+        <button type="button" class="ribbon-tab ${i === state.activeSeriesIdx ? "active" : ""}" data-ribbon-idx="${i}">
+          <span class="ribbon-dot" style="background:${s.accent || "#d62828"}"></span>
+          <span>${pad2(i + 1)} · ${s.title}</span>
+        </button>
+      `
+      )
       .join("");
     ribbon.querySelectorAll("[data-ribbon-idx]").forEach((btn) => {
-      btn.addEventListener("click", () => selectSeries(Number(btn.dataset.ribbonIdx)));
+      btn.addEventListener("click", () => selectSeries(Number(btn.dataset.ribbonIdx), true));
     });
   }
 
@@ -175,31 +193,33 @@
     const all = getAllSeries();
     if (!s) return;
 
-    // Apply subtle adaptive series accent color
     document.documentElement.style.setProperty("--red", s.accent || "#d62828");
+    if (!state.readerOpen) {
+      document.title = `${s.title} — TINTA PRESS | Baca Komik & Webtoon Orisinal`;
+    }
 
     $("hero-spine-num").textContent = `SERI NO. ${pad2(state.activeSeriesIdx + 1)}`;
     $("hero-spine-genre").textContent = (s.genre || "KOMIK").split("·")[0].trim().toUpperCase();
     $("hero-spine-season").textContent = s.season || "SEASON 1";
-    $("hero-stamp-top").textContent = s.isLocal ? "LOKAL" : "SERIAL AKTIF";
+    $("hero-stamp-top").textContent = s.release_day ? `TIAP ${s.release_day}` : "SERIAL RESMI";
     $("hero-stamp-num").textContent = `${pad2(state.activeSeriesIdx + 1)}/${pad2(all.length)}`;
     $("hero-pager-count").textContent = `${pad2(state.activeSeriesIdx + 1)} / ${pad2(all.length)}`;
 
     $("hero-title").textContent = s.title;
-    $("hero-tagline").textContent = s.tagline || s.genre || "SERIAL ORISINAL TINTA PRESS";
+    $("hero-tagline").textContent = s.tagline || "";
     $("hero-synopsis").textContent = s.synopsis || "";
     $("hero-genre-val").textContent = s.genre || "Komik Orisinal";
-    $("hero-status-val").textContent = s.status || "AKTIF";
-    $("hero-ep-tag").textContent = `${s.episodes.length} EPISODE · VERTICAL SCROLL + PDF`;
+    $("hero-views-val").textContent = `${s.views || "50 RB"} Pembaca`;
+    $("hero-rating-val").textContent = `★ ${s.rating || "9.8"} / 10`;
+    $("hero-schedule-val").textContent = `SETIAP ${s.release_day || "SENIN"}`;
+    $("hero-ep-tag").textContent = `${s.episodes.length} EPISODE · ${s.status || "SEASON 1 LENGKAP"}`;
 
-    if (s.cover) {
-      $("hero-poster-img").src = s.cover;
-      $("hero-poster-img").alt = `Poster ${s.title}`;
-    }
+    $("hero-poster-img").src = s.cover;
+    $("hero-poster-img").alt = `Poster ${s.title}`;
 
-    const totalPanels = s.episodes.reduce((acc, e) => acc + (e.art_total || e.pages.length), 0);
-    const totalPages = s.episodes.reduce((acc, e) => acc + e.pages.length, 0);
-    $("hero-panel-stat").textContent = `${totalPanels} Panel · ${totalPages} Halaman`;
+    const isFav = Boolean(state.savedSeries[s.id]);
+    const favBtn = $("hero-bookmark-series-btn");
+    favBtn.textContent = isFav ? "★ SERI TERSIMPAN" : "☆ SIMPAN SERI";
 
     const firstEp = s.episodes[0];
     const pdfLink = $("hero-pdf-link");
@@ -208,6 +228,13 @@
       pdfLink.classList.remove("hidden");
     } else {
       pdfLink.classList.add("hidden");
+    }
+
+    // Update atmospheric quote from lead character
+    const leadChar = s.characters && s.characters[0];
+    if (leadChar && leadChar.quote) {
+      $("slit-quote").textContent = `“${leadChar.quote.toUpperCase()}”`;
+      $("slit-credit").textContent = `— ${leadChar.name}, ${s.title}`;
     }
   }
 
@@ -233,26 +260,39 @@
     });
   }
 
-  // ==================== EPISODES & BOOKMARKS ====================
+  // ==================== EPISODES, LIKES & BOOKMARKS ====================
   function toggleBookmark(seriesId, epId) {
     const k = epKey(seriesId, epId);
-    if (state.bookmarks[k]) delete state.bookmarks[k];
-    else state.bookmarks[k] = true;
+    if (state.bookmarks[k]) {
+      delete state.bookmarks[k];
+      showToast("Dihapus dari daftar simpan");
+    } else {
+      state.bookmarks[k] = true;
+      showToast("Episode disimpan ★");
+    }
     persist();
     renderEpisodes();
     updateReaderBookmarkBtn();
   }
 
+  function toggleLike(seriesId, epId) {
+    const k = epKey(seriesId, epId);
+    state.likes[k] = !state.likes[k];
+    persist();
+    renderEpisodes();
+    updateReaderLikeBtn();
+  }
+
+  function getLikeCount(seriesId, ep) {
+    const base = ep.likes || 950 + ep.number * 240;
+    return base + (state.likes[epKey(seriesId, ep.id)] ? 1 : 0);
+  }
+
   function renderEpisodes() {
     const s = getActiveSeries();
     if (!s) return;
-    $("active-series-heading").textContent = `${s.title} — EPISODE`;
-
-    const donePanels = s.episodes.reduce((acc, e) => acc + (e.art_done || 0), 0);
-    const totalPanels = s.episodes.reduce((acc, e) => acc + (e.art_total || 0), 0);
-    $("series-art-summary").textContent = totalPanels
-      ? `${s.episodes.length} EPISODE · ${donePanels}/${totalPanels} PANEL FULL-COLOR`
-      : `${s.episodes.length} EPISODE · SIAP DIBACA`;
+    $("active-series-heading").textContent = `${s.title} — DAFTAR EPISODE`;
+    $("series-ep-summary").textContent = `${s.episodes.length} EPISODE · ${s.status || "GRATIS DIBACA"}`;
 
     const bmCount = s.episodes.filter((e) => state.bookmarks[epKey(s.id, e.id)]).length;
     $("bookmark-count").textContent = String(bmCount);
@@ -272,23 +312,15 @@
       .map(({ ep, idx }) => {
         const k = epKey(s.id, ep.id);
         const isSaved = Boolean(state.bookmarks[k]);
-        const pctArt = ep.art_total ? Math.round((ep.art_done / ep.art_total) * 100) : 100;
+        const isLiked = Boolean(state.likes[k]);
+        const likeNum = getLikeCount(s.id, ep).toLocaleString("id-ID");
         const readPct = readMap[k] || 0;
-        const artBadge =
-          ep.art_total > 0
-            ? ep.art_done === ep.art_total
-              ? `<span class="ep-pill ep-pill-live">FULL-COLOR ${ep.art_done}/${ep.art_total}</span>`
-              : ep.art_done > 0
-              ? `<span class="ep-pill ep-pill-live">ART ${ep.art_done}/${ep.art_total} + STORYBOARD</span>`
-              : `<span class="ep-pill">STORYBOARD SIAP</span>`
-            : `<span class="ep-pill ep-pill-live">${ep.isPdf ? "PDF LOKAL" : `LOKAL · ${ep.pages.length} HAL`}</span>`;
-
         const readBadge =
           readPct >= 80
             ? `<span class="ep-pill ep-pill-read">SELESAI DIBACA</span>`
             : readPct > 5
             ? `<span class="ep-pill">TERBACA ${readPct}%</span>`
-            : "";
+            : `<span class="ep-pill ep-pill-live">GRATIS</span>`;
 
         const dots = (ep.palette || [])
           .map((c) => `<span class="palette-dot" style="background:${c};border-color:rgba(0,0,0,0.3)"></span>`)
@@ -298,22 +330,22 @@
           <article class="ep-row">
             <div class="ep-num">${pad2(ep.number)}</div>
             <div class="ep-thumb">
-              <img src="${ep.thumb || ep.pages[0]}" alt="Thumbnail Episode ${ep.number}" loading="lazy" />
+              <img src="${ep.thumb || s.cover}" alt="${s.title} Ep ${ep.number}" loading="lazy" />
             </div>
             <div class="ep-info">
               <div class="ep-title-line">
                 <h3 class="ep-name">${ep.title}</h3>
-                ${artBadge}
                 ${readBadge}
+                <span class="ep-pill">${ep.read_time || "3 mnt baca"}</span>
               </div>
               ${ep.summary ? `<p class="ep-summary">${ep.summary}</p>` : ""}
               <div class="ep-meta">
-                <span>${ep.time_of_day || "Vertical Scroll"} · ${ep.isPdf ? "PDF" : `${ep.pages.length} Halaman`}</span>
+                <span>${ep.time_of_day || "Episode"} · ${ep.pages.length} Bagian</span>
                 ${dots ? `<span class="palette-dots">${dots}</span>` : ""}
               </div>
-              ${ep.art_total ? `<div class="ep-bar"><div class="ep-bar-fill" style="width:${Math.max(4, pctArt)}%"></div></div>` : ""}
             </div>
             <div class="ep-actions">
+              <button type="button" class="ep-star-btn ${isLiked ? "saved" : ""}" data-like-ep="${ep.id}" title="Sukai episode">${isLiked ? "♥" : "♡"} ${likeNum}</button>
               <button type="button" class="ep-star-btn ${isSaved ? "saved" : ""}" data-star-ep="${ep.id}" title="Simpan episode">${isSaved ? "★" : "☆"}</button>
               <button type="button" class="ep-read-btn" data-open-ep="${idx}">BACA →</button>
               ${ep.pdf ? `<a href="${ep.pdf}" target="_blank" class="ep-pdf-btn">PDF ↗</a>` : ""}
@@ -328,6 +360,127 @@
     });
     list.querySelectorAll("[data-star-ep]").forEach((btn) => {
       btn.addEventListener("click", () => toggleBookmark(s.id, btn.dataset.starEp));
+    });
+    list.querySelectorAll("[data-like-ep]").forEach((btn) => {
+      btn.addEventListener("click", () => toggleLike(s.id, btn.dataset.likeEp));
+    });
+  }
+
+  // ==================== PUBLIC 6-COMIC SHELF ====================
+  function renderShelf() {
+    const grid = $("shelf-grid");
+    const all = getAllSeries();
+    const totalEps = all.reduce((acc, s) => acc + s.episodes.length, 0);
+    const totalChars = all.reduce((acc, s) => acc + (s.characters ? s.characters.length : 0), 0);
+    $("press-stats-kicker").textContent = `KATALOG RESMI // ${all.length} SERIAL ORISINAL · ${totalEps} EPISODE · ${totalChars} TOKOH`;
+
+    let filtered = all
+      .map((s, idx) => ({ s, idx }))
+      .filter(({ s }) => {
+        if (state.shelfFilter === "all") return true;
+        if (state.shelfFilter === "saved") return Boolean(state.savedSeries[s.id]);
+        return (s.tags || []).includes(state.shelfFilter);
+      });
+
+    if (state.shelfSort === "az") {
+      filtered.sort((a, b) => a.s.title.localeCompare(b.s.title));
+    } else if (state.shelfSort === "popular") {
+      filtered.sort((a, b) => parseViewsNumber(b.s.views) - parseViewsNumber(a.s.views));
+    }
+
+    if (!filtered.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1;padding:36px;text-align:center;font-family:var(--font-mono);color:var(--ink-muted);border:var(--border);">Belum ada seri favorit tersimpan. Klik "☆ SIMPAN SERI" di halaman utama untuk menambahkan favoritmu.</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered
+      .map(({ s, idx }) => {
+        const isSelected = idx === state.activeSeriesIdx;
+        const accent = s.accent || "#d62828";
+        return `
+          <article class="series-card" style="border-top:5px solid ${accent};">
+            <div class="series-cover">
+              <img src="${s.cover}" alt="Sampul ${s.title}" loading="lazy" />
+              <span class="series-badge">TIAP ${s.release_day || "SENIN"} · ★ ${s.rating || "9.8"}</span>
+            </div>
+            <div class="series-body">
+              <h3 class="series-title">${s.title}</h3>
+              <div class="series-sub">${s.genre} · ${s.episodes.length} Episode · ${s.views || "45 RB"} Pembaca</div>
+              <p class="series-desc">${s.synopsis}</p>
+              <div class="ep-actions">
+                <button type="button" class="ep-read-btn" data-read-series="${idx}">BACA EP.01 →</button>
+                <button type="button" class="ep-pdf-btn" data-select-series="${idx}">${isSelected ? "SEDANG DIPILIH ✓" : "LIHAT DETAIL"}</button>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    grid.querySelectorAll("[data-read-series]").forEach((btn) => {
+      btn.addEventListener("click", () => openReader(Number(btn.dataset.readSeries), 0));
+    });
+    grid.querySelectorAll("[data-select-series]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectSeries(Number(btn.dataset.selectSeries), true);
+        $("featured").scrollIntoView({ behavior: "smooth" });
+      });
+    });
+  }
+
+  // ==================== WEEKLY SCHEDULE & TOP 6 RANKING ====================
+  function renderScheduleAndRanking() {
+    const all = getAllSeries();
+    const schedGrid = $("schedule-grid");
+    schedGrid.innerHTML = all
+      .map(
+        (s, idx) => `
+        <article class="sched-card" data-sched-idx="${idx}" tabindex="0">
+          <div class="sched-day">
+            <span>${s.release_day || "MINGGU"}</span>
+            <span style="color:${s.accent || "#d62828"}">●</span>
+          </div>
+          <div class="sched-cover">
+            <img src="${s.cover}" alt="${s.title}" loading="lazy" />
+          </div>
+          <div class="sched-body">
+            <h3 class="sched-title">${s.title}</h3>
+            <span class="sched-genre">${s.genre.split("·")[0].trim()} · ${s.episodes.length} EP</span>
+          </div>
+        </article>
+      `
+      )
+      .join("");
+
+    schedGrid.querySelectorAll("[data-sched-idx]").forEach((card) => {
+      card.addEventListener("click", () => {
+        selectSeries(Number(card.dataset.schedIdx), true);
+        $("featured").scrollIntoView({ behavior: "smooth" });
+      });
+    });
+
+    const ranked = all
+      .map((s, idx) => ({ s, idx }))
+      .sort((a, b) => parseViewsNumber(b.s.views) - parseViewsNumber(a.s.views));
+
+    const rankEl = $("ranking-list");
+    rankEl.innerHTML = ranked
+      .map(
+        ({ s, idx }, pos) => `
+        <div class="rank-row" data-rank-idx="${idx}">
+          <span class="rank-num">${pad2(pos + 1)}</span>
+          <div>
+            <div class="rank-title">${s.title}</div>
+            <div class="rank-meta">${s.genre} · ★ ${s.rating || "9.8"}</div>
+          </div>
+          <span class="mono-tag">${s.views || "50 RB"}</span>
+        </div>
+      `
+      )
+      .join("");
+
+    rankEl.querySelectorAll("[data-rank-idx]").forEach((row) => {
+      row.addEventListener("click", () => openReader(Number(row.dataset.rankIdx), 0));
     });
   }
 
@@ -354,9 +507,7 @@
         <h3 class="sector-name">${sec.name}</h3>
         <div class="sector-loc">${sec.location}</div>
       </div>
-
       <p class="sector-desc">${sec.desc}</p>
-
       <div class="sector-meta-grid">
         <div class="sector-meta-cell">
           <span class="spec-label">PENGUASA WILAYAH</span>
@@ -371,7 +522,6 @@
           <span style="display:flex;gap:6px;">${sw}</span>
         </div>
       </div>
-
       <button type="button" class="btn-primary" id="sector-read-btn" style="justify-content:center;">
         <span>BACA ${sec.epLabel} SEKARANG</span>
         <span>→</span>
@@ -399,38 +549,28 @@
   function renderDossier() {
     const s = getActiveSeries();
     const grid = $("dossier-grid");
-    const chars = (s && s.characters && s.characters.length) ? s.characters : (getPrimarySeries().characters || []);
-    const ownerSeries = (s && s.characters && s.characters.length) ? s : getPrimarySeries();
-    const ownerIdx = (s && s.characters && s.characters.length) ? state.activeSeriesIdx : 0;
+    const chars = s && s.characters ? s.characters : [];
 
-    $("dossier-kicker").textContent = `DOSSIER KARAKTER // ${ownerSeries.title}`;
-    $("dossier-title").textContent = `TOKOH & DATABOOK — ${ownerSeries.title}`;
+    $("dossier-kicker").textContent = `DOSSIER KARAKTER // ${s.title}`;
+    $("dossier-title").textContent = `TOKOH & DATABOOK — ${s.title}`;
 
     grid.innerHTML = chars
-      .map((c, idx) => {
-        const media = c.portrait
-          ? `<img src="${c.portrait}" alt="${c.name}" loading="lazy" />`
-          : `
-            <div class="char-locked">
-              <span class="char-monogram">${c.name.slice(0, 2)}</span>
-              <span class="char-locked-tag">${c.debut || "ARSIP TERKUNCI"}</span>
-            </div>
-          `;
-        return `
-          <article class="char-card" data-char-idx="${idx}" data-char-series="${ownerIdx}" tabindex="0">
-            <div class="char-portrait">
-              ${media}
-              <span class="char-sector">${c.sector}</span>
-            </div>
-            <div class="char-body">
-              <h3 class="char-name">${c.name}</h3>
-              <div class="char-alias">${c.alias}</div>
-              <p class="char-bio">${c.bio}</p>
-              <span class="char-cta">BUKA DATABOOK &amp; STAT →</span>
-            </div>
-          </article>
-        `;
-      })
+      .map(
+        (c, idx) => `
+        <article class="char-card" data-char-idx="${idx}" data-char-series="${state.activeSeriesIdx}" tabindex="0">
+          <div class="char-portrait">
+            <img src="${c.portrait}" alt="${c.name}" loading="lazy" />
+            <span class="char-sector">${c.sector}</span>
+          </div>
+          <div class="char-body">
+            <h3 class="char-name">${c.name}</h3>
+            <div class="char-alias">${c.alias}</div>
+            <p class="char-bio">${c.bio}</p>
+            <span class="char-cta">BUKA DATABOOK &amp; STAT →</span>
+          </div>
+        </article>
+      `
+      )
       .join("");
 
     grid.querySelectorAll("[data-char-idx]").forEach((card) => {
@@ -444,14 +584,9 @@
 
   function openCharModal(idx, seriesIdx = state.activeSeriesIdx) {
     const all = getAllSeries();
-    const s = (all[seriesIdx] && all[seriesIdx].characters) ? all[seriesIdx] : getPrimarySeries();
-    const resolvedSeriesIdx = (all[seriesIdx] && all[seriesIdx].characters) ? seriesIdx : 0;
-    const c = s && s.characters[idx];
+    const s = all[seriesIdx] || getPrimarySeries();
+    const c = s && s.characters && s.characters[idx];
     if (!c) return;
-
-    const media = c.portrait
-      ? `<img src="${c.portrait}" alt="${c.name}" />`
-      : `<div class="char-locked" style="min-height:420px;"><span class="char-monogram" style="font-size:96px;">${c.name.slice(0, 2)}</span><span class="char-locked-tag">${c.debut || "ARSIP TERKUNCI"}</span></div>`;
 
     const statsHtml = Object.entries(c.stats || {})
       .map(
@@ -466,7 +601,7 @@
       .join("");
 
     charModalBody.innerHTML = `
-      <div class="char-modal-media">${media}<span class="char-sector">${c.sector}</span></div>
+      <div class="char-modal-media"><img src="${c.portrait}" alt="${c.name}" /><span class="char-sector">${c.sector}</span></div>
       <div class="char-modal-content">
         <div>
           <span class="section-kicker">TANKŌBON DATABOOK // ${c.age || "—"}</span>
@@ -488,18 +623,30 @@
 
     $("char-debut-btn").addEventListener("click", () => {
       charModal.classList.add("hidden");
-      openReader(resolvedSeriesIdx, c.debutEp || 0);
+      openReader(seriesIdx, c.debutEp || 0);
     });
     charModal.classList.remove("hidden");
   }
 
-  // ==================== TEXTLESS KEY-ART GALLERY & LIGHTBOX ====================
-  function renderGallery() {
-    const s = getPrimarySeries();
-    const grid = $("gallery-grid");
-    if (!s || !s.gallery || !grid) return;
+  // ==================== GALLERY & LIGHTBOX ====================
+  function getFullGallery() {
+    const base = (getPrimarySeries().gallery || []).slice();
+    getAllSeries().slice(1).forEach((s, i) => {
+      base.push({
+        id: `cover-${s.id}`,
+        title: `SAMPUL RESMI — ${s.title}`,
+        tag: `EDISI KOLEKTOR · SERI ${pad2(i + 2)}`,
+        src: s.cover,
+        note: `${s.genre} — ${s.tagline}`
+      });
+    });
+    return base;
+  }
 
-    grid.innerHTML = s.gallery
+  function renderGallery() {
+    const gal = getFullGallery();
+    const grid = $("gallery-grid");
+    grid.innerHTML = gal
       .map(
         (g, i) => `
         <article class="gal-card" data-gal-idx="${i}" tabindex="0">
@@ -521,7 +668,7 @@
   }
 
   function openLightbox(idx) {
-    const gal = getPrimarySeries().gallery || [];
+    const gal = getFullGallery();
     if (!gal.length) return;
     state.lightboxIdx = (idx + gal.length) % gal.length;
     const item = gal[state.lightboxIdx];
@@ -538,134 +685,7 @@
     lightboxModal.classList.add("hidden");
   }
 
-  // ==================== SHELF & STUDIO LOG ====================
-  function renderShelf() {
-    const grid = $("shelf-grid");
-    const all = getAllSeries();
-    const totalEps = all.reduce((acc, s) => acc + s.episodes.length, 0);
-    const totalChars = all.reduce((acc, s) => acc + (s.characters ? s.characters.length : 0), 0);
-    const kicker = $("press-stats-kicker");
-    if (kicker) {
-      kicker.textContent = `KOLEKSI SERI // ${all.length} KOMIK · ${totalEps} EPISODE · ${totalChars} TOKOH DATABOOK`;
-    }
-
-    let filtered = all
-      .map((s, idx) => ({ s, idx }))
-      .filter(({ s }) => {
-        if (state.shelfFilter === "all") return true;
-        if (state.shelfFilter === "local") return Boolean(s.isLocal);
-        return (s.tags || []).includes(state.shelfFilter);
-      });
-
-    if (state.shelfSort === "az") {
-      filtered.sort((a, b) => a.s.title.localeCompare(b.s.title));
-    } else if (state.shelfSort === "episodes") {
-      filtered.sort((a, b) => b.s.episodes.length - a.s.episodes.length);
-    }
-
-    const cardsHtml = filtered
-      .map(({ s, idx }) => {
-        const isSelected = idx === state.activeSeriesIdx;
-        const accent = s.accent || "#d62828";
-        const coverHtml = s.cover
-          ? `<img src="${s.cover}" alt="Sampul ${s.title}" loading="lazy" />`
-          : `<div class="series-cover-placeholder"><span class="big-plus">PDF</span><strong>${s.title}</strong></div>`;
-        return `
-          <article class="series-card" style="border-top:5px solid ${accent};">
-            <div class="series-cover">
-              ${coverHtml}
-              <span class="series-badge">${s.status || "SERIAL"}</span>
-            </div>
-            <div class="series-body">
-              <h3 class="series-title">${s.title}</h3>
-              <div class="series-sub">${s.genre || "Komik Lokal"} · ${s.episodes.length} Episode</div>
-              <p class="series-desc">${s.synopsis || "Komik lokal siap dibaca di Cinema Reader."}</p>
-              <div class="ep-actions">
-                <button type="button" class="ep-read-btn" data-read-series="${idx}">BACA EP.01 →</button>
-                <button type="button" class="ep-pdf-btn" data-select-series="${idx}">${isSelected ? "AKTIF ✓" : "PILIH SERI"}</button>
-              </div>
-            </div>
-          </article>
-        `;
-      })
-      .join("");
-
-    const addSlotCard = `
-      <article class="series-card">
-        <div class="series-cover">
-          <div class="series-cover-placeholder">
-            <span class="big-plus">+</span>
-            <strong style="font-family:var(--font-mono);font-size:12px;letter-spacing:1.4px;">SLOT SERI KOMIK BERIKUTNYA</strong>
-            <span style="font-size:12px;color:#9997a3;margin-top:8px;">Tarik gambar halaman atau file PDF langsung di browser</span>
-          </div>
-          <span class="series-badge">STUDIO SLOT</span>
-        </div>
-        <div class="series-body">
-          <h3 class="series-title">TAMBAH KOMIKMU</h3>
-          <div class="series-sub">JPG · PNG · WEBP · PDF · MULTI-SERI</div>
-          <p class="series-desc">Uji baca komik buatanmu yang lain (termasuk file PDF) langsung di Cinema Reader, atau daftarkan permanen di catalog.js.</p>
-          <div class="ep-actions">
-            <button type="button" class="ep-read-btn" id="shelf-open-importer">+ BUKA IMPORTER</button>
-          </div>
-        </div>
-      </article>
-    `;
-
-    grid.innerHTML = cardsHtml + addSlotCard;
-
-    grid.querySelectorAll("[data-read-series]").forEach((btn) => {
-      btn.addEventListener("click", () => openReader(Number(btn.dataset.readSeries), 0));
-    });
-    grid.querySelectorAll("[data-select-series]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        selectSeries(Number(btn.dataset.selectSeries));
-        document.getElementById("featured").scrollIntoView({ behavior: "smooth" });
-      });
-    });
-    const shelfBtn = $("shelf-open-importer");
-    if (shelfBtn) shelfBtn.addEventListener("click", openImporter);
-  }
-
-  function renderStudioLog() {
-    const creator = state.catalog.creator;
-    const el = $("studio-grid");
-    if (!creator || !el) return;
-
-    const rmRows = creator.roadmap
-      .map(
-        (r) => `
-        <div class="roadmap-row">
-          <span class="roadmap-code">${r.label}</span>
-          <span>${r.title}</span>
-          <span class="ep-pill ${r.status === "SELESAI" ? "ep-pill-live" : r.status === "BERJALAN" ? "ep-pill-read" : ""}">${r.status}</span>
-        </div>
-      `
-      )
-      .join("");
-
-    el.innerHTML = `
-      <article class="studio-card">
-        <span class="mono-tag tag-red">KOLOFON STUDIO</span>
-        <h3 style="font-family:var(--font-display);font-size:34px;letter-spacing:1.2px;">${creator.name}</h3>
-        <div class="mono-note">${creator.role}</div>
-        <p style="font-size:14.5px;line-height:1.6;color:var(--ink-body);">${creator.bio}</p>
-        <div style="margin-top:auto;padding-top:14px;border-top:var(--border);display:flex;flex-direction:column;gap:6px;">
-          <span class="section-kicker">TEASER SEASON 2 // RAHASIA</span>
-          <strong style="font-family:var(--font-display);font-size:24px;letter-spacing:1px;">ARC DEWAN PUSAT</strong>
-          <span class="mono-note">Setelah Raja Besi tumbang di Menara Baja, faksi gedung tinggi pusat kota mulai bergerak.</span>
-        </div>
-      </article>
-      <article class="studio-card">
-        <span class="mono-tag">ROADMAP PRODUKSI SEASON 1</span>
-        <div class="roadmap-list">${rmRows}</div>
-        <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--ink-muted);margin-top:auto;">
-          Perintah rebuild otomatis: <code style="color:var(--red);font-weight:700;">python engine\\build_episode.py --all</code>
-        </div>
-      </article>
-    `;
-  }
-
-  // ==================== GLOBAL LIVE SEARCH (/) ====================
+  // ==================== GLOBAL SEARCH (/) ====================
   function runSearch(q) {
     const query = q.trim().toLowerCase();
     if (!query) {
@@ -675,8 +695,15 @@
 
     const hits = [];
     getAllSeries().forEach((s, sIdx) => {
-      if (s.title.toLowerCase().includes(query)) {
-        hits.push({ type: "SERI KOMIK", title: s.title, action: () => openReader(sIdx, 0) });
+      if (s.title.toLowerCase().includes(query) || s.genre.toLowerCase().includes(query)) {
+        hits.push({
+          type: `SERIAL · ${s.genre}`,
+          title: s.title,
+          action: () => {
+            selectSeries(sIdx, true);
+            $("featured").scrollIntoView({ behavior: "smooth" });
+          }
+        });
       }
       s.episodes.forEach((ep, eIdx) => {
         if (ep.title.toLowerCase().includes(query) || `ep${ep.number}`.includes(query) || (ep.summary || "").toLowerCase().includes(query)) {
@@ -688,9 +715,9 @@
         }
       });
       (s.characters || []).forEach((c, cIdx) => {
-        if (c.name.toLowerCase().includes(query) || c.alias.toLowerCase().includes(query) || c.sector.toLowerCase().includes(query)) {
+        if (c.name.toLowerCase().includes(query) || c.alias.toLowerCase().includes(query)) {
           hits.push({
-            type: `KARAKTER · ${s.title}`,
+            type: `TOKOH · ${s.title}`,
             title: `${c.name} — ${c.alias}`,
             action: () => openCharModal(cIdx, sIdx)
           });
@@ -699,7 +726,7 @@
     });
 
     if (!hits.length) {
-      searchDropdown.innerHTML = `<div class="search-item"><span class="search-item-type">TIDAK DITEMUKAN</span><span class="search-item-title">Coba: Damar, Bima, Peron 4, Ep 1</span></div>`;
+      searchDropdown.innerHTML = `<div class="search-item"><span class="search-item-type">TIDAK DITEMUKAN</span><span class="search-item-title">Coba: Damar, Kereta, Neon, Kopi, Nadia</span></div>`;
     } else {
       searchDropdown.innerHTML = hits
         .slice(0, 8)
@@ -728,7 +755,7 @@
     if (!e.target.closest(".search-wrap")) searchDropdown.classList.add("hidden");
   });
 
-  // ==================== OPTIONAL RAIN AMBIENCE (WEB AUDIO API) ====================
+  // ==================== OPTIONAL RAIN AMBIENCE ====================
   function toggleRainAudio() {
     try {
       if (!state.audioCtx) {
@@ -771,7 +798,7 @@
     }
   }
 
-  // ==================== CINEMA WEBTOON READER v2.0 ====================
+  // ==================== PUBLIC CINEMA READER ====================
   function stopAutoScroll() {
     state.autoScrollSpeed = 0;
     if (state.autoScrollRaf) cancelAnimationFrame(state.autoScrollRaf);
@@ -787,7 +814,6 @@
     }
     state.autoScrollSpeed = (state.autoScrollSpeed + 1) % 4;
     if (state.autoScrollRaf) cancelAnimationFrame(state.autoScrollRaf);
-
     if (state.autoScrollSpeed === 0) {
       stopAutoScroll();
       return;
@@ -814,8 +840,17 @@
     const ep = s && s.episodes[state.activeEpisodeIdx];
     if (!s || !ep) return;
     const savedBm = Boolean(state.bookmarks[epKey(s.id, ep.id)]);
-    hudBookmarkBtn.textContent = savedBm ? "★ DISIMPAN" : "☆ SIMPAN";
+    hudBookmarkBtn.textContent = savedBm ? "★ TERSIMPAN" : "☆ SIMPAN";
     hudBookmarkBtn.classList.toggle("active", savedBm);
+  }
+
+  function updateReaderLikeBtn() {
+    const s = getActiveSeries();
+    const ep = s && s.episodes[state.activeEpisodeIdx];
+    if (!s || !ep) return;
+    const liked = Boolean(state.likes[epKey(s.id, ep.id)]);
+    hudLikeBtn.textContent = `${liked ? "♥" : "♡"} ${getLikeCount(s.id, ep).toLocaleString("id-ID")}`;
+    hudLikeBtn.classList.toggle("active", liked);
   }
 
   function renderReaderPages() {
@@ -826,12 +861,6 @@
     readerView.dataset.mode = state.readerMode;
     hudModeBtn.textContent = state.readerMode === "scroll" ? "MODE: SCROLL" : "MODE: FLIP";
 
-    if (ep.isPdf) {
-      flipNavBar.classList.add("hidden");
-      readerStrip.innerHTML = `<iframe src="${ep.pdf}" class="reader-pdf-frame" title="${ep.title}"></iframe>`;
-      return;
-    }
-
     if (state.readerMode === "scroll") {
       flipNavBar.classList.add("hidden");
       readerStrip.innerHTML = ep.pages
@@ -840,24 +869,29 @@
     } else {
       stopAutoScroll();
       state.flipPageIdx = Math.min(state.flipPageIdx, ep.pages.length - 1);
-      const src = ep.pages[state.flipPageIdx];
-      readerStrip.innerHTML = `<img src="${src}" alt="${s.title} Ep ${ep.number} Halaman ${state.flipPageIdx + 1}" />`;
+      readerStrip.innerHTML = `<img src="${ep.pages[state.flipPageIdx]}" alt="${s.title} Ep ${ep.number} Halaman ${state.flipPageIdx + 1}" />`;
       flipIndicator.textContent = `HALAMAN ${state.flipPageIdx + 1} / ${ep.pages.length}`;
       flipNavBar.classList.remove("hidden");
       readerView.scrollTop = 0;
     }
   }
 
-  function renderNotes() {
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function renderComments() {
     const s = getActiveSeries();
     const ep = s && s.episodes[state.activeEpisodeIdx];
     if (!s || !ep) return;
     const k = epKey(s.id, ep.id);
-    const items = state.notes[k] || [];
+    const items = state.comments[k] || [];
     const ul = $("notes-list");
 
+    $("comments-count-label").textContent = items.length ? `${items.length} komentar pembaca` : "Jadilah yang pertama berkomentar";
+
     if (!items.length) {
-      ul.innerHTML = `<li class="note-item" style="color:#8c8a96;">Belum ada catatan untuk episode ini.</li>`;
+      ul.innerHTML = `<li class="note-item" style="color:#8c8a96;">Belum ada komentar pada episode ini.</li>`;
       return;
     }
     ul.innerHTML = items
@@ -865,7 +899,7 @@
         (n, i) => `
         <li class="note-item">
           <div>
-            <span class="note-time">${n.time}</span>
+            <span class="note-time">${escapeHtml(n.author)} · ${n.time}</span>
             <span>${escapeHtml(n.text)}</span>
           </div>
           <button type="button" class="note-del" data-del-note="${i}">HAPUS</button>
@@ -876,15 +910,11 @@
 
     ul.querySelectorAll("[data-del-note]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.notes[k].splice(Number(btn.dataset.delNote), 1);
+        state.comments[k].splice(Number(btn.dataset.delNote), 1);
         persist();
-        renderNotes();
+        renderComments();
       });
     });
-  }
-
-  function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
   function openReader(seriesIdx, epIdx) {
@@ -898,6 +928,10 @@
     const s = getActiveSeries();
     const ep = s && s.episodes[epIdx];
     if (!ep) return;
+
+    document.documentElement.style.setProperty("--red", s.accent || "#d62828");
+    document.title = `EP ${pad2(ep.number)} ${ep.title} — ${s.title} | TINTA PRESS`;
+    history.replaceState(null, "", `#read=${s.id}/${ep.id}`);
 
     hudSeriesName.textContent = s.title;
     hudEpSelect.innerHTML = s.episodes
@@ -913,7 +947,8 @@
 
     renderReaderPages();
     updateReaderBookmarkBtn();
-    renderNotes();
+    updateReaderLikeBtn();
+    renderComments();
 
     const hasPrev = epIdx > 0;
     const hasNext = epIdx < s.episodes.length - 1;
@@ -929,7 +964,7 @@
     $("endcard-kicker").textContent = `AKHIR EPISODE ${pad2(ep.number)} · ${ep.title}`;
     $("endcard-title").textContent = hasNext
       ? `LANJUT KE EPISODE ${pad2(s.episodes[epIdx + 1].number)}: ${s.episodes[epIdx + 1].title}`
-      : `AKHIR ${s.season || "SERI"} — ${s.title}`;
+      : `AKHIR ${s.season || "SEASON 1"} — ${s.title}`;
 
     readerView.classList.remove("hidden", "hud-hidden");
     siteShell.classList.add("hidden");
@@ -946,7 +981,9 @@
     readerView.classList.add("hidden");
     siteShell.classList.remove("hidden");
     document.body.style.overflow = "";
-    renderEpisodes();
+    const s = getActiveSeries();
+    if (s) history.replaceState(null, "", `#series=${s.id}`);
+    renderAllHome();
   }
 
   function saveProgress(seriesId, epId, percent) {
@@ -996,7 +1033,7 @@
   function stepFlipPage(delta) {
     const s = getActiveSeries();
     const ep = s && s.episodes[state.activeEpisodeIdx];
-    if (!ep || ep.isPdf) return;
+    if (!ep) return;
     const next = state.flipPageIdx + delta;
     if (next >= 0 && next < ep.pages.length) {
       state.flipPageIdx = next;
@@ -1004,108 +1041,55 @@
     }
   }
 
-  // ==================== LOCAL COMIC IMPORTER (IMAGES + PDF) ====================
-  function openImporter() {
-    importerModal.classList.remove("hidden");
-    importStatus.textContent = "Pilih file gambar (.jpg/.png/.webp) atau 1 file komik (.pdf).";
-  }
-
-  function closeImporter() {
-    importerModal.classList.add("hidden");
-  }
-
-  function handleImportedFiles(fileList) {
-    const files = Array.from(fileList || []);
-    if (!files.length) return;
-
-    const pdfFile = files.find((f) => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf"));
-    const images = naturalSortFiles(files).filter((f) => f.type.startsWith("image/"));
-
-    if (!pdfFile && !images.length) {
-      importStatus.textContent = "Format belum didukung. Pilih gambar (.jpg/.png/.webp) atau file .pdf.";
-      return;
+  // ==================== DEEP-LINK HASH ROUTER ====================
+  function handleInitialHash() {
+    const h = window.location.hash || "";
+    const all = getAllSeries();
+    if (h.startsWith("#read=")) {
+      const [sId, eId] = h.slice(6).split("/");
+      const sIdx = all.findIndex((s) => s.id === sId);
+      if (sIdx >= 0) {
+        const eIdx = Math.max(0, all[sIdx].episodes.findIndex((e) => e.id === eId));
+        openReader(sIdx, eIdx);
+        return;
+      }
     }
-
-    const fallbackName = pdfFile ? pdfFile.name.replace(/\.pdf$/i, "") : `KOMIK LOKAL #${state.localSeriesList.length + 1}`;
-    const title = ((localTitleInput.value || "").trim() || fallbackName).toUpperCase();
-    const localId = `local-${Date.now()}`;
-
-    let newSeries;
-    if (pdfFile) {
-      const pdfUrl = URL.createObjectURL(pdfFile);
-      newSeries = {
-        id: localId,
-        title,
-        season: "PDF LOKAL",
-        genre: "Impor PDF",
-        tags: ["local"],
-        status: "PDF LOKAL",
-        isLocal: true,
-        cover: null,
-        synopsis: `File PDF lokal (${pdfFile.name}) dibuka langsung di Cinema Reader.`,
-        episodes: [
-          {
-            id: "ep01",
-            number: 1,
-            title,
-            time_of_day: "Preview PDF Lokal",
-            isPdf: true,
-            pages: [],
-            pdf: pdfUrl,
-            art_done: 0,
-            art_total: 0
-          }
-        ]
-      };
-    } else {
-      const urls = images.map((f) => URL.createObjectURL(f));
-      newSeries = {
-        id: localId,
-        title,
-        season: "IMPOR LOKAL",
-        genre: "Impor Studio",
-        tags: ["local"],
-        status: "LOKAL",
-        isLocal: true,
-        cover: urls[0],
-        synopsis: `${images.length} halaman diimpor langsung di browser untuk mode Vertical Scroll & Manga Flip.`,
-        episodes: [
-          {
-            id: "ep01",
-            number: 1,
-            title,
-            time_of_day: "Preview Lokal",
-            thumb: urls[0],
-            pages: urls,
-            pdf: null,
-            art_done: 0,
-            art_total: 0
-          }
-        ]
-      };
+    if (h.startsWith("#series=")) {
+      const sId = h.slice(8);
+      const sIdx = all.findIndex((s) => s.id === sId);
+      if (sIdx >= 0) state.activeSeriesIdx = sIdx;
     }
-
-    state.localSeriesList.push(newSeries);
-    const newSeriesIdx = getAllSeries().length - 1;
-    localTitleInput.value = "";
-    localFilesInput.value = "";
-    closeImporter();
-    renderShelf();
-    openReader(newSeriesIdx, 0);
   }
 
   // ==================== EVENT LISTENERS ====================
   $("hero-read-btn").addEventListener("click", () => openReader(state.activeSeriesIdx, 0));
-  $("hero-prev-series").addEventListener("click", () => selectSeries(state.activeSeriesIdx - 1));
-  $("hero-next-series").addEventListener("click", () => selectSeries(state.activeSeriesIdx + 1));
-  $("shelf-sort").addEventListener("change", (e) => {
-    state.shelfSort = e.target.value;
+  $("hero-prev-series").addEventListener("click", () => selectSeries(state.activeSeriesIdx - 1, true));
+  $("hero-next-series").addEventListener("click", () => selectSeries(state.activeSeriesIdx + 1, true));
+
+  $("hero-bookmark-series-btn").addEventListener("click", () => {
+    const s = getActiveSeries();
+    if (!s) return;
+    if (state.savedSeries[s.id]) {
+      delete state.savedSeries[s.id];
+      showToast(`${s.title} dihapus dari favorit`);
+    } else {
+      state.savedSeries[s.id] = true;
+      showToast(`${s.title} ditambahkan ke favorit ★`);
+    }
+    persist();
+    renderHero();
     renderShelf();
   });
-  $("open-importer-btn").addEventListener("click", openImporter);
-  $("close-importer-btn").addEventListener("click", closeImporter);
-  importerModal.addEventListener("click", (e) => {
-    if (e.target === importerModal) closeImporter();
+
+  $("hero-share-btn").addEventListener("click", () => {
+    const s = getActiveSeries();
+    if (s) copyShareLink(`#series=${s.id}`);
+  });
+
+  $("hud-share-btn").addEventListener("click", () => {
+    const s = getActiveSeries();
+    const ep = s && s.episodes[state.activeEpisodeIdx];
+    if (s && ep) copyShareLink(`#read=${s.id}/${ep.id}`);
   });
 
   $("close-char-btn").addEventListener("click", () => charModal.classList.add("hidden"));
@@ -1120,24 +1104,6 @@
     if (e.target === lightboxModal) closeLightbox();
   });
 
-  dropAreaTrigger.addEventListener("click", () => localFilesInput.click());
-  localFilesInput.addEventListener("change", (e) => handleImportedFiles(e.target.files));
-
-  ["dragenter", "dragover"].forEach((ev) => {
-    dropAreaTrigger.addEventListener(ev, (e) => {
-      e.preventDefault();
-      dropAreaTrigger.classList.add("drag-over");
-    });
-  });
-  ["dragleave", "drop"].forEach((ev) => {
-    dropAreaTrigger.addEventListener(ev, (e) => {
-      e.preventDefault();
-      dropAreaTrigger.classList.remove("drag-over");
-    });
-  });
-  dropAreaTrigger.addEventListener("drop", (e) => handleImportedFiles(e.dataTransfer.files));
-
-  // Episode bookmark filter
   $("episode-filters").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-ep-filter]");
     if (!btn) return;
@@ -1146,7 +1112,6 @@
     renderEpisodes();
   });
 
-  // Shelf filters
   $("shelf-filters").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-filter]");
     if (!btn) return;
@@ -1155,7 +1120,11 @@
     renderShelf();
   });
 
-  // Reader HUD controls
+  $("shelf-sort").addEventListener("change", (e) => {
+    state.shelfSort = e.target.value;
+    renderShelf();
+  });
+
   $("reader-back-btn").addEventListener("click", closeReader);
   $("end-back-btn").addEventListener("click", closeReader);
   $("hud-prev-btn").addEventListener("click", () => stepEpisode(-1));
@@ -1170,6 +1139,12 @@
     const s = getActiveSeries();
     const ep = s && s.episodes[state.activeEpisodeIdx];
     if (s && ep) toggleBookmark(s.id, ep.id);
+  });
+
+  hudLikeBtn.addEventListener("click", () => {
+    const s = getActiveSeries();
+    const ep = s && s.episodes[state.activeEpisodeIdx];
+    if (s && ep) toggleLike(s.id, ep.id);
   });
 
   hudModeBtn.addEventListener("click", () => {
@@ -1214,25 +1189,25 @@
     });
   });
 
-  // Episode creator notes form
   $("note-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const input = $("note-input");
+    const nameInput = $("comment-name");
     const text = input.value.trim();
     if (!text) return;
     const s = getActiveSeries();
     const ep = s && s.episodes[state.activeEpisodeIdx];
     if (!s || !ep) return;
     const k = epKey(s.id, ep.id);
-    state.notes[k] = state.notes[k] || [];
+    state.comments[k] = state.comments[k] || [];
+    const author = (nameInput.value || "").trim() || "Pembaca";
     const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-    state.notes[k].unshift({ text, time: `CATATAN · ${now}` });
+    state.comments[k].unshift({ author, text, time: now });
     input.value = "";
     persist();
-    renderNotes();
+    renderComments();
   });
 
-  // Global keyboard shortcuts
   window.addEventListener("keydown", (e) => {
     if (state.lightboxIdx >= 0) {
       if (e.key === "Escape") closeLightbox();
@@ -1271,13 +1246,14 @@
     renderHero();
     renderTimeline();
     renderEpisodes();
+    renderShelf();
+    renderScheduleAndRanking();
     renderSectorInspector();
     renderDossier();
     renderGallery();
-    renderShelf();
-    renderStudioLog();
     updateResumeButton();
   }
 
-  renderAllHome();
+  handleInitialHash();
+  if (!state.readerOpen) renderAllHome();
 })();

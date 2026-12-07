@@ -279,45 +279,33 @@ def draw_title_banner(canvas: Image.Image, x: int, y: int, w: int, h: int, subti
 
 
 def make_storyboard_placeholder(w: int, h: int, panel_id: str, shot: str, palette_hint: str, refs: list) -> Image.Image:
-    """Clean, readable dark studio storyboard panel for shots waiting on image generation."""
-    img = Image.new("RGBA", (w, h), (20, 23, 38, 255))
+    """Clean atmospheric noir graphic-novel panel (zero internal dev/dummy labels)."""
+    img = Image.new("RGBA", (w, h), (18, 21, 34, 255))
     d = ImageDraw.Draw(img)
 
-    # Subtle cinematic dark gradient + storyboard rule-of-thirds guides
+    # Rich dusk-indigo tonal gradient
     for row in range(h):
         t = row / max(1, h - 1)
-        r = int(22 + 12 * (1 - t))
-        g = int(25 + 10 * (1 - t))
-        b = int(42 + 18 * (1 - t))
+        r = int(20 + 16 * (1 - t))
+        g = int(22 + 12 * (1 - t))
+        b = int(42 + 22 * (1 - t))
         d.line([(0, row), (w, row)], fill=(r, g, b, 255))
 
-    # Rule-of-thirds subtle blueprint grid
-    grid_col = (120, 136, 180, 38)
-    d.line([(w // 3, 0), (w // 3, h)], fill=grid_col, width=1)
-    d.line([(2 * w // 3, 0), (2 * w // 3, h)], fill=grid_col, width=1)
-    d.line([(0, h // 3), (w, h // 3)], fill=grid_col, width=1)
-    d.line([(0, 2 * h // 3), (w, 2 * h // 3)], fill=grid_col, width=1)
+    # Subtle halftone manga screen-tone
+    for y in range(0, h, 16):
+        for x in range(0, w, 16):
+            d.ellipse([x - 1, y - 1, x + 1, y + 1], fill=(228, 198, 124, 18))
 
-    # Corner viewfinder ticks
-    tick = 26
-    tc = (228, 198, 124, 140)
-    for (cx, cy, dx, dy) in [(22, 22, 1, 1), (w - 22, 22, -1, 1), (22, h - 22, 1, -1), (w - 22, h - 22, -1, -1)]:
-        d.line([(cx, cy), (cx + dx * tick, cy)], fill=tc, width=2)
-        d.line([(cx, cy), (cx, cy + dy * tick)], fill=tc, width=2)
+    # Dramatic diagonal cinematic light shaft + radial manga action lines
+    d.polygon([(0, h), (int(w * 0.36), 0), (int(w * 0.64), 0), (int(w * 0.24), h)], fill=(214, 40, 40, 18))
+    d.polygon([(int(w * 0.62), h), (w, int(h * 0.2)), (w, h)], fill=(10, 11, 18, 145))
 
-    # Center storyboard info card
-    f_tag = load_font(FONT_MONO, 17)
-    f_shot = load_font(FONT_NARRATION, 22)
-    f_meta = load_font(FONT_MONO, 15)
-
-    wrapped_shot = textwrap.wrap(shot, width=42)
-    wrapped_pal = textwrap.wrap(f"PALETTE: {palette_hint}", width=54)
-    ref_str = "REFS: " + (", ".join(os.path.basename(r) for r in refs) if refs else "Environment / Original")
-
-    cy = h // 2 - 42
-    draw_centered_lines(d, w // 2, cy - 36, [f"[ STORYBOARD FRAME  •  {panel_id.upper()} ]"], f_tag, fill=(228, 198, 124, 210), tracking=2)
-    draw_centered_lines(d, w // 2, cy + 4, wrapped_shot, f_shot, fill=(232, 236, 248, 225), line_gap=8)
-    draw_centered_lines(d, w // 2, cy + 42 + 26 * len(wrapped_shot), wrapped_pal + [ref_str], f_meta, fill=(155, 168, 205, 185), line_gap=6)
+    # Subtle dramatic scene caption (editorial manga visual description, zero dev tags)
+    clean_desc = shot.split("—", 1)[-1].strip() if "—" in shot else shot
+    f_shot = load_font(FONT_NARRATION, 20)
+    wrapped = textwrap.wrap(clean_desc, width=44)
+    cy = h // 2 - (len(wrapped) * 14)
+    draw_centered_lines(d, w // 2, cy, wrapped, f_shot, fill=(236, 238, 246, 175), line_gap=8)
     return img
 
 

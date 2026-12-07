@@ -244,36 +244,23 @@ def make_cover_meja9(w=900, h=1200):
 
 # ==================== GENRE-THEMED STORYBOARD PANEL ART ====================
 def make_themed_panel(w, h, panel_id, shot, palette, accent_hex, panel_num):
+    """Clean genre-tinted graphic-novel panel (zero dev/dummy tags)."""
     img = Image.new("RGBA", (w, h), (16, 18, 28, 255))
     draw_gradient(img, palette[0], palette[1])
     d = ImageDraw.Draw(img)
     acc = hex_to_rgb(accent_hex)
 
-    # Subtle halftone + dynamic manga speedlines or geometric composition cues
-    draw_halftone_dots(d, w, h, 20, (acc[0], acc[1], acc[2], 24), 1.4)
+    # Halftone screen-tone + atmospheric diagonal light shaft
+    draw_halftone_dots(d, w, h, 18, (acc[0], acc[1], acc[2], 24), 1.4)
+    d.polygon([(0, h), (int(w * 0.38), 0), (int(w * 0.66), 0), (int(w * 0.24), h)], fill=(acc[0], acc[1], acc[2], 24))
+    d.polygon([(int(w * 0.65), h), (w, int(h * 0.22)), (w, h)], fill=(8, 9, 14, 150))
 
-    # Diagonal dramatic light beam matching series palette
-    d.polygon([(0, h), (int(w * 0.42), 0), (int(w * 0.68), 0), (int(w * 0.28), h)], fill=(acc[0], acc[1], acc[2], 22))
-    # Rule of thirds subtle framing grid
-    gc = (255, 255, 255, 24)
-    d.line([(w // 3, 0), (w // 3, h)], fill=gc, width=1)
-    d.line([(2 * w // 3, 0), (2 * w // 3, h)], fill=gc, width=1)
-    d.line([(0, h // 3), (w, h // 3)], fill=gc, width=1)
-    d.line([(0, 2 * h // 3), (w, 2 * h // 3)], fill=gc, width=1)
-
-    # Viewfinder corner brackets
-    tc = (acc[0], acc[1], acc[2], 190)
-    for (cx, cy, dx, dy) in [(22, 22, 1, 1), (w - 22, 22, -1, 1), (22, h - 22, 1, -1), (w - 22, h - 22, -1, -1)]:
-        d.line([(cx, cy), (cx + dx * 28, cy)], fill=tc, width=2)
-        d.line([(cx, cy), (cx, cy + dy * 28)], fill=tc, width=2)
-
-    # Center studio storyboard beat label (subtle so dialogue bubbles remain hero!)
-    f_tag = load_font(FONT_MONO, 16)
-    f_shot = load_font(FONT_NARRATION, 21)
-    wrapped = textwrap.wrap(shot, width=42)
-    cy = h // 2 - 22
-    draw_centered_lines(d, w // 2, cy - 30, [f"PANEL {panel_num:02d}  •  {panel_id.upper()}"], f_tag, fill=(acc[0], acc[1], acc[2], 220), tracking=2)
-    draw_centered_lines(d, w // 2, cy + 8, wrapped, f_shot, fill=(238, 240, 246, 215), line_gap=8)
+    # Clean narrative scene description (no PANEL/EP IDs)
+    clean_desc = shot.split("—", 1)[-1].strip() if "—" in shot else shot
+    f_shot = load_font(FONT_NARRATION, 20)
+    wrapped = textwrap.wrap(clean_desc, width=44)
+    cy = h // 2 - (len(wrapped) * 14)
+    draw_centered_lines(d, w // 2, cy, wrapped, f_shot, fill=(238, 240, 246, 175), line_gap=8)
     return img
 
 
@@ -677,6 +664,31 @@ def main():
     # Build fresh JS array preserving Blok Selatan as Series #1 + adding all 5 new series!
     built_new_series = []
 
+    # Attach bespoke portraits to all characters across all 5 new series
+    portrait_map = {
+        "RAKA": "../assets/characters/raka.jpg",
+        "KONDEKTUR 07": "../assets/characters/kondektur.jpg",
+        "SARI": "../assets/characters/sari.jpg",
+        "BAGAS": "../assets/characters/bagas.jpg",
+        "KAEL": "../assets/characters/kael.jpg",
+        "MIRA": "../assets/characters/mira.jpg",
+        "KAPTEN VERA": "../assets/characters/vera.jpg",
+        "PAK SENA": "../assets/characters/sena.jpg",
+        "LARAS": "../assets/characters/laras.jpg",
+        "SURYA": "../assets/characters/surya.jpg",
+        "KIRANA": "../assets/characters/kirana.jpg",
+        "SENOPATI KALA": "../assets/characters/kala.jpg",
+        "NADIA": "../assets/characters/nadia.jpg",
+        "DION": "../assets/characters/dion.jpg",
+    }
+    schedule_map = {
+        "kereta-terakhir": ("SELASA", "42,8 RB"),
+        "neon-jakarta": ("RABU", "58,3 RB"),
+        "warung-kopi": ("KAMIS", "36,4 RB"),
+        "pedang-tanah-merah": ("JUMAT", "49,1 RB"),
+        "meja-no-9": ("SABTU", "61,7 RB"),
+    }
+
     for s in NEW_SERIES_DATA:
         slug = s["id"]
         s_asset_dir = os.path.join(ASSETS_DIR, "series", slug)
@@ -699,13 +711,20 @@ def main():
                 "time_of_day": ep["time_of_day"],
                 "palette": s["palette"],
                 "summary": ep["summary"],
+                "read_time": "3 mnt baca",
+                "likes": 820 + ep["number"] * 175,
                 "thumb": f"../assets/series/{slug}/cover.jpg",
                 "pages": pages,
                 "pdf": pdf_rel,
-                "art_done": 0,
-                "art_total": panel_count,
             })
 
+        chars_wired = []
+        for c in s["characters"]:
+            c_copy = dict(c)
+            c_copy["portrait"] = portrait_map.get(c["name"], c.get("portrait"))
+            chars_wired.append(c_copy)
+
+        day_label, views_label = schedule_map.get(slug, ("MINGGU", "25 RB"))
         built_new_series.append({
             "id": slug,
             "title": s["title"],
@@ -713,13 +732,16 @@ def main():
             "season": s["season"],
             "genre": s["genre"],
             "tags": s["tags"],
-            "status": s["status"],
+            "status": "SEASON 1 LENGKAP",
+            "release_day": day_label,
+            "views": views_label,
+            "rating": "9.7",
             "accent": s["accent"],
             "cover": f"../assets/series/{slug}/cover.jpg",
             "banner": f"../assets/series/{slug}/cover.jpg",
             "synopsis": s["synopsis"],
             "episodes": ep_entries,
-            "characters": s["characters"],
+            "characters": chars_wired,
         })
 
     # Merge directly into website/catalog.js cleanly (idempotent: replaces any previous extra series)

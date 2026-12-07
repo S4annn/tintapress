@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="4" y="4" width="56" height="56" rx="6" fill="#111114"/>
+  <rect x="6" y="6" width="50" height="50" rx="4" fill="#d62828" stroke="#111114" stroke-width="3"/>
+  <rect x="11" y="11" width="40" height="40" rx="2" fill="none" stroke="rgba(242,237,228,0.45)" stroke-width="1.5"/>
+  <text x="31" y="42" text-anchor="middle" font-family="'Segoe UI', 'Yu Gothic', sans-serif" font-weight="900" font-size="30" fill="#f2ede4">印</text>
+</svg>
