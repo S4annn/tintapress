@@ -427,6 +427,65 @@ img { max-width: 100%; }
 .hero-stats .star { color: #fbbf24; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
 
+.hero-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(12, 15, 24, 0.55);
+  color: #fff;
+  backdrop-filter: blur(8px);
+  font-size: 22px;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s ease;
+}
+
+.hero-arrow:hover { background: rgba(225, 38, 55, 0.85); border-color: transparent; }
+.hero-arrow-prev { left: 14px; }
+.hero-arrow-next { right: 14px; }
+
+/* Skeleton shimmer for live Jikan API loading */
+.skel-card { display: flex; flex-direction: column; gap: 8px; }
+.skel-box {
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, var(--border) 25%, var(--bg-soft) 50%, var(--border) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s infinite linear;
+}
+.skel-line { height: 13px; border-radius: 6px; background: var(--border); width: 82%; }
+.skel-line.short { width: 52%; height: 10px; }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* Official Legal Reading Links Grid */
+.official-links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.official-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.official-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: var(--shadow-md); }
+.official-card strong { font-size: 15.5px; font-weight: 800; color: var(--text); }
+.official-card span { font-size: 12.5px; color: var(--text-muted); }
+.official-card .go-lbl { font-size: 12.5px; font-weight: 700; color: var(--accent); margin-top: 4px; }
+
 .spotlight-dots {
   display: flex;
   justify-content: center;
@@ -1075,12 +1134,13 @@ img { max-width: 100%; }
     bottom: 0;
     z-index: 60;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     background: var(--topbar-bg);
     backdrop-filter: blur(14px);
     border-top: 1px solid var(--border);
     padding-bottom: env(safe-area-inset-bottom);
   }
+  .hero-arrow { display: none; }
 
   .mnav-btn {
     background: transparent;

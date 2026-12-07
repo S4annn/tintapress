@@ -18,6 +18,11 @@
     homeDay: "SEMUA",
     browseGenre: "all",
     browseSort: "default",
+    mangaCat: "viral",
+    mangaQuery: "",
+    mangaCache: {},
+    malItemsById: {},
+    heroTimer: null,
     libraryTab: "favorites",
     activeSectorId: "utara",
     readerOpen: false,
@@ -206,6 +211,23 @@
       return;
     }
 
+    if (h.startsWith("#mal/")) {
+      const malId = Number(h.slice(5));
+      state.route = "mal-detail";
+      showView("mal-detail");
+      renderMalDetailPage(malId);
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+
+    if (h === "#manga") {
+      state.route = "manga";
+      showView("manga");
+      renderMangaDirectoryPage();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+
     if (h === "#schedule") {
       state.route = "schedule";
       showView("schedule");
@@ -229,16 +251,18 @@
   }
 
   function showView(viewKey) {
-    ["home", "browse", "schedule", "library", "detail"].forEach((v) => {
+    ["home", "browse", "manga", "mal-detail", "schedule", "library", "detail"].forEach((v) => {
       $(`view-${v}`).classList.toggle("hidden", v !== viewKey);
     });
-    const navRoute = viewKey === "detail" ? "browse" : viewKey;
+    const navRoute = viewKey === "detail" ? "browse" : viewKey === "mal-detail" ? "manga" : viewKey;
     document.querySelectorAll("[data-route]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.route === navRoute);
     });
     if (viewKey !== "detail") {
       setAccent("#e12637");
-      document.title = "Tinta Press — Baca Komik & Webtoon Orisinal";
+      if (viewKey !== "mal-detail") {
+        document.title = "TintaPress — Baca Komik & Webtoon Orisinal";
+      }
     }
     updateNavCounts();
   }
@@ -273,15 +297,28 @@
     });
   }
 
-  // ==================== VIEW 1: BERANDA (CINEMATIC HERO + CLEAN GRIDS) ====================
+  // ==================== VIEW 1: BERANDA (CINEMATIC HERO + AUTO-SLIDE + SWIPE) ====================
+  function startHeroAutoSlide() {
+    clearInterval(state.heroTimer);
+    state.heroTimer = setInterval(() => {
+      if (state.route === "home" && !state.readerOpen) {
+        state.spotlightIdx = (state.spotlightIdx + 1) % 3;
+        renderSpotlight();
+      }
+    }, 6000);
+  }
+
   function renderSpotlight() {
     const picks = [getAllSeries()[0], getAllSeries()[5], getAllSeries()[2]].filter(Boolean);
     const s = picks[state.spotlightIdx % picks.length];
     if (!s) return;
 
-    $("spotlight-card").innerHTML = `
+    const card = $("spotlight-card");
+    card.innerHTML = `
       <div class="hero-bg-blur" style="background-image:url('${s.cover}')"></div>
       <div class="hero-bg-grad"></div>
+      <button type="button" class="hero-arrow hero-arrow-prev" id="hero-slide-prev" aria-label="Slide sebelumnya">‹</button>
+      <button type="button" class="hero-arrow hero-arrow-next" id="hero-slide-next" aria-label="Slide berikutnya">›</button>
       <div class="hero-inner">
         <div class="hero-poster" data-open-comic="${s.id}">
           <img src="${s.cover}" alt="${titleCase(s.title)}" />
@@ -312,7 +349,17 @@
     `;
 
     $("spot-read-now").addEventListener("click", () => navigate(`#read/${s.id}/${s.episodes[0].id}`));
-    bindComicCards($("spotlight-card"));
+    $("hero-slide-prev").addEventListener("click", () => {
+      state.spotlightIdx = (state.spotlightIdx - 1 + picks.length) % picks.length;
+      renderSpotlight();
+      startHeroAutoSlide();
+    });
+    $("hero-slide-next").addEventListener("click", () => {
+      state.spotlightIdx = (state.spotlightIdx + 1) % picks.length;
+      renderSpotlight();
+      startHeroAutoSlide();
+    });
+    bindComicCards(card);
 
     $("spotlight-dots").innerHTML = picks
       .map(
@@ -328,6 +375,7 @@
       btn.addEventListener("click", () => {
         state.spotlightIdx = Number(btn.dataset.spotI);
         renderSpotlight();
+        startHeroAutoSlide();
       });
     });
   }
@@ -431,13 +479,323 @@
 
   function renderHomePage() {
     renderSpotlight();
+    startHeroAutoSlide();
     renderHomeResume();
     const grid = $("home-latest-grid");
     grid.innerHTML = getAllSeries().map(comicCardHtml).join("");
     bindComicCards(grid);
+    renderHomeViralShowcase();
     renderHomeDaySchedule();
     renderHomeRanking();
     renderHomeGenres();
+  }
+
+  // ==================== ANILIST GRAPHQL API + CURATED FALLBACK (100% LEGAL & FAST) ====================
+  const ANILIST_API = "https://graphql.anilist.co";
+
+  const VIRAL_FALLBACK = [
+    { id: 86123, title: "Black Clover", native: "ブラッククローバー", type: "Manga", country: "JP", score: 8.1, popularity: 195000, chapters: 376, status: "Sedang Tayang", genres: ["Action", "Fantasy", "Adventure"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx86123-1R5f2x6x2s4Y.jpg", author: "Yuuki Tabata", siteUrl: "https://anilist.co/manga/86123", synopsis: "Asta dan Yuno tumbuh bersama di panti asuhan gereja pinggiran Kerajaan Clover. Saat semua orang lahir dengan sihir, Asta lahir tanpa setetes pun mana—hingga grimoire daun semanggi lima misterius berisi kekuatan anti-sihir memilihnya dalam perjalanan menjadi Kaisar Sihir." },
+    { id: 102988, title: "Tokyo Revengers", native: "東京卍リベンジャーズ", type: "Manga", country: "JP", score: 7.7, popularity: 215000, chapters: 278, status: "Tamat", genres: ["Action", "Drama", "Supernatural"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx102988-b38z3w8yV2p5.jpg", author: "Ken Wakui", siteUrl: "https://anilist.co/manga/102988", synopsis: "Hidup Takemichi Hanagaki berada di titik terendah ketika ia mendengar mantan pacarnya saat SMP tewas akibat konflik Geng Tokyo Manji. Setelah terdorong ke rel kereta, ia melompat 12 tahun ke masa lalu—dan bersumpah mengubah nasib dengan naik ke puncak geng tersebut." },
+    { id: 105398, title: "Solo Leveling", native: "나 혼자만 레벨업", type: "Manhwa", country: "KR", score: 8.6, popularity: 380000, chapters: 200, status: "Tamat", genres: ["Action", "Adventure", "Fantasy"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx105398-b673fdb5csb3.png", author: "Chugong · DUBU", siteUrl: "https://anilist.co/manga/105398", synopsis: "Sepuluh tahun setelah gerbang dungeon terbuka di seluruh dunia, Sung Jinwoo dikenal sebagai Hunter peringkat-E terlemah. Setelah selamat dari dungeon ganda mematikan, ia terpilih oleh Sistem misterius yang memungkinkannya naik level tanpa batas." },
+    { id: 30013, title: "One Piece", native: "ONE PIECE", type: "Manga", country: "JP", score: 9.1, popularity: 340000, chapters: 1130, status: "Sedang Tayang", genres: ["Action", "Adventure", "Fantasy"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30013-ulXvn0HrGCMq.jpg", author: "Eiichiro Oda", siteUrl: "https://anilist.co/manga/30013", synopsis: "Monkey D. Luffy berlayar mengarungi Grand Line bersama kru Bajak Laut Topi Jerami demi menemukan harta karun legendaris One Piece dan menjadi Raja Bajak Laut." },
+    { id: 105778, title: "Chainsaw Man", native: "チェンソーマン", type: "Manga", country: "JP", score: 8.7, popularity: 360000, chapters: 185, status: "Sedang Tayang", genres: ["Action", "Horror", "Supernatural"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx105778-74cdSuEdSpSI.jpg", author: "Tatsuki Fujimoto", siteUrl: "https://anilist.co/manga/105778", synopsis: "Denji yang terlilit hutang ayahnya berburu iblis bersama Pochita, anjing iblis gergaji. Setelah dikhianati dan dibunuh, Pochita menyatu dengan jantungnya—melahirkan Chainsaw Man." },
+    { id: 101517, title: "Jujutsu Kaisen", native: "呪術廻戦", type: "Manga", country: "JP", score: 8.4, popularity: 310000, chapters: 271, status: "Tamat", genres: ["Action", "Drama", "Supernatural"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx101517-H3TdM3g5ZUe9.jpg", author: "Gege Akutami", siteUrl: "https://anilist.co/manga/101517", synopsis: "Demi menyelamatkan teman-temannya dari kutukan mematikan, Yuji Itadori menelan jari sang Raja Kutukan Ryomen Sukuna dan bergabung dengan SMA Jujutsu Tokyo." },
+    { id: 106130, title: "Blue Lock", native: "ブルーロック", type: "Manga", country: "JP", score: 8.4, popularity: 225000, chapters: 285, status: "Sedang Tayang", genres: ["Sports", "Drama", "Action"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx106130-x3p7o9m1zX4y.jpg", author: "Muneyuki Kaneshiro", siteUrl: "https://anilist.co/manga/106130", synopsis: "300 striker muda Jepang dikumpulkan di fasilitas tertutup Blue Lock untuk melahirkan satu penyerang paling egois demi membawa Jepang menjuarai Piala Dunia." },
+    { id: 131670, title: "Wind Breaker", native: "WIND BREAKER", type: "Manga", country: "JP", score: 7.9, popularity: 118000, chapters: 165, status: "Sedang Tayang", genres: ["Action", "Drama"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx131670-Y6g3sV2z9A2D.jpg", author: "Satoru Nii", siteUrl: "https://anilist.co/manga/131670", synopsis: "Haruka Sakura masuk SMA Furin untuk bertarung melawan yang terkuat—namun justru menemukan bahwa geng siswa Furin adalah pelindung utama kota mereka." },
+    { id: 125828, title: "Sakamoto Days", native: "SAKAMOTO DAYS", type: "Manga", country: "JP", score: 8.3, popularity: 155000, chapters: 192, status: "Sedang Tayang", genres: ["Action", "Comedy"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx125828-6w8z9B1h3k2L.jpg", author: "Yuto Suzuki", siteUrl: "https://anilist.co/manga/125828", synopsis: "Taro Sakamoto dulunya pembunuh bayaran paling ditakuti di dunia bawah. Kini ia pensiun dan menjaga toko kelontong—sambil tetap melindungi keluarganya dari para pembunuh yang memburunya." },
+    { id: 169355, title: "Kagurabachi", native: "カグラバチ", type: "Manga", country: "JP", score: 8.3, popularity: 132000, chapters: 62, status: "Sedang Tayang", genres: ["Action", "Fantasy"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx169355-3v7K8f2m1R5s.jpg", author: "Takeru Hokazono", siteUrl: "https://anilist.co/manga/169355", synopsis: "Chihiro Rokuhira terbangun setiap pagi dengan dendam membara setelah enam pedang sihir mahakarya ayahnya dicuri kelompok penyihir gelap Hishaku." },
+    { id: 119257, title: "Omniscient Reader", native: "전지적 독자 시점", type: "Manhwa", country: "KR", score: 8.8, popularity: 245000, chapters: 240, status: "Sedang Tayang", genres: ["Action", "Adventure", "Fantasy"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx119257-k8g3f5j2m4N1.jpg", author: "singNsong · Sleepy-C", siteUrl: "https://anilist.co/manga/119257", synopsis: "Kim Dokja adalah satu-satunya pembaca setia web novel yang tamat selama 10 tahun. Tiba-tiba dunia nyata berubah persis menjadi skenario bertahan hidup di dalam novel tersebut." },
+    { id: 132029, title: "Dandadan", native: "ダンダダン", type: "Manga", country: "JP", score: 8.5, popularity: 198000, chapters: 178, status: "Sedang Tayang", genres: ["Action", "Comedy", "Sci-Fi", "Supernatural"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx132029-9r4j6s8k1B3m.jpg", author: "Yukinobu Tatsu", siteUrl: "https://anilist.co/manga/132029", synopsis: "Momo percaya hantu tapi tidak percaya alien; Okarun percaya alien tapi tidak percaya hantu. Taruhan mereka justru menyeret keduanya ke pertempuran supranatural paling liar." }
+  ];
+
+  function skeletonCardsHtml(count = 6) {
+    return Array.from({ length: count })
+      .map(() => `<div class="skel-card"><div class="skel-box"></div><div class="skel-line"></div><div class="skel-line short"></div></div>`)
+      .join("");
+  }
+
+  function cleanDesc(html) {
+    return String(html || "")
+      .replace(/<br\s*\/?>/gi, " ")
+      .replace(/<[^>]+>/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function normalizeAniList(m) {
+    const statusMap = { RELEASING: "Sedang Tayang", FINISHED: "Tamat", HIATUS: "Hiatus", NOT_YET_RELEASED: "Segera" };
+    const typeLbl = m.countryOfOrigin === "KR" ? "Manhwa" : m.countryOfOrigin === "CN" ? "Manhua" : "Manga";
+    const authors = (m.staff?.edges || [])
+      .filter((e) => /story|art/i.test(e.role || ""))
+      .map((e) => e.node?.name?.full)
+      .filter(Boolean);
+    return {
+      id: m.id,
+      title: m.title?.english || m.title?.romaji || "Untitled",
+      native: m.title?.native || "",
+      type: typeLbl,
+      country: m.countryOfOrigin || "JP",
+      score: m.averageScore ? Number((m.averageScore / 10).toFixed(1)) : null,
+      popularity: m.popularity || 0,
+      chapters: m.chapters || null,
+      status: statusMap[m.status] || m.status || "Resmi",
+      genres: m.genres || [],
+      cover: m.coverImage?.extraLarge || m.coverImage?.large || "",
+      banner: m.bannerImage || m.coverImage?.extraLarge || "",
+      author: [...new Set(authors)].slice(0, 2).join(" · ") || "Kreator Resmi",
+      siteUrl: m.siteUrl || `https://anilist.co/manga/${m.id}`,
+      synopsis: cleanDesc(m.description) || "Sinopsis belum tersedia."
+    };
+  }
+
+  async function anilistQuery(query, variables, cacheKey) {
+    if (state.mangaCache[cacheKey]) return state.mangaCache[cacheKey];
+    try {
+      const ss = sessionStorage.getItem(`al_${cacheKey}`);
+      if (ss) {
+        const parsed = JSON.parse(ss);
+        state.mangaCache[cacheKey] = parsed;
+        return parsed;
+      }
+    } catch { /* ignore */ }
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      const res = await fetch(ANILIST_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ query, variables }),
+        signal: ctrl.signal
+      });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      const data = json.data;
+      state.mangaCache[cacheKey] = data;
+      try { sessionStorage.setItem(`al_${cacheKey}`, JSON.stringify(data)); } catch { /* ignore */ }
+      return data;
+    } catch (err) {
+      clearTimeout(timer);
+      throw err;
+    }
+  }
+
+  const MEDIA_FIELDS = `
+    id
+    title { romaji english native }
+    countryOfOrigin
+    averageScore
+    popularity
+    chapters
+    status
+    genres
+    description(asHtml: false)
+    siteUrl
+    bannerImage
+    coverImage { extraLarge large }
+    staff(perPage: 4) { edges { role node { name { full } } } }
+  `;
+
+  function registerMalItems(items) {
+    (items || []).forEach((m) => {
+      if (m && m.id) state.malItemsById[m.id] = m;
+    });
+  }
+  registerMalItems(VIRAL_FALLBACK);
+
+  function malCardHtml(m) {
+    const score = m.score ? m.score.toFixed(1) : "8.0";
+    const genres = (m.genres || []).slice(0, 2).join(" · ") || m.type;
+    const chTxt = m.chapters ? `${m.chapters} Chapter` : m.status;
+    return `
+      <article class="comic-card" data-open-mal="${m.id}" tabindex="0">
+        <div class="comic-thumb">
+          <img src="${m.cover}" alt="${escapeHtml(m.title)}" loading="lazy" onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(145deg,#181c28,#2a1620)';" />
+          <span class="card-badge-tl">${escapeHtml(m.type)}</span>
+          <span class="card-badge-br">★ ${score}</span>
+        </div>
+        <div class="comic-card-body">
+          <h3 class="comic-card-title">${escapeHtml(m.title)}</h3>
+          <span class="comic-card-genre">${escapeHtml(genres)}</span>
+          <span class="comic-card-ep">${escapeHtml(chTxt)}</span>
+        </div>
+      </article>
+    `;
+  }
+
+  function bindMalCards(container) {
+    container.querySelectorAll("[data-open-mal]").forEach((el) => {
+      const go = () => navigate(`#mal/${el.dataset.openMal}`);
+      el.addEventListener("click", go);
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+    });
+  }
+
+  async function fetchViralCurated() {
+    const q = `query ($ids: [Int]) {
+      Page(perPage: 12) {
+        media(type: MANGA, id_in: $ids, sort: POPULARITY_DESC) { ${MEDIA_FIELDS} }
+      }
+    }`;
+    const ids = [86123, 102988, 105398, 30013, 105778, 101517, 106130, 131670, 125828, 169355, 119257, 132029];
+    try {
+      const data = await anilistQuery(q, { ids }, "viral_curated_12");
+      const raw = (data?.Page?.media || []).map(normalizeAniList);
+      // Order Black Clover & Tokyo Revengers up front as requested
+      const orderMap = new Map(ids.map((id, i) => [id, i]));
+      raw.sort((a, b) => (orderMap.get(a.id) ?? 99) - (orderMap.get(b.id) ?? 99));
+      if (raw.length) {
+        registerMalItems(raw);
+        return raw;
+      }
+    } catch { /* graceful fallback below */ }
+    return VIRAL_FALLBACK;
+  }
+
+  async function renderHomeViralShowcase() {
+    const grid = $("home-viral-grid");
+    if (!grid) return;
+    grid.innerHTML = skeletonCardsHtml(6);
+    const items = await fetchViralCurated();
+    grid.innerHTML = items.slice(0, 6).map(malCardHtml).join("");
+    bindMalCards(grid);
+  }
+
+  async function renderMangaDirectoryPage() {
+    const grid = $("manga-api-grid");
+    const sub = $("manga-dir-sub");
+    $("manga-cat-pills").querySelectorAll("[data-mcat]").forEach((b) => {
+      b.classList.toggle("active", !state.mangaQuery && b.dataset.mcat === state.mangaCat);
+    });
+
+    grid.innerHTML = skeletonCardsHtml(12);
+    try {
+      let items = [];
+      if (state.mangaQuery) {
+        sub.textContent = `Hasil pencarian untuk "${state.mangaQuery}" · Tautan baca resmi legal`;
+        const q = `query ($search: String) {
+          Page(perPage: 18) {
+            media(type: MANGA, search: $search, sort: POPULARITY_DESC, isAdult: false) { ${MEDIA_FIELDS} }
+          }
+        }`;
+        const data = await anilistQuery(q, { search: state.mangaQuery }, `q_${state.mangaQuery.toLowerCase()}`);
+        items = (data?.Page?.media || []).map(normalizeAniList);
+      } else if (state.mangaCat === "viral") {
+        sub.textContent = "Black Clover, Tokyo Revengers, Solo Leveling, One Piece & serial paling viral";
+        items = await fetchViralCurated();
+      } else if (state.mangaCat === "manhwa") {
+        sub.textContent = "Top Manhwa Korea terpopuler · Data real-time AniList";
+        const q = `query { Page(perPage: 18) { media(type: MANGA, countryOfOrigin: "KR", sort: POPULARITY_DESC, isAdult: false) { ${MEDIA_FIELDS} } } }`;
+        const data = await anilistQuery(q, {}, "al_manhwa_18");
+        items = (data?.Page?.media || []).map(normalizeAniList);
+      } else if (state.mangaCat === "publishing") {
+        sub.textContent = "Serial manga & manhwa yang sedang aktif rilis";
+        const q = `query { Page(perPage: 18) { media(type: MANGA, status: RELEASING, sort: POPULARITY_DESC, isAdult: false) { ${MEDIA_FIELDS} } } }`;
+        const data = await anilistQuery(q, {}, "al_releasing_18");
+        items = (data?.Page?.media || []).map(normalizeAniList);
+      } else if (state.mangaCat === "top") {
+        sub.textContent = "Peringkat rating tertinggi sepanjang masa";
+        const q = `query { Page(perPage: 18) { media(type: MANGA, sort: SCORE_DESC, isAdult: false) { ${MEDIA_FIELDS} } } }`;
+        const data = await anilistQuery(q, {}, "al_top_score_18");
+        items = (data?.Page?.media || []).map(normalizeAniList);
+      } else {
+        sub.textContent = "Paling populer berdasarkan jumlah pembaca global";
+        const q = `query { Page(perPage: 18) { media(type: MANGA, sort: POPULARITY_DESC, isAdult: false) { ${MEDIA_FIELDS} } } }`;
+        const data = await anilistQuery(q, {}, "al_pop_18");
+        items = (data?.Page?.media || []).map(normalizeAniList);
+      }
+
+      registerMalItems(items);
+      if (!items.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;padding:36px;text-align:center;color:var(--text-muted);">Tidak ada judul yang cocok dengan pencarianmu.</div>`;
+        return;
+      }
+      grid.innerHTML = items.map(malCardHtml).join("");
+      bindMalCards(grid);
+    } catch {
+      // Seamless local fallback if API unavailable
+      const q = (state.mangaQuery || "").toLowerCase();
+      let fb = VIRAL_FALLBACK.filter((m) => {
+        if (q) return m.title.toLowerCase().includes(q) || m.genres.some((g) => g.toLowerCase().includes(q));
+        if (state.mangaCat === "manhwa") return m.type === "Manhwa";
+        if (state.mangaCat === "publishing") return m.status === "Sedang Tayang";
+        return true;
+      });
+      if (!fb.length) fb = VIRAL_FALLBACK;
+      grid.innerHTML = fb.map(malCardHtml).join("");
+      bindMalCards(grid);
+    }
+  }
+
+  async function renderMalDetailPage(malId) {
+    const grid = $("mal-detail-grid");
+    const linksBox = $("mal-official-links");
+    grid.innerHTML = `<div style="grid-column:1/-1;padding:40px 0;color:var(--text-muted);">Memuat detail komik...</div>`;
+    linksBox.innerHTML = "";
+
+    let m = state.malItemsById[malId];
+    if (!m) {
+      try {
+        const q = `query ($id: Int) { Media(id: $id, type: MANGA) { ${MEDIA_FIELDS} } }`;
+        const data = await anilistQuery(q, { id: malId }, `al_id_${malId}`);
+        if (data?.Media) {
+          m = normalizeAniList(data.Media);
+          state.malItemsById[m.id] = m;
+        }
+      } catch { /* handled below */ }
+    }
+    if (!m) m = VIRAL_FALLBACK[0];
+
+    const qTitle = encodeURIComponent(m.title);
+    document.title = `${m.title} — TintaPress`;
+    $("mal-crumb-text").textContent = `${m.type} · ${(m.genres || []).slice(0, 3).join(" · ")}`;
+    $("mal-backdrop").style.backgroundImage = `url('${m.banner || m.cover}')`;
+
+    grid.innerHTML = `
+      <div class="detail-poster"><img src="${m.cover}" alt="${escapeHtml(m.title)}" /></div>
+      <div class="detail-info">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span class="soft-pill">${escapeHtml(m.type)} Populer</span>
+          <span class="ep-pill">${escapeHtml(m.status)}</span>
+        </div>
+        <h1 class="detail-title">${escapeHtml(m.title)}</h1>
+        ${m.native ? `<p class="detail-tagline">${escapeHtml(m.native)}</p>` : ""}
+        <div class="detail-stats-row">
+          <div class="detail-stat-box"><span>Rating</span><strong>★ ${m.score ? m.score.toFixed(1) : "8.0"} / 10</strong></div>
+          <div class="detail-stat-box"><span>Pembaca Global</span><strong>${m.popularity ? m.popularity.toLocaleString("id-ID") : "100.000+"}</strong></div>
+          <div class="detail-stat-box"><span>Chapter</span><strong>${m.chapters || "Ongoing"}</strong></div>
+          <div class="detail-stat-box"><span>Kreator</span><strong>${escapeHtml(m.author)}</strong></div>
+        </div>
+        <div class="detail-synopsis-box">
+          <strong style="font-size:12px;color:var(--accent);display:block;margin-bottom:6px;">Sinopsis</strong>
+          ${escapeHtml(m.synopsis)}
+        </div>
+        <div class="detail-actions">
+          <a href="https://mangaplus.shueisha.co.jp/search_result?keyword=${qTitle}" target="_blank" rel="noopener" class="btn-primary">Baca Resmi di MANGA Plus ↗</a>
+          <a href="${m.siteUrl}" target="_blank" rel="noopener" class="btn-secondary">Detail di AniList ↗</a>
+        </div>
+      </div>
+    `;
+
+    const officialLinks = [
+      { name: "MANGA Plus by SHUEISHA", desc: "Chapter terbaru Shonen Jump resmi & gratis (Black Clover, One Piece, Chainsaw Man, Sakamoto Days, Kagurabachi, Dandadan).", url: `https://mangaplus.shueisha.co.jp/search_result?keyword=${qTitle}` },
+      { name: "LINE Webtoon Indonesia", desc: "Platform resmi manhwa & webtoon berbahasa Indonesia gratis.", url: `https://www.webtoons.com/id/search?keyword=${qTitle}` },
+      { name: "Kodansha K MANGA", desc: "Platform resmi penerbit Kodansha (Tokyo Revengers, Blue Lock, Wind Breaker, dll.).", url: `https://kmanga.kodansha.com/search?keyword=${qTitle}` },
+      { name: "AniList Official", desc: "Lihat daftar volume, karakter, rating komunitas global, & rekomendasi serupa.", url: m.siteUrl }
+    ];
+
+    linksBox.innerHTML = officialLinks
+      .map(
+        (l) => `
+        <a href="${l.url}" target="_blank" rel="noopener" class="official-card">
+          <strong>${l.name}</strong>
+          <span>${l.desc}</span>
+          <span class="go-lbl">Buka platform resmi →</span>
+        </a>
+      `
+      )
+      .join("");
   }
 
   // ==================== VIEW 2: JELAJAH ====================
@@ -1208,6 +1566,42 @@
   });
 
   $("detail-back-btn").addEventListener("click", () => navigate("#home"));
+  $("mal-back-btn").addEventListener("click", () => navigate("#manga"));
+
+  // Manga Populer category pills + debounced live search
+  $("manga-cat-pills").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-mcat]");
+    if (!btn) return;
+    state.mangaCat = btn.dataset.mcat;
+    state.mangaQuery = "";
+    $("manga-api-search").value = "";
+    renderMangaDirectoryPage();
+  });
+
+  let searchDebounce = null;
+  $("manga-api-search").addEventListener("input", (e) => {
+    clearTimeout(searchDebounce);
+    const val = e.target.value.trim();
+    searchDebounce = setTimeout(() => {
+      state.mangaQuery = val;
+      renderMangaDirectoryPage();
+    }, 450);
+  });
+
+  // Hero touch swipe & hover pause
+  const spotCardEl = $("spotlight-card");
+  let touchStartX = 0;
+  spotCardEl.addEventListener("mouseenter", () => clearInterval(state.heroTimer));
+  spotCardEl.addEventListener("mouseleave", () => startHeroAutoSlide());
+  spotCardEl.addEventListener("touchstart", (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  spotCardEl.addEventListener("touchend", (e) => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 45) {
+      state.spotlightIdx = (state.spotlightIdx + (dx < 0 ? 1 : 2)) % 3;
+      renderSpotlight();
+      startHeroAutoSlide();
+    }
+  }, { passive: true });
   $("detail-tabs").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-dtab]");
     if (!btn) return;

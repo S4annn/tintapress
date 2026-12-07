@@ -6,6 +6,10 @@
   <title>Tinta Press — Baca Komik &amp; Webtoon Orisinal</title>
   <meta name="description" content="Tinta Press — Platform baca komik &amp; webtoon orisinal Indonesia gratis. Baca Action, Horror, Cyberpunk, Slice of Life, Silat, dan Thriller dengan nyaman di ponsel maupun desktop." />
   <meta name="theme-color" content="#e12637" />
+  <meta property="og:title" content="TintaPress — Baca Komik &amp; Webtoon Orisinal + Manga Populer" />
+  <meta property="og:description" content="Baca 6 serial komik orisinal gratis &amp; jelajahi direktori manga dan manhwa populer dunia." />
+  <meta property="og:image" content="../assets/ep01/p02_damar_entrance.jpg" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="apple-touch-icon" href="favicon.png" />
@@ -33,7 +37,8 @@
 
         <nav class="desk-nav" aria-label="Navigasi utama">
           <button type="button" class="nav-tab active" data-route="home">Beranda</button>
-          <button type="button" class="nav-tab" data-route="browse">Jelajah</button>
+          <button type="button" class="nav-tab" data-route="browse">Orisinal</button>
+          <button type="button" class="nav-tab" data-route="manga">Manga Populer</button>
           <button type="button" class="nav-tab" data-route="schedule">Jadwal</button>
           <button type="button" class="nav-tab" data-route="library">Pustaka <span class="nav-count hidden" id="nav-lib-count">0</span></button>
         </nav>
@@ -98,8 +103,8 @@
         <div class="container">
           <div class="sec-bar">
             <div>
-              <h2 class="sec-title">Komik Pilihan &amp; Terbaru</h2>
-              <p class="sec-sub">Gratis dibaca setiap hari tanpa iklan mengganggu</p>
+              <h2 class="sec-title">Komik Orisinal TintaPress</h2>
+              <p class="sec-sub">Baca langsung di Cinema Reader · Gratis tanpa iklan</p>
             </div>
             <button type="button" class="sec-link" data-route="browse">Lihat semua →</button>
           </div>
@@ -107,8 +112,22 @@
         </div>
       </section>
 
-      <!-- Weekly Schedule + Top Popular Split -->
+      <!-- Viral Manga & Manhwa Populer (Live Jikan / MyAnimeList API) -->
       <section class="portal-section portal-soft">
+        <div class="container">
+          <div class="sec-bar">
+            <div>
+              <h2 class="sec-title">Manga &amp; Manhwa Populer Dunia</h2>
+              <p class="sec-sub">Black Clover, Tokyo Revengers, Solo Leveling, One Piece &amp; ribuan judul resmi</p>
+            </div>
+            <button type="button" class="sec-link" data-route="manga">Jelajah ribuan judul →</button>
+          </div>
+          <div class="comic-grid" id="home-viral-grid"></div>
+        </div>
+      </section>
+
+      <!-- Weekly Schedule + Top Popular Split -->
+      <section class="portal-section">
         <div class="container home-split">
           <div class="home-split-main">
             <div class="sec-bar">
@@ -165,6 +184,65 @@
           </div>
           <div class="pill-bar" id="browse-genre-pills"></div>
           <div class="comic-grid" id="browse-grid"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================
+         VIEW 2B: MANGA & MANHWA POPULER (JIKAN API LIVE DIRECTORY)
+         ================================================================ -->
+    <div id="view-manga" class="page-view hidden">
+      <section class="portal-section">
+        <div class="container">
+          <div class="sec-bar">
+            <div>
+              <h2 class="sec-title">Manga &amp; Manhwa Populer</h2>
+              <p class="sec-sub" id="manga-dir-sub">Data real-time MyAnimeList · Tautan baca resmi legal</p>
+            </div>
+            <div class="search-wrap" style="width:300px;max-width:100%;">
+              <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="manga-api-search" class="search-input" placeholder="Cari manga/manhwa (Black Clover, Naruto...)" />
+            </div>
+          </div>
+          <div class="pill-bar" id="manga-cat-pills">
+            <button type="button" class="pill-btn active" data-mcat="viral">Pilihan Viral</button>
+            <button type="button" class="pill-btn" data-mcat="bypopularity">Paling Populer</button>
+            <button type="button" class="pill-btn" data-mcat="manhwa">Top Manhwa</button>
+            <button type="button" class="pill-btn" data-mcat="publishing">Sedang Tayang</button>
+            <button type="button" class="pill-btn" data-mcat="top">Rating Tertinggi</button>
+          </div>
+          <div class="comic-grid" id="manga-api-grid"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================
+         VIEW 5B: DETAIL MANGA POPULER (#mal/<mal_id>)
+         ================================================================ -->
+    <div id="view-mal-detail" class="page-view hidden">
+      <section class="detail-hero">
+        <div class="detail-backdrop" id="mal-backdrop"></div>
+        <div class="container detail-hero-inner">
+          <div class="detail-crumb">
+            <button type="button" class="back-pill" id="mal-back-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              <span>Kembali</span>
+            </button>
+            <span class="crumb-genre" id="mal-crumb-text">Manga Populer</span>
+          </div>
+          <div class="detail-grid" id="mal-detail-grid"></div>
+        </div>
+      </section>
+
+      <section class="portal-section">
+        <div class="container">
+          <div class="sec-bar">
+            <div>
+              <h2 class="sec-title">Tempat Baca Resmi &amp; Legal</h2>
+              <p class="sec-sub">Dukung kreator dengan membaca lewat penerbit &amp; platform resmi berikut</p>
+            </div>
+          </div>
+          <div class="official-links-grid" id="mal-official-links"></div>
         </div>
       </section>
     </div>
@@ -298,7 +376,11 @@
       </button>
       <button type="button" class="mnav-btn" data-route="browse">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
-        <span>Jelajah</span>
+        <span>Orisinal</span>
+      </button>
+      <button type="button" class="mnav-btn" data-route="manga">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Populer</span>
       </button>
       <button type="button" class="mnav-btn" data-route="schedule">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
