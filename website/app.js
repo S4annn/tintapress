@@ -565,21 +565,49 @@
   };
   const kmResponseCache = {};
 
-  async function kmFetch(path) {
-    if (!KM_API) throw new Error("API belum diatur");
-    if (kmResponseCache[path]) return kmResponseCache[path];
+  async function kmFetchOnce(path) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 25000);
     try {
       const res = await fetch(KM_API + path, { signal: ctrl.signal });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        const err = new Error(`HTTP ${res.status}`);
+        err.retryable = res.status >= 500 || res.status === 429;
+        throw err;
+      }
       const data = await res.json();
-      if (data && data.status === false) throw new Error(data.message || "Sumber tidak merespons");
-      kmResponseCache[path] = data;
+      if (data && data.status === false) {
+        const err = new Error(data.message || "Sumber tidak merespons");
+        err.retryable = true; // sumber sering gagal sesaat saat cache server masih kosong
+        throw err;
+      }
       return data;
+    } catch (err) {
+      if (err.name === "AbortError" || err instanceof TypeError) {
+        const e = new Error(err.name === "AbortError" ? "Server manga terlalu lama menjawab" : "Server manga tidak bisa dihubungi");
+        e.retryable = true;
+        throw e;
+      }
+      throw err;
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  // Satu kali coba ulang otomatis untuk gangguan sesaat (jaringan, 5xx, sumber lambat)
+  async function kmFetch(path) {
+    if (!KM_API) throw new Error("API belum diatur");
+    if (kmResponseCache[path]) return kmResponseCache[path];
+    let data;
+    try {
+      data = await kmFetchOnce(path);
+    } catch (err) {
+      if (!err.retryable) throw err;
+      await new Promise((r) => setTimeout(r, 1200));
+      data = await kmFetchOnce(path);
+    }
+    kmResponseCache[path] = data;
+    return data;
   }
 
   function kmImg(src, alt, extra = "") {
