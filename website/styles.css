@@ -1158,3 +1158,77 @@ img { max-width: 100%; }
   .mnav-btn svg { width: 20px; height: 20px; }
   .mnav-btn.active { color: var(--accent); font-weight: 700; }
 }
+
+/* ======================== BACA ONLINE (manga-api) ======================== */
+.km-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 40px 20px;
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.km-empty strong { color: var(--text); font-size: 16px; }
+.km-empty code { background: var(--bg-soft); padding: 1px 6px; border-radius: 5px; font-size: 12.5px; }
+
+.km-pager { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 28px; }
+.km-pager button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.km-genres { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px; }
+
+.km-ch-filter { width: 180px; max-width: 42vw; padding-left: 14px; }
+
+.km-ch-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.km-ch-row:hover, .km-ch-row:focus-visible { border-color: var(--accent); box-shadow: var(--shadow-sm); outline: none; }
+.km-ch-title { font-size: 15px; font-weight: 700; }
+
+.km-resume { margin-bottom: 18px; }
+.km-resume-title { font-size: 14px; font-weight: 700; margin: 0 0 10px; color: var(--text-muted); }
+.km-resume-strip { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.km-resume-card {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 250px;
+  padding: 8px;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.km-resume-card:hover { border-color: var(--accent); }
+.km-resume-thumb { flex: 0 0 52px; width: 52px; height: 70px; border-radius: var(--radius-sm); overflow: hidden; background: #141720; }
+.km-resume-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.km-resume-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.km-resume-text strong { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.km-resume-text span { font-size: 12px; color: var(--text-muted); }
+
+.km-reader-loading { padding: 120px 20px; text-align: center; color: #8c93a6; font-size: 15px; }
+
+@media (max-width: 768px) {
+  .mobile-bottom-nav { grid-template-columns: repeat(6, 1fr) !important; }
+  .chapter-toolbar { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .km-ch-filter { width: 100%; max-width: none; }
+}

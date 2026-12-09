@@ -21,6 +21,17 @@
     mangaCat: "viral",
     mangaQuery: "",
     mangaCache: {},
+    kmCat: "terbaru",
+    kmPage: 1,
+    kmQuery: "",
+    kmReqId: 0,
+    kmSeries: {},
+    kmDetail: null,
+    kmDetailSlug: null,
+    kmChDesc: true,
+    kmChFilter: "",
+    kmHistory: saved.kmHistory || [],
+    readerExt: null,
     malItemsById: {},
     heroTimer: null,
     libraryTab: "favorites",
@@ -95,7 +106,8 @@
           bookmarks: state.bookmarks,
           savedSeries: state.savedSeries,
           likes: state.likes,
-          comments: state.comments
+          comments: state.comments,
+          kmHistory: state.kmHistory
         })
       );
     } catch {
@@ -117,6 +129,16 @@
 
   function findSeries(id) {
     return getAllSeries().find((s) => s.id === id) || getAllSeries()[0];
+  }
+
+  // Seri yang sedang dibuka di Cinema Reader: komik orisinal atau judul Baca Online
+  function readerSeries() {
+    return state.readerExt || getAllSeries()[state.readerSeriesIdx];
+  }
+
+  // Judul dari sumber online dipakai apa adanya (mis. "Maou-sama"), orisinal tetap Title Case
+  function seriesTitle(s) {
+    return s.external ? s.title : titleCase(s.title);
   }
 
   function findSeriesIdx(id) {
@@ -179,6 +201,11 @@
 
   function applyHash(rawHash) {
     const h = rawHash || "#home";
+    if (h.startsWith("#kmread/")) {
+      const [slug, ch] = h.slice(8).split("/");
+      openKmReader(decodeURIComponent(slug || ""), decodeURIComponent(ch || ""));
+      return;
+    }
     if (h.startsWith("#read/") || h.startsWith("#read=")) {
       const [sId, eId] = h.slice(6).split("/");
       const sIdx = findSeriesIdx(sId);
@@ -220,6 +247,26 @@
       return;
     }
 
+    if (h.startsWith("#km/")) {
+      const slug = decodeURIComponent(h.slice(4));
+      state.route = "km-detail";
+      state.kmDetailSlug = slug;
+      state.kmChFilter = "";
+      $("km-ch-filter").value = "";
+      showView("km-detail");
+      renderKmDetailPage(slug);
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+
+    if (h === "#komik") {
+      state.route = "komik";
+      showView("komik");
+      renderKmDirectoryPage();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+
     if (h === "#manga") {
       state.route = "manga";
       showView("manga");
@@ -251,16 +298,16 @@
   }
 
   function showView(viewKey) {
-    ["home", "browse", "manga", "mal-detail", "schedule", "library", "detail"].forEach((v) => {
+    ["home", "browse", "manga", "mal-detail", "komik", "km-detail", "schedule", "library", "detail"].forEach((v) => {
       $(`view-${v}`).classList.toggle("hidden", v !== viewKey);
     });
-    const navRoute = viewKey === "detail" ? "browse" : viewKey === "mal-detail" ? "manga" : viewKey;
+    const navRoute = viewKey === "detail" ? "browse" : viewKey === "mal-detail" ? "manga" : viewKey === "km-detail" ? "komik" : viewKey;
     document.querySelectorAll("[data-route]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.route === navRoute);
     });
     if (viewKey !== "detail") {
       setAccent("#e12637");
-      if (viewKey !== "mal-detail") {
+      if (viewKey !== "mal-detail" && viewKey !== "km-detail") {
         document.title = "TintaPress — Baca Komik & Webtoon Orisinal";
       }
     }
@@ -798,6 +845,352 @@
       .join("");
   }
 
+  // ==================== BACA ONLINE (manga-api / Komiku) ====================
+  // Server: folder /api di repo ini. Alamatnya diatur di website/config.js.
+  const KM_API = (() => {
+    const clean = (u) => String(u || "").trim().replace(/\/+$/, "");
+    const isHttp = (u) => /^https?:\/\/[^\s"'<>]+$/i.test(u);
+    try {
+      const qp = new URLSearchParams(window.location.search).get("api");
+      if (qp === "reset") sessionStorage.removeItem("tintapress_manga_api");
+      else if (qp && isHttp(clean(qp))) sessionStorage.setItem("tintapress_manga_api", clean(qp));
+      const fromSession = sessionStorage.getItem("tintapress_manga_api");
+      if (fromSession && isHttp(fromSession)) return fromSession;
+    } catch { /* storage diblokir */ }
+    const cfg = clean(window.TINTA_MANGA_API);
+    return isHttp(cfg) ? cfg : "";
+  })();
+
+  const KM_CATS = {
+    terbaru: { label: "Update terbaru dari Komiku", path: (p) => `/manga/page/${p}` },
+    populer: { label: "Rekomendasi pilihan", path: (p) => `/manga/popular/${p}` },
+    manhwa: { label: "Manhwa Korea terbaru", path: (p) => `/manhwa/page/${p}` },
+    manhua: { label: "Manhua China terbaru", path: (p) => `/manhua/page/${p}` }
+  };
+  const kmResponseCache = {};
+
+  async function kmFetch(path) {
+    if (!KM_API) throw new Error("API belum diatur");
+    if (kmResponseCache[path]) return kmResponseCache[path];
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 25000);
+    try {
+      const res = await fetch(KM_API + path, { signal: ctrl.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (data && data.status === false) throw new Error(data.message || "Sumber tidak merespons");
+      kmResponseCache[path] = data;
+      return data;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function kmImg(src, alt, extra = "") {
+    const safe = /^https?:\/\//i.test(src || "") ? src : "";
+    return `<img src="${escapeHtml(safe)}" alt="${escapeHtml(alt)}" loading="lazy" referrerpolicy="no-referrer" ${extra} onerror="this.style.visibility='hidden';this.parentElement.style.background='linear-gradient(145deg,#181c28,#2a1620)';" />`;
+  }
+
+  function kmChapterNumber(title, fallback) {
+    const m = String(title || "").match(/(\d+(?:[.,]\d+)?)/);
+    return m ? m[1].replace(",", ".") : String(fallback);
+  }
+
+  function kmSeriesHash(s) { return `#km/${encodeURIComponent(s.slug)}`; }
+  function kmReadHash(s, ep) { return `#kmread/${encodeURIComponent(s.slug)}/${encodeURIComponent(ep.id)}`; }
+  function seriesHash(s) { return s.external ? kmSeriesHash(s) : `#comic/${s.id}`; }
+  function readHash(s, ep) { return s.external ? kmReadHash(s, ep) : `#read/${s.id}/${ep.id}`; }
+
+  function kmNotConfiguredHtml() {
+    return `
+      <div class="km-empty">
+        <strong>Server "Baca Online" belum diatur</strong>
+        <span>Jalankan manga-api dari folder <code>api/</code> (lihat <code>api/README.md</code>), lalu isi alamatnya di <code>website/config.js</code>.
+        Untuk tes cepat, buka halaman ini dengan <code>?api=http://localhost:3000/api</code>.</span>
+      </div>`;
+  }
+
+  function kmErrorHtml(err) {
+    return `
+      <div class="km-empty">
+        <strong>Gagal memuat data</strong>
+        <span>${escapeHtml(err && err.message ? err.message : "Server tidak merespons")}. Cek apakah server manga-api sedang jalan, lalu coba lagi.</span>
+        <button type="button" class="btn-secondary" data-km-retry>Coba lagi</button>
+      </div>`;
+  }
+
+  function kmCardHtml(m) {
+    const slug = String(m.endpoint || "").replace(/^\/+|\/+$/g, "");
+    if (!slug || !m.title) return "";
+    const sub = m.chapter || m.updated_on || m.upload_on || "";
+    return `
+      <article class="comic-card" data-open-km="${escapeHtml(slug)}" tabindex="0">
+        <div class="comic-thumb">
+          ${kmImg(m.thumb, m.title)}
+          ${m.type ? `<span class="card-badge-tl">${escapeHtml(m.type)}</span>` : ""}
+        </div>
+        <div class="comic-card-body">
+          <h3 class="comic-card-title">${escapeHtml(m.title)}</h3>
+          <span class="comic-card-genre">${escapeHtml(m.updated_on || m.upload_on || m.type || "")}</span>
+          ${sub && sub !== (m.updated_on || m.upload_on) ? `<span class="comic-card-ep">${escapeHtml(sub)}</span>` : ""}
+        </div>
+      </article>`;
+  }
+
+  function bindKmCards(container) {
+    container.querySelectorAll("[data-open-km]").forEach((el) => {
+      const go = () => navigate(`#km/${encodeURIComponent(el.dataset.openKm)}`);
+      el.addEventListener("click", go);
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+    });
+  }
+
+  function renderKmResume() {
+    const box = $("km-resume");
+    const hist = (state.kmHistory || []).slice(0, 6);
+    if (!box) return;
+    if (!hist.length || state.kmQuery) {
+      box.innerHTML = "";
+      box.classList.add("hidden");
+      return;
+    }
+    box.classList.remove("hidden");
+    box.innerHTML = `
+      <h3 class="km-resume-title">Lanjut baca</h3>
+      <div class="km-resume-strip">${hist
+        .map(
+          (h) => `
+          <button type="button" class="km-resume-card" data-km-resume="${escapeHtml(`${encodeURIComponent(h.slug)}/${encodeURIComponent(h.chId)}`)}">
+            <span class="km-resume-thumb">${kmImg(h.cover, h.title)}</span>
+            <span class="km-resume-text"><strong>${escapeHtml(h.title)}</strong><span>${escapeHtml(h.chTitle)}</span></span>
+          </button>`
+        )
+        .join("")}</div>`;
+    box.querySelectorAll("[data-km-resume]").forEach((b) => {
+      b.addEventListener("click", () => navigate(`#kmread/${b.dataset.kmResume}`));
+    });
+  }
+
+  async function renderKmDirectoryPage() {
+    const grid = $("km-grid");
+    const sub = $("km-dir-sub");
+    const pager = $("km-pager");
+    $("km-cat-pills").querySelectorAll("[data-kmcat]").forEach((b) => {
+      b.classList.toggle("active", !state.kmQuery && b.dataset.kmcat === state.kmCat);
+    });
+    renderKmResume();
+
+    if (!KM_API) {
+      sub.textContent = "Manga, manhwa & manhua bahasa Indonesia";
+      grid.innerHTML = kmNotConfiguredHtml();
+      pager.classList.add("hidden");
+      return;
+    }
+
+    const reqId = (state.kmReqId = (state.kmReqId || 0) + 1);
+    grid.innerHTML = skeletonCardsHtml(12);
+    pager.classList.toggle("hidden", Boolean(state.kmQuery));
+    $("km-page-label").textContent = `Halaman ${state.kmPage}`;
+    $("km-prev-page").disabled = state.kmPage <= 1;
+
+    try {
+      let data;
+      if (state.kmQuery) {
+        sub.textContent = `Hasil pencarian untuk "${state.kmQuery}"`;
+        data = await kmFetch(`/search/?q=${encodeURIComponent(state.kmQuery)}`);
+      } else {
+        const cat = KM_CATS[state.kmCat] || KM_CATS.terbaru;
+        sub.textContent = cat.label;
+        data = await kmFetch(cat.path(state.kmPage));
+      }
+      if (reqId !== state.kmReqId) return;
+      const items = (data.manga_list || []).filter((m) => m && m.title && m.endpoint);
+      $("km-next-page").disabled = items.length === 0;
+      if (!items.length) {
+        grid.innerHTML = `<div class="km-empty"><strong>Tidak ada judul</strong><span>${state.kmQuery ? "Coba kata kunci lain." : "Halaman ini kosong."}</span></div>`;
+        return;
+      }
+      grid.innerHTML = items.map(kmCardHtml).join("");
+      bindKmCards(grid);
+    } catch (err) {
+      if (reqId !== state.kmReqId) return;
+      grid.innerHTML = kmErrorHtml(err);
+      const retry = grid.querySelector("[data-km-retry]");
+      if (retry) retry.addEventListener("click", renderKmDirectoryPage);
+    }
+  }
+
+  async function kmLoadSeries(slug) {
+    if (state.kmSeries[slug]) return state.kmSeries[slug];
+    const d = await kmFetch(`/manga/detail/${encodeURIComponent(slug)}`);
+    if (!d || !d.title) throw new Error("Judul tidak ditemukan");
+    const chapters = (d.chapter || []).filter((c) => c && c.chapter_endpoint).slice().reverse(); // lama → baru
+    const genres = (d.genre_list || []).map((g) => g.genre_name).filter(Boolean);
+    const s = {
+      id: `km-${slug}`,
+      slug,
+      external: true,
+      title: d.title,
+      altTitle: d.alt_title || "",
+      cover: d.thumb || "",
+      accent: "#e12637",
+      season: "Chapter Terbaru",
+      type: d.type || "Komik",
+      author: d.author || "-",
+      status: d.status || "-",
+      genres,
+      genre: genres.join(" · ") || d.type || "",
+      synopsis: d.synopsis || "",
+      episodes: chapters.map((c, i) => ({
+        id: String(c.chapter_endpoint).replace(/^\/+|\/+$/g, ""),
+        number: kmChapterNumber(c.chapter_title, i + 1),
+        title: c.chapter_title || `Chapter ${i + 1}`,
+        pages: null
+      }))
+    };
+    state.kmSeries[slug] = s;
+    return s;
+  }
+
+  async function kmLoadPages(ep) {
+    if (ep.pages && ep.pages.length) return ep.pages;
+    const d = await kmFetch(`/chapter/${encodeURIComponent(ep.id)}`);
+    const pages = (d.chapter_image || []).map((p) => p.chapter_image_link).filter((u) => /^https?:\/\//i.test(u || ""));
+    if (!pages.length) throw new Error("Gambar chapter tidak ditemukan");
+    ep.pages = pages;
+    return pages;
+  }
+
+  function kmRecordHistory(s, eId, pct) {
+    const ep = s.episodes.find((e) => e.id === eId);
+    if (!ep) return;
+    state.progress.read = state.progress.read || {};
+    const k = epKey(s.id, eId);
+    state.progress.read[k] = Math.max(state.progress.read[k] || 0, Math.round(pct));
+    state.kmHistory = (state.kmHistory || []).filter((h) => h.slug !== s.slug);
+    state.kmHistory.unshift({ slug: s.slug, title: s.title, cover: s.cover, chId: ep.id, chTitle: ep.title, at: Date.now() });
+    state.kmHistory = state.kmHistory.slice(0, 20);
+    persist();
+  }
+
+  async function renderKmDetailPage(slug) {
+    const grid = $("km-detail-grid");
+    const list = $("km-chapter-list");
+    $("km-backdrop").style.backgroundImage = "";
+    $("km-crumb-text").textContent = "Baca Online";
+    $("km-ch-count").textContent = "";
+    list.innerHTML = "";
+    if (!KM_API) {
+      grid.innerHTML = kmNotConfiguredHtml();
+      return;
+    }
+    grid.innerHTML = `<div style="grid-column:1/-1;padding:40px 0;color:var(--text-muted);">Memuat detail komik...</div>`;
+    let s;
+    try {
+      s = await kmLoadSeries(slug);
+    } catch (err) {
+      if (window.location.hash !== `#km/${encodeURIComponent(slug)}`) return;
+      grid.innerHTML = kmErrorHtml(err);
+      const retry = grid.querySelector("[data-km-retry]");
+      if (retry) retry.addEventListener("click", () => renderKmDetailPage(slug));
+      return;
+    }
+    if (state.route !== "km-detail" || state.kmDetailSlug !== slug) return;
+
+    state.kmDetail = s;
+    document.title = `${s.title} — TintaPress`;
+    $("km-crumb-text").textContent = [s.type, ...s.genres.slice(0, 3)].filter(Boolean).join(" · ");
+    if (/^https?:\/\//i.test(s.cover)) $("km-backdrop").style.backgroundImage = `url("${s.cover.replace(/"/g, "%22")}")`;
+
+    const first = s.episodes[0];
+    const latest = s.episodes[s.episodes.length - 1];
+    const last = (state.kmHistory || []).find((h) => h.slug === s.slug);
+    const lastEp = last && s.episodes.find((e) => e.id === last.chId);
+
+    grid.innerHTML = `
+      <div class="detail-poster">${kmImg(s.cover, s.title)}</div>
+      <div class="detail-info">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span class="soft-pill">${escapeHtml(s.type)}</span>
+          <span class="ep-pill ${/ongoing|berjalan/i.test(s.status) ? "ep-pill-live" : ""}">${escapeHtml(s.status)}</span>
+        </div>
+        <h1 class="detail-title">${escapeHtml(s.title)}</h1>
+        ${s.altTitle ? `<p class="detail-tagline">${escapeHtml(s.altTitle)}</p>` : ""}
+        <div class="detail-stats-row">
+          <div class="detail-stat-box"><span>Chapter</span><strong>${s.episodes.length}</strong></div>
+          <div class="detail-stat-box"><span>Terbaru</span><strong>${latest ? escapeHtml(latest.title) : "-"}</strong></div>
+          <div class="detail-stat-box"><span>Kreator</span><strong>${escapeHtml(s.author)}</strong></div>
+        </div>
+        ${s.genres.length ? `<div class="km-genres">${s.genres.map((g) => `<span class="soft-pill">${escapeHtml(g)}</span>`).join("")}</div>` : ""}
+        ${s.synopsis ? `<div class="detail-synopsis-box"><strong style="font-size:12px;color:var(--accent);display:block;margin-bottom:6px;">Sinopsis</strong>${escapeHtml(s.synopsis)}</div>` : ""}
+        <div class="detail-actions">
+          ${lastEp ? `<button type="button" class="btn-primary" data-km-go="${escapeHtml(lastEp.id)}">Lanjut ${escapeHtml(lastEp.title)}</button>` : ""}
+          ${first ? `<button type="button" class="${lastEp ? "btn-secondary" : "btn-primary"}" data-km-go="${escapeHtml(first.id)}">Baca dari Awal</button>` : ""}
+          ${latest && latest !== first ? `<button type="button" class="btn-secondary" data-km-go="${escapeHtml(latest.id)}">${escapeHtml(latest.title)}</button>` : ""}
+        </div>
+      </div>`;
+    grid.querySelectorAll("[data-km-go]").forEach((b) => {
+      b.addEventListener("click", () => navigate(`#kmread/${encodeURIComponent(s.slug)}/${encodeURIComponent(b.dataset.kmGo)}`));
+    });
+    renderKmChapterList();
+  }
+
+  function renderKmChapterList() {
+    const s = state.kmDetail;
+    const list = $("km-chapter-list");
+    if (!s) return;
+    const readMap = state.progress.read || {};
+    const q = (state.kmChFilter || "").toLowerCase();
+    let eps = s.episodes.filter((e) => !q || e.title.toLowerCase().includes(q) || e.number.includes(q));
+    if (state.kmChDesc) eps = eps.slice().reverse();
+    $("km-ch-sort").textContent = state.kmChDesc ? "Terbaru dulu" : "Terlama dulu";
+    $("km-ch-count").textContent = `${s.episodes.length} chapter tersedia`;
+    if (!eps.length) {
+      list.innerHTML = `<div class="km-empty"><span>Chapter tidak ditemukan.</span></div>`;
+      return;
+    }
+    list.innerHTML = eps
+      .map((e) => {
+        const pct = readMap[epKey(s.id, e.id)];
+        return `
+        <div class="km-ch-row" data-km-ch="${escapeHtml(e.id)}" tabindex="0">
+          <span class="km-ch-title">${escapeHtml(e.title)}</span>
+          ${pct ? `<span class="ep-pill ep-pill-read">Dibaca</span>` : `<span class="btn-outline-sm">Baca</span>`}
+        </div>`;
+      })
+      .join("");
+  }
+
+  async function openKmReader(slug, chId) {
+    const myHash = window.location.hash;
+    if (!KM_API) {
+      navigate(`#km/${encodeURIComponent(slug)}`, false);
+      return;
+    }
+    if (state.readerOpen) {
+      stopAutoScroll();
+      readerStrip.innerHTML = `<div class="km-reader-loading">Memuat chapter...</div>`;
+      readerView.scrollTop = 0;
+    } else {
+      showToast("Memuat chapter...");
+    }
+    try {
+      const s = await kmLoadSeries(slug);
+      const eIdx = s.episodes.findIndex((e) => e.id === chId);
+      if (eIdx < 0) throw new Error("Chapter tidak ditemukan");
+      await kmLoadPages(s.episodes[eIdx]);
+      if (window.location.hash !== myHash) return; // pengguna sudah pindah halaman
+      openReaderInternal(0, eIdx, s);
+      const next = s.episodes[eIdx + 1];
+      if (next) kmLoadPages(next).catch(() => {}); // pramuat chapter berikutnya
+    } catch (err) {
+      if (window.location.hash !== myHash) return;
+      showToast(`Gagal memuat chapter: ${err && err.message ? err.message : "server tidak merespons"}`);
+      if (state.readerOpen) closeReaderInternal();
+      navigate(`#km/${encodeURIComponent(slug)}`);
+    }
+  }
+
   // ==================== VIEW 2: JELAJAH ====================
   function renderBrowsePage() {
     const pills = $("browse-genre-pills");
@@ -1270,6 +1663,10 @@
 
   // ==================== CINEMA READER ====================
   function recordHistory(sId, eId, pct) {
+    if (state.readerExt && state.readerExt.id === sId) {
+      kmRecordHistory(state.readerExt, eId, pct);
+      return;
+    }
     state.progress.read = state.progress.read || {};
     state.progress.read[epKey(sId, eId)] = Math.max(state.progress.read[epKey(sId, eId)] || 0, Math.round(pct));
     state.progress.history = (state.progress.history || []).filter((x) => x.seriesId !== sId);
@@ -1360,7 +1757,7 @@
   }
 
   function renderReaderStrip() {
-    const s = getAllSeries()[state.readerSeriesIdx];
+    const s = readerSeries();
     const ep = s && s.episodes[state.readerEpIdx];
     if (!ep) return;
 
@@ -1369,11 +1766,17 @@
 
     if (state.readerMode === "scroll") {
       $("flip-nav-bar").classList.add("hidden");
-      readerStrip.innerHTML = ep.pages.map((src, i) => `<img src="${src}" alt="${titleCase(s.title)} Ep ${ep.number} Hal ${i + 1}" />`).join("");
+      readerStrip.innerHTML = ep.pages
+        .map((src, i) => {
+          // Sumber online: jangan kirim Referer (hotlink) & muat malas setelah 2 halaman pertama
+          const extra = s.external ? ` referrerpolicy="no-referrer"${i > 1 ? ' loading="lazy" decoding="async"' : ""}` : "";
+          return `<img src="${escapeHtml(src)}" alt="${escapeHtml(seriesTitle(s))} Ep ${escapeHtml(ep.number)} Hal ${i + 1}"${extra} />`;
+        })
+        .join("");
     } else {
       stopAutoScroll();
       state.flipPageIdx = Math.min(state.flipPageIdx, ep.pages.length - 1);
-      readerStrip.innerHTML = `<img src="${ep.pages[state.flipPageIdx]}" alt="${titleCase(s.title)} Ep ${ep.number} Hal ${state.flipPageIdx + 1}" />`;
+      readerStrip.innerHTML = `<img src="${escapeHtml(ep.pages[state.flipPageIdx])}" alt="${escapeHtml(seriesTitle(s))} Ep ${escapeHtml(ep.number)} Hal ${state.flipPageIdx + 1}"${s.external ? ' referrerpolicy="no-referrer"' : ""} />`;
       $("flip-page-indicator").textContent = `${state.flipPageIdx + 1} / ${ep.pages.length}`;
       $("flip-nav-bar").classList.remove("hidden");
       readerView.scrollTop = 0;
@@ -1381,7 +1784,7 @@
   }
 
   function updateReaderActions() {
-    const s = getAllSeries()[state.readerSeriesIdx];
+    const s = readerSeries();
     const ep = s && s.episodes[state.readerEpIdx];
     if (!s || !ep) return;
     const k = epKey(s.id, ep.id);
@@ -1394,7 +1797,7 @@
   }
 
   function renderComments() {
-    const s = getAllSeries()[state.readerSeriesIdx];
+    const s = readerSeries();
     const ep = s && s.episodes[state.readerEpIdx];
     if (!s || !ep) return;
     const k = epKey(s.id, ep.id);
@@ -1424,8 +1827,9 @@
     });
   }
 
-  function openReaderInternal(sIdx, eIdx) {
+  function openReaderInternal(sIdx, eIdx, ext = null) {
     stopAutoScroll();
+    state.readerExt = ext;
     state.readerSeriesIdx = sIdx;
     state.readerEpIdx = eIdx;
     state.flipPageIdx = 0;
@@ -1433,13 +1837,13 @@
     state.hudHidden = false;
     readerSheet.classList.add("hidden");
 
-    const s = getAllSeries()[sIdx];
+    const s = readerSeries();
     const ep = s && s.episodes[eIdx];
     if (!s || !ep) return;
 
     setAccent(s.accent || "#e12637");
-    document.title = `Ep. ${ep.number} ${titleCase(ep.title)} — ${titleCase(s.title)} | Tinta Press`;
-    $("hud-series-name").textContent = titleCase(s.title);
+    document.title = `Ep. ${ep.number} ${titleCase(ep.title)} — ${seriesTitle(s)} | Tinta Press`;
+    $("hud-series-name").textContent = seriesTitle(s);
     $("hud-ep-select").innerHTML = s.episodes
       .map((e, i) => `<option value="${i}" ${i === eIdx ? "selected" : ""}>Ep. ${e.number} — ${titleCase(e.title)}</option>`)
       .join("");
@@ -1471,7 +1875,7 @@
     $("endcard-kicker").textContent = `Akhir Episode ${ep.number} · ${titleCase(ep.title)}`;
     $("endcard-title").textContent = hasNext
       ? `Lanjut ke Ep. ${s.episodes[eIdx + 1].number}: ${titleCase(s.episodes[eIdx + 1].title)}`
-      : `Akhir ${titleCase(s.season || "Season 1")} — ${titleCase(s.title)}`;
+      : `Akhir ${titleCase(s.season || "Season 1")} — ${seriesTitle(s)}`;
 
     readerView.classList.remove("hidden", "hud-hidden");
     siteShell.classList.add("hidden");
@@ -1497,16 +1901,16 @@
     const pct = Math.min(100, Math.max(0, (readerView.scrollTop / maxScroll) * 100));
     readProgressBar.style.height = `${pct.toFixed(1)}%`;
     $("hud-progress-label").textContent = `${Math.round(pct)}% · Ketuk halaman untuk fokus`;
-    const s = getAllSeries()[state.readerSeriesIdx];
+    const s = readerSeries();
     const ep = s && s.episodes[state.readerEpIdx];
     if (s && ep && pct > 12) recordHistory(s.id, ep.id, pct);
   }
 
   function stepReaderEp(delta) {
-    const s = getAllSeries()[state.readerSeriesIdx];
+    const s = readerSeries();
     const next = state.readerEpIdx + delta;
     if (s && next >= 0 && next < s.episodes.length) {
-      navigate(`#read/${s.id}/${s.episodes[next].id}`);
+      navigate(readHash(s, s.episodes[next]));
     }
   }
 
@@ -1588,6 +1992,56 @@
     }, 450);
   });
 
+  // Baca Online: kategori, pencarian, halaman, chapter
+  $("km-cat-pills").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-kmcat]");
+    if (!btn) return;
+    state.kmCat = btn.dataset.kmcat;
+    state.kmPage = 1;
+    state.kmQuery = "";
+    $("km-search").value = "";
+    renderKmDirectoryPage();
+  });
+  let kmSearchDebounce = null;
+  $("km-search").addEventListener("input", (e) => {
+    clearTimeout(kmSearchDebounce);
+    const val = e.target.value.trim();
+    kmSearchDebounce = setTimeout(() => {
+      if (val === state.kmQuery) return;
+      state.kmQuery = val;
+      state.kmPage = 1;
+      renderKmDirectoryPage();
+    }, 500);
+  });
+  $("km-prev-page").addEventListener("click", () => {
+    if (state.kmPage > 1) {
+      state.kmPage--;
+      renderKmDirectoryPage();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+  $("km-next-page").addEventListener("click", () => {
+    state.kmPage++;
+    renderKmDirectoryPage();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  $("km-back-btn").addEventListener("click", () => navigate("#komik"));
+  $("km-ch-sort").addEventListener("click", () => {
+    state.kmChDesc = !state.kmChDesc;
+    renderKmChapterList();
+  });
+  $("km-ch-filter").addEventListener("input", (e) => {
+    state.kmChFilter = e.target.value.trim();
+    renderKmChapterList();
+  });
+  const openKmRow = (row) => {
+    if (row && state.kmDetail) navigate(`#kmread/${encodeURIComponent(state.kmDetail.slug)}/${encodeURIComponent(row.dataset.kmCh)}`);
+  };
+  $("km-chapter-list").addEventListener("click", (e) => openKmRow(e.target.closest("[data-km-ch]")));
+  $("km-chapter-list").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") openKmRow(e.target.closest("[data-km-ch]"));
+  });
+
   // Hero touch swipe & hover pause
   const spotCardEl = $("spotlight-card");
   let touchStartX = 0;
@@ -1626,8 +2080,8 @@
   $("lightbox-next-btn").addEventListener("click", () => openLightbox(state.lightboxItems, state.lightboxIdx + 1));
 
   const exitToDetail = () => {
-    const s = getAllSeries()[state.readerSeriesIdx];
-    navigate(s ? `#comic/${s.id}` : "#home");
+    const s = readerSeries();
+    navigate(s ? seriesHash(s) : "#home");
   };
   $("reader-back-btn").addEventListener("click", exitToDetail);
   $("end-back-btn").addEventListener("click", exitToDetail);
@@ -1636,13 +2090,13 @@
   $("hud-next-btn").addEventListener("click", () => stepReaderEp(1));
   $("end-next-btn").addEventListener("click", () => stepReaderEp(1));
   $("hud-ep-select").addEventListener("change", (e) => {
-    const s = getAllSeries()[state.readerSeriesIdx];
+    const s = readerSeries();
     const ep = s.episodes[Number(e.target.value)];
-    if (ep) navigate(`#read/${s.id}/${ep.id}`);
+    if (ep) navigate(readHash(s, ep));
   });
 
   $("hud-like-btn").addEventListener("click", () => {
-    const s = getAllSeries()[state.readerSeriesIdx];
+    const s = readerSeries();
     const ep = s.episodes[state.readerEpIdx];
     const k = epKey(s.id, ep.id);
     state.likes[k] = !state.likes[k];
@@ -1651,7 +2105,7 @@
   });
 
   $("hud-bookmark-btn").addEventListener("click", () => {
-    const s = getAllSeries()[state.readerSeriesIdx];
+    const s = readerSeries();
     const ep = s.episodes[state.readerEpIdx];
     const k = epKey(s.id, ep.id);
     if (state.bookmarks[k]) {
@@ -1701,9 +2155,9 @@
   $("hud-settings-btn").addEventListener("click", () => readerSheet.classList.toggle("hidden"));
   $("close-sheet-btn").addEventListener("click", () => readerSheet.classList.add("hidden"));
   $("sheet-share-btn").addEventListener("click", () => {
-    const s = getAllSeries()[state.readerSeriesIdx];
+    const s = readerSeries();
     const ep = s.episodes[state.readerEpIdx];
-    copyLink(`#read/${s.id}/${ep.id}`);
+    copyLink(readHash(s, ep));
   });
 
   $("flip-prev-page").addEventListener("click", () => {
@@ -1713,7 +2167,7 @@
     }
   });
   $("flip-next-page").addEventListener("click", () => {
-    const s = getAllSeries()[state.readerSeriesIdx];
+    const s = readerSeries();
     const ep = s.episodes[state.readerEpIdx];
     if (state.flipPageIdx < ep.pages.length - 1) {
       state.flipPageIdx++;
@@ -1740,7 +2194,7 @@
     e.preventDefault();
     const text = $("note-input").value.trim();
     if (!text) return;
-    const s = getAllSeries()[state.readerSeriesIdx];
+    const s = readerSeries();
     const ep = s.episodes[state.readerEpIdx];
     const k = epKey(s.id, ep.id);
     state.comments[k] = state.comments[k] || [];
