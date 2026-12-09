@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect x="4" y="4" width="56" height="56" rx="16" fill="#e12637"/>
-  <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" transform="translate(14,14) scale(1.5)">
-    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+  <!-- Stempel hanko TintaPress: kotak merah bertepi sedikit tidak rata, huruf T diukir (putih) -->
+  <g transform="rotate(-4 32 32)">
+    <path fill="#c8231b" d="M6 9.5 9.5 6l45 .8 3.4 3.2-.6 45-3.3 3.2-45.3-.7L6 54.2z"/>
+    <path fill="#ffffff" d="M16 15.5h32.5v9.2H37.4V49h-11V24.7H16z"/>
   </g>
 </svg>

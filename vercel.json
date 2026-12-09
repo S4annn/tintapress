@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/manga-api/:path*",
+      "destination": "http://43.173.8.237:3010/api/:path*"
+    }
+  ]
+}
