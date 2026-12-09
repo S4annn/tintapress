@@ -1,11 +1,11 @@
 {
-  "name": "TintaPress — Baca Komik & Webtoon Orisinal",
+  "name": "TintaPress: komik orisinal & manga",
   "short_name": "TintaPress",
-  "description": "Platform baca komik & webtoon orisinal Indonesia + direktori manga & manhwa populer.",
+  "description": "Komik orisinal TintaPress dan rak manga bahasa Indonesia, dibaca di satu pembaca.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#e12637",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "icon-192.png",

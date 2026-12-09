@@ -1,6 +1,7 @@
 /* ==========================================================================
-   TINTA PRESS v6.0 — Modern Webtoon / MangaPlus Public Comic Platform
-   Routes: #home | #browse | #schedule | #library | #comic/<id> | #read/<id>/<ep>
+   TintaPress v8: komik orisinal + rak manga (manga-api), satu pembaca.
+   Rute: #home | #browse | #komik | #km/<slug> | #kmread/<slug>/<chapter>
+         #schedule | #library | #comic/<id> | #read/<id>/<ep>
    ========================================================================== */
 
 (function () {
@@ -15,12 +16,8 @@
     detailTab: "chapters",
     chapterDesc: false,
     spotlightIdx: 0,
-    homeDay: "SEMUA",
     browseGenre: "all",
     browseSort: "default",
-    mangaCat: "viral",
-    mangaQuery: "",
-    mangaCache: {},
     kmCat: "terbaru",
     kmPage: 1,
     kmQuery: "",
@@ -32,8 +29,6 @@
     kmChFilter: "",
     kmHistory: saved.kmHistory || [],
     readerExt: null,
-    malItemsById: {},
-    heroTimer: null,
     libraryTab: "favorites",
     activeSectorId: "utara",
     readerOpen: false,
@@ -79,14 +74,32 @@
   ];
 
   const DAYS = [
-    { key: "SEMUA", label: "Semua" },
-    { key: "SENIN", label: "Senin" },
-    { key: "SELASA", label: "Selasa" },
-    { key: "RABU", label: "Rabu" },
-    { key: "KAMIS", label: "Kamis" },
-    { key: "JUMAT", label: "Jumat" },
-    { key: "SABTU", label: "Sabtu" }
+    { key: "SENIN", label: "Senin", short: "Sen" },
+    { key: "SELASA", label: "Selasa", short: "Sel" },
+    { key: "RABU", label: "Rabu", short: "Rab" },
+    { key: "KAMIS", label: "Kamis", short: "Kam" },
+    { key: "JUMAT", label: "Jumat", short: "Jum" },
+    { key: "SABTU", label: "Sabtu", short: "Sab" }
   ];
+
+  function dayShort(key) {
+    const d = DAYS.find((x) => x.key === key);
+    return d ? d.short : "Baru";
+  }
+
+  // Genre di katalog ditulis "Action · Urban Drama"; tampilkan sebagai daftar biasa
+  function genreText(g) {
+    return String(g || "")
+      .split("·")
+      .map((x) => x.trim())
+      .filter(Boolean)
+      .join(", ");
+  }
+
+  // Judul-judul besar di rak manga (slug Komiku, sudah dicek ada)
+  const SHELF_SLUGS = ["black-clover-indonesia", "komik-one-piece-indo", "solo-leveling-id", "123213-chainsaw-man", "tokyo卍revengers"];
+
+  const DEFAULT_TITLE = "TintaPress | Komik orisinal & manga bahasa Indonesia";
 
   function loadStorage() {
     try {
@@ -160,10 +173,6 @@
     return `${sId}:${eId}`;
   }
 
-  function parseViews(v) {
-    return parseFloat(String(v || "0").replace(",", ".").replace(/[^0-9.]/g, "")) || 0;
-  }
-
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
@@ -172,16 +181,12 @@
     const url = `${window.location.origin}${window.location.pathname}${hash}`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(
-        () => showToast("Tautan disalin ke clipboard"),
-        () => showToast(`Link siap dibagikan: ${hash}`)
+        () => showToast("Tautan disalin"),
+        () => showToast(`Salin tautan ini: ${url}`)
       );
     } else {
-      showToast(`Link siap dibagikan: ${hash}`);
+      showToast(`Salin tautan ini: ${url}`);
     }
-  }
-
-  function setAccent(hex) {
-    document.documentElement.style.setProperty("--accent", hex || "#e12637");
   }
 
   function updateNavCounts() {
@@ -238,12 +243,10 @@
       return;
     }
 
-    if (h.startsWith("#mal/")) {
-      const malId = Number(h.slice(5));
-      state.route = "mal-detail";
-      showView("mal-detail");
-      renderMalDetailPage(malId);
-      window.scrollTo({ top: 0, behavior: "instant" });
+    // Tautan lama ke direktori AniList (#manga, #mal/<id>) sekarang menuju rak manga
+    if (h === "#manga" || h.startsWith("#mal/")) {
+      history.replaceState(null, "", "#komik");
+      applyHash("#komik");
       return;
     }
 
@@ -263,14 +266,6 @@
       state.route = "komik";
       showView("komik");
       renderKmDirectoryPage();
-      window.scrollTo({ top: 0, behavior: "instant" });
-      return;
-    }
-
-    if (h === "#manga") {
-      state.route = "manga";
-      showView("manga");
-      renderMangaDirectoryPage();
       window.scrollTo({ top: 0, behavior: "instant" });
       return;
     }
@@ -298,37 +293,36 @@
   }
 
   function showView(viewKey) {
-    ["home", "browse", "manga", "mal-detail", "komik", "km-detail", "schedule", "library", "detail"].forEach((v) => {
+    ["home", "browse", "komik", "km-detail", "schedule", "library", "detail"].forEach((v) => {
       $(`view-${v}`).classList.toggle("hidden", v !== viewKey);
     });
-    const navRoute = viewKey === "detail" ? "browse" : viewKey === "mal-detail" ? "manga" : viewKey === "km-detail" ? "komik" : viewKey;
+    const navRoute = viewKey === "detail" ? "browse" : viewKey === "km-detail" ? "komik" : viewKey;
     document.querySelectorAll("[data-route]").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.route === navRoute);
-    });
-    if (viewKey !== "detail") {
-      setAccent("#e12637");
-      if (viewKey !== "mal-detail" && viewKey !== "km-detail") {
-        document.title = "TintaPress — Baca Komik & Webtoon Orisinal";
+      const on = btn.dataset.route === navRoute;
+      btn.classList.toggle("active", on);
+      if (btn.classList.contains("nav-tab") || btn.classList.contains("mnav-btn")) {
+        if (on) btn.setAttribute("aria-current", "page");
+        else btn.removeAttribute("aria-current");
       }
-    }
+    });
+    if (viewKey !== "detail" && viewKey !== "km-detail") document.title = DEFAULT_TITLE;
     updateNavCounts();
   }
 
   // ==================== REUSABLE MODERN COMIC CARD ====================
+  // Kartu sampul komik orisinal. Stempel merah = hari terbit (data katalog).
   function comicCardHtml(s) {
     const lastEp = s.episodes[s.episodes.length - 1];
-    const dayNice = titleCase(s.release_day || "Baru");
     return `
-      <article class="comic-card" data-open-comic="${s.id}" tabindex="0">
+      <article class="comic-card" data-open-comic="${s.id}" tabindex="0" aria-label="${escapeHtml(titleCase(s.title))}">
         <div class="comic-thumb">
-          <img src="${s.cover}" alt="${titleCase(s.title)}" loading="lazy" />
-          <span class="card-badge-tl">${dayNice}</span>
-          <span class="card-badge-br">★ ${s.rating || "9.8"}</span>
+          <img src="${s.cover}" alt="" width="300" height="420" loading="lazy" />
+          ${s.release_day ? `<span class="day-stamp" title="Terbit tiap ${escapeHtml(titleCase(s.release_day))}">${dayShort(s.release_day)}</span>` : ""}
         </div>
         <div class="comic-card-body">
           <h3 class="comic-card-title">${titleCase(s.title)}</h3>
-          <span class="comic-card-genre">${s.genre.split("·")[0].trim()} · ${s.views || "45 rb"}</span>
-          <span class="comic-card-ep">Ep. ${lastEp.number} — ${titleCase(lastEp.title)}</span>
+          <span class="comic-card-genre">${escapeHtml(genreText(s.genre).split(",")[0])}</span>
+          ${lastEp ? `<span class="comic-card-ep">Ep. ${lastEp.number}: ${titleCase(lastEp.title)}</span>` : ""}
         </div>
       </article>
     `;
@@ -344,176 +338,153 @@
     });
   }
 
-  // ==================== VIEW 1: BERANDA (CINEMATIC HERO + AUTO-SLIDE + SWIPE) ====================
-  function startHeroAutoSlide() {
-    clearInterval(state.heroTimer);
-    state.heroTimer = setInterval(() => {
-      if (state.route === "home" && !state.readerOpen) {
-        state.spotlightIdx = (state.spotlightIdx + 1) % 3;
-        renderSpotlight();
-      }
-    }, 6000);
+  // ==================== VIEW 1: BERANDA ====================
+  // Hero = satu halaman manga: panel sampul, panel judul, panel aksi bertekstur
+  // screentone, dan panel kecil untuk pindah ke serial sorotan lain.
+  function spotlightPicks() {
+    return [getAllSeries()[0], getAllSeries()[5], getAllSeries()[2]].filter(Boolean);
   }
 
   function renderSpotlight() {
-    const picks = [getAllSeries()[0], getAllSeries()[5], getAllSeries()[2]].filter(Boolean);
+    const picks = spotlightPicks();
     const s = picks[state.spotlightIdx % picks.length];
     if (!s) return;
-
+    const others = picks.filter((p) => p !== s);
     const card = $("spotlight-card");
+
     card.innerHTML = `
-      <div class="hero-bg-blur" style="background-image:url('${s.cover}')"></div>
-      <div class="hero-bg-grad"></div>
-      <button type="button" class="hero-arrow hero-arrow-prev" id="hero-slide-prev" aria-label="Slide sebelumnya">‹</button>
-      <button type="button" class="hero-arrow hero-arrow-next" id="hero-slide-next" aria-label="Slide berikutnya">›</button>
-      <div class="hero-inner">
-        <div class="hero-poster" data-open-comic="${s.id}">
-          <img src="${s.cover}" alt="${titleCase(s.title)}" />
+      <button type="button" class="panel panel-cover" data-open-comic="${s.id}" aria-label="Buka ${escapeHtml(titleCase(s.title))}">
+        <img src="${s.cover}" alt="" width="420" height="600" fetchpriority="high" />
+      </button>
+      <div class="panel panel-title">
+        <p class="spread-meta">${escapeHtml(genreText(s.genre))}</p>
+        <h1 class="hero-title">${titleCase(s.title)}</h1>
+        ${s.tagline ? `<p class="hero-tagline">${escapeHtml(titleCase(s.tagline))}</p>` : ""}
+        <p class="hero-desc">${s.synopsis}</p>
+      </div>
+      <div class="panel panel-tone">
+        <dl class="hero-facts">
+          <div><dt>Episode</dt><dd>${s.episodes.length}</dd></div>
+          <div><dt>Terbit</dt><dd>Tiap ${titleCase(s.release_day || "Senin")}</dd></div>
+        </dl>
+        <div class="hero-actions">
+          <button type="button" class="btn-primary" id="spot-read-now">Baca episode 1</button>
+          <button type="button" class="btn-secondary" data-open-comic="${s.id}">Daftar episode</button>
         </div>
-        <div class="hero-content">
-          <div class="hero-badges">
-            <span class="hero-pill-red">Sorotan Editor</span>
-            <span class="hero-pill-ghost">${s.genre}</span>
-            <span class="hero-pill-ghost">Gratis</span>
-          </div>
-          <h1 class="hero-title">${titleCase(s.title)}</h1>
-          <p class="hero-desc">${s.synopsis}</p>
-          <div class="hero-stats">
-            <span><span class="star">★</span> ${s.rating || "9.8"}</span>
-            <span>·</span>
-            <span>${s.views || "50 rb"} Pembaca</span>
-            <span>·</span>
-            <span>${s.episodes.length} Episode</span>
-            <span>·</span>
-            <span>Rilis Tiap ${titleCase(s.release_day || "Senin")}</span>
-          </div>
-          <div class="hero-actions">
-            <button type="button" class="btn-primary" id="spot-read-now">Mulai Baca Ep. 1</button>
-            <button type="button" class="btn-glass" data-open-comic="${s.id}">Lihat Sinopsis &amp; Episode</button>
-          </div>
-        </div>
+      </div>
+      <div class="panel panel-next" role="group" aria-label="Sorotan lain">
+        <span class="panel-next-label">Sorotan lain</span>
+        ${others
+          .map(
+            (o) => `
+          <button type="button" class="next-pick" data-spot-id="${o.id}">
+            <img src="${o.cover}" alt="" width="56" height="78" loading="lazy" />
+            <span>${titleCase(o.title)}</span>
+          </button>`
+          )
+          .join("")}
       </div>
     `;
 
     $("spot-read-now").addEventListener("click", () => navigate(`#read/${s.id}/${s.episodes[0].id}`));
-    $("hero-slide-prev").addEventListener("click", () => {
-      state.spotlightIdx = (state.spotlightIdx - 1 + picks.length) % picks.length;
-      renderSpotlight();
-      startHeroAutoSlide();
-    });
-    $("hero-slide-next").addEventListener("click", () => {
-      state.spotlightIdx = (state.spotlightIdx + 1) % picks.length;
-      renderSpotlight();
-      startHeroAutoSlide();
+    card.querySelectorAll("[data-spot-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.spotlightIdx = picks.findIndex((p) => p.id === btn.dataset.spotId);
+        renderSpotlight();
+        const first = card.querySelector(".panel-cover");
+        if (first) first.focus();
+      });
     });
     bindComicCards(card);
+  }
 
-    $("spotlight-dots").innerHTML = picks
-      .map(
-        (p, i) => `
-        <button type="button" class="spot-dot ${i === state.spotlightIdx % picks.length ? "active" : ""}" data-spot-i="${i}">
-          ${titleCase(p.title)}
-        </button>
-      `
-      )
-      .join("");
+  // Riwayat gabungan: komik orisinal + rak manga, terbaru di depan
+  function combinedHistory() {
+    const readMap = state.progress.read || {};
+    const orig = (state.progress.history || [])
+      .map((h) => {
+        const s = getAllSeries().find((x) => x.id === h.seriesId);
+        if (!s) return null;
+        const ep = s.episodes.find((e) => e.id === h.epId) || s.episodes[0];
+        return {
+          at: h.at || 0,
+          title: titleCase(s.title),
+          cover: s.cover,
+          ep: `Ep. ${ep.number}: ${titleCase(ep.title)}`,
+          pct: readMap[epKey(s.id, ep.id)] || 0,
+          hash: `#read/${s.id}/${ep.id}`,
+          external: false
+        };
+      })
+      .filter(Boolean);
+    const manga = (state.kmHistory || []).map((h) => ({
+      at: h.at || 0,
+      title: h.title,
+      cover: h.cover,
+      ep: h.chTitle,
+      pct: readMap[epKey(`km-${h.slug}`, h.chId)] || 0,
+      hash: `#kmread/${encodeURIComponent(h.slug)}/${encodeURIComponent(h.chId)}`,
+      external: true
+    }));
+    return orig.concat(manga).sort((a, b) => b.at - a.at);
+  }
 
-    $("spotlight-dots").querySelectorAll("[data-spot-i]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.spotlightIdx = Number(btn.dataset.spotI);
-        renderSpotlight();
-        startHeroAutoSlide();
-      });
+  function resumeCardHtml(item) {
+    return `
+      <button type="button" class="resume-card" data-resume-hash="${escapeHtml(item.hash)}">
+        <span class="resume-thumb"><img src="${escapeHtml(item.cover)}" alt="" width="56" height="78" loading="lazy"${item.external ? ' referrerpolicy="no-referrer"' : ""} /></span>
+        <span class="resume-text">
+          <span class="resume-title">${escapeHtml(item.title)}</span>
+          <span class="resume-ep">${escapeHtml(item.ep)}</span>
+          <span class="mini-bar" aria-hidden="true"><span class="mini-bar-fill" style="width:${Math.max(4, item.pct)}%"></span></span>
+          <span class="resume-pct">${item.pct ? `${item.pct}% terbaca` : "Baru dibuka"}</span>
+        </span>
+      </button>`;
+  }
+
+  function bindResume(container) {
+    container.querySelectorAll("[data-resume-hash]").forEach((el) => {
+      el.addEventListener("click", () => navigate(el.dataset.resumeHash));
     });
   }
 
   function renderHomeResume() {
-    const hist = (state.progress.history || []).slice(0, 6);
+    const items = combinedHistory().slice(0, 6);
     const sec = $("home-resume-section");
-    if (!hist.length) {
-      sec.classList.add("hidden");
-      return;
-    }
-    sec.classList.remove("hidden");
-    const readMap = state.progress.read || {};
-    $("home-resume-strip").innerHTML = hist
-      .map((item) => {
-        const s = findSeries(item.seriesId);
-        const ep = s.episodes.find((e) => e.id === item.epId) || s.episodes[0];
-        const pct = readMap[epKey(s.id, ep.id)] || 15;
-        return `
-          <article class="resume-card" data-resume="${s.id}/${ep.id}">
-            <img src="${s.cover}" alt="${titleCase(s.title)}" />
-            <div>
-              <div class="resume-title">${titleCase(s.title)}</div>
-              <div class="resume-ep">Ep. ${ep.number} — ${titleCase(ep.title)}</div>
-              <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
-              <span class="sec-sub" style="font-size:11.5px;display:block;margin-top:4px;">${pct}% terbaca</span>
-            </div>
-          </article>
-        `;
-      })
-      .join("");
-
-    $("home-resume-strip").querySelectorAll("[data-resume]").forEach((el) => {
-      el.addEventListener("click", () => navigate(`#read/${el.dataset.resume}`));
-    });
+    sec.classList.toggle("hidden", !items.length);
+    if (!items.length) return;
+    const strip = $("home-resume-strip");
+    strip.innerHTML = items.map(resumeCardHtml).join("");
+    bindResume(strip);
   }
 
+  // Jadwal: satu baris per hari, stempel hari + serial + episode terbaru
   function renderHomeDaySchedule() {
-    $("home-day-tabs").innerHTML = DAYS.map(
-      (d) => `<button type="button" class="day-tab ${state.homeDay === d.key ? "active" : ""}" data-day="${d.key}">${d.label}</button>`
-    ).join("");
-
-    $("home-day-tabs").querySelectorAll("[data-day]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.homeDay = btn.dataset.day;
-        renderHomeDaySchedule();
-      });
-    });
-
-    const filtered = getAllSeries().filter((s) => state.homeDay === "SEMUA" || s.release_day === state.homeDay);
     const box = $("home-day-cards");
-    box.innerHTML = filtered.map(comicCardHtml).join("");
+    box.innerHTML = DAYS.map((d) => {
+      const s = getAllSeries().find((x) => x.release_day === d.key);
+      if (!s) return "";
+      const lastEp = s.episodes[s.episodes.length - 1];
+      return `
+        <li>
+          <button type="button" class="week-row" data-open-comic="${s.id}">
+            <span class="day-stamp day-stamp-lg">${d.short}</span>
+            <span class="week-text">
+              <span class="week-title">${titleCase(s.title)}</span>
+              <span class="week-ep">${lastEp ? `Terbaru: Ep. ${lastEp.number}, ${titleCase(lastEp.title)}` : ""}</span>
+            </span>
+          </button>
+        </li>`;
+    }).join("");
     bindComicCards(box);
   }
 
-  function renderHomeRanking() {
-    const ranked = getAllSeries()
-      .slice()
-      .sort((a, b) => parseViews(b.views) - parseViews(a.views));
-
-    const el = $("home-ranking-list");
-    el.innerHTML = ranked
-      .map(
-        (s, i) => `
-        <div class="rank-row" data-open-comic="${s.id}">
-          <span class="rank-num">${i + 1}</span>
-          <img class="rank-thumb" src="${s.cover}" alt="${titleCase(s.title)}" />
-          <div>
-            <div class="rank-title">${titleCase(s.title)}</div>
-            <div class="rank-meta">${s.genre.split("·")[0].trim()} · ★ ${s.rating || "9.8"}</div>
-          </div>
-          <span class="rank-views">${s.views || "45 rb"}</span>
-        </div>
-      `
-      )
-      .join("");
-    bindComicCards(el);
-  }
-
   function renderHomeGenres() {
-    const tiles = GENRES.filter((g) => g.key !== "all");
     const box = $("home-genre-tiles");
-    box.innerHTML = tiles
+    box.innerHTML = GENRES.filter((g) => g.key !== "all")
       .map((g) => {
         const count = getAllSeries().filter((s) => (s.tags || []).includes(g.key)).length;
-        return `
-          <button type="button" class="genre-tile" data-jump-genre="${g.key}">
-            <strong>${g.label}</strong>
-            <span>${count} serial tersedia</span>
-          </button>
-        `;
+        return `<button type="button" class="genre-word" data-jump-genre="${g.key}">${g.label}<span class="genre-count">${count}</span></button>`;
       })
       .join("");
     box.querySelectorAll("[data-jump-genre]").forEach((btn) => {
@@ -524,325 +495,49 @@
     });
   }
 
+  // Rak manga di beranda: judul besar dari server manga-api
+  async function renderHomeMangaShelf() {
+    const row = $("home-manga-row");
+    if (!KM_API) {
+      row.innerHTML = kmNotConfiguredHtml();
+      return;
+    }
+    row.innerHTML = skeletonCardsHtml(5);
+    const results = await Promise.allSettled(SHELF_SLUGS.map((slug) => kmLoadSeries(slug)));
+    const list = results.filter((r) => r.status === "fulfilled").map((r) => r.value);
+    if (!list.length) {
+      row.innerHTML = kmErrorHtml(new Error("Rak manga belum bisa dimuat"));
+      const retry = row.querySelector("[data-km-retry]");
+      if (retry) retry.addEventListener("click", renderHomeMangaShelf);
+      return;
+    }
+    row.innerHTML = list
+      .map((s) => {
+        const latest = s.episodes[s.episodes.length - 1];
+        return kmCardHtml({ title: s.title, thumb: s.cover, type: s.type, endpoint: s.slug, chapter: latest ? latest.title : "" });
+      })
+      .join("");
+    bindKmCards(row);
+  }
+
   function renderHomePage() {
     renderSpotlight();
-    startHeroAutoSlide();
     renderHomeResume();
     const grid = $("home-latest-grid");
     grid.innerHTML = getAllSeries().map(comicCardHtml).join("");
     bindComicCards(grid);
-    renderHomeViralShowcase();
+    renderHomeMangaShelf();
     renderHomeDaySchedule();
-    renderHomeRanking();
     renderHomeGenres();
   }
 
-  // ==================== ANILIST GRAPHQL API + CURATED FALLBACK (100% LEGAL & FAST) ====================
-  const ANILIST_API = "https://graphql.anilist.co";
-
-  const VIRAL_FALLBACK = [
-    { id: 86123, title: "Black Clover", native: "ブラッククローバー", type: "Manga", country: "JP", score: 8.1, popularity: 195000, chapters: 376, status: "Sedang Tayang", genres: ["Action", "Fantasy", "Adventure"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx86123-1R5f2x6x2s4Y.jpg", author: "Yuuki Tabata", siteUrl: "https://anilist.co/manga/86123", synopsis: "Asta dan Yuno tumbuh bersama di panti asuhan gereja pinggiran Kerajaan Clover. Saat semua orang lahir dengan sihir, Asta lahir tanpa setetes pun mana—hingga grimoire daun semanggi lima misterius berisi kekuatan anti-sihir memilihnya dalam perjalanan menjadi Kaisar Sihir." },
-    { id: 102988, title: "Tokyo Revengers", native: "東京卍リベンジャーズ", type: "Manga", country: "JP", score: 7.7, popularity: 215000, chapters: 278, status: "Tamat", genres: ["Action", "Drama", "Supernatural"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx102988-b38z3w8yV2p5.jpg", author: "Ken Wakui", siteUrl: "https://anilist.co/manga/102988", synopsis: "Hidup Takemichi Hanagaki berada di titik terendah ketika ia mendengar mantan pacarnya saat SMP tewas akibat konflik Geng Tokyo Manji. Setelah terdorong ke rel kereta, ia melompat 12 tahun ke masa lalu—dan bersumpah mengubah nasib dengan naik ke puncak geng tersebut." },
-    { id: 105398, title: "Solo Leveling", native: "나 혼자만 레벨업", type: "Manhwa", country: "KR", score: 8.6, popularity: 380000, chapters: 200, status: "Tamat", genres: ["Action", "Adventure", "Fantasy"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx105398-b673fdb5csb3.png", author: "Chugong · DUBU", siteUrl: "https://anilist.co/manga/105398", synopsis: "Sepuluh tahun setelah gerbang dungeon terbuka di seluruh dunia, Sung Jinwoo dikenal sebagai Hunter peringkat-E terlemah. Setelah selamat dari dungeon ganda mematikan, ia terpilih oleh Sistem misterius yang memungkinkannya naik level tanpa batas." },
-    { id: 30013, title: "One Piece", native: "ONE PIECE", type: "Manga", country: "JP", score: 9.1, popularity: 340000, chapters: 1130, status: "Sedang Tayang", genres: ["Action", "Adventure", "Fantasy"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30013-ulXvn0HrGCMq.jpg", author: "Eiichiro Oda", siteUrl: "https://anilist.co/manga/30013", synopsis: "Monkey D. Luffy berlayar mengarungi Grand Line bersama kru Bajak Laut Topi Jerami demi menemukan harta karun legendaris One Piece dan menjadi Raja Bajak Laut." },
-    { id: 105778, title: "Chainsaw Man", native: "チェンソーマン", type: "Manga", country: "JP", score: 8.7, popularity: 360000, chapters: 185, status: "Sedang Tayang", genres: ["Action", "Horror", "Supernatural"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx105778-74cdSuEdSpSI.jpg", author: "Tatsuki Fujimoto", siteUrl: "https://anilist.co/manga/105778", synopsis: "Denji yang terlilit hutang ayahnya berburu iblis bersama Pochita, anjing iblis gergaji. Setelah dikhianati dan dibunuh, Pochita menyatu dengan jantungnya—melahirkan Chainsaw Man." },
-    { id: 101517, title: "Jujutsu Kaisen", native: "呪術廻戦", type: "Manga", country: "JP", score: 8.4, popularity: 310000, chapters: 271, status: "Tamat", genres: ["Action", "Drama", "Supernatural"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx101517-H3TdM3g5ZUe9.jpg", author: "Gege Akutami", siteUrl: "https://anilist.co/manga/101517", synopsis: "Demi menyelamatkan teman-temannya dari kutukan mematikan, Yuji Itadori menelan jari sang Raja Kutukan Ryomen Sukuna dan bergabung dengan SMA Jujutsu Tokyo." },
-    { id: 106130, title: "Blue Lock", native: "ブルーロック", type: "Manga", country: "JP", score: 8.4, popularity: 225000, chapters: 285, status: "Sedang Tayang", genres: ["Sports", "Drama", "Action"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx106130-x3p7o9m1zX4y.jpg", author: "Muneyuki Kaneshiro", siteUrl: "https://anilist.co/manga/106130", synopsis: "300 striker muda Jepang dikumpulkan di fasilitas tertutup Blue Lock untuk melahirkan satu penyerang paling egois demi membawa Jepang menjuarai Piala Dunia." },
-    { id: 131670, title: "Wind Breaker", native: "WIND BREAKER", type: "Manga", country: "JP", score: 7.9, popularity: 118000, chapters: 165, status: "Sedang Tayang", genres: ["Action", "Drama"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx131670-Y6g3sV2z9A2D.jpg", author: "Satoru Nii", siteUrl: "https://anilist.co/manga/131670", synopsis: "Haruka Sakura masuk SMA Furin untuk bertarung melawan yang terkuat—namun justru menemukan bahwa geng siswa Furin adalah pelindung utama kota mereka." },
-    { id: 125828, title: "Sakamoto Days", native: "SAKAMOTO DAYS", type: "Manga", country: "JP", score: 8.3, popularity: 155000, chapters: 192, status: "Sedang Tayang", genres: ["Action", "Comedy"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx125828-6w8z9B1h3k2L.jpg", author: "Yuto Suzuki", siteUrl: "https://anilist.co/manga/125828", synopsis: "Taro Sakamoto dulunya pembunuh bayaran paling ditakuti di dunia bawah. Kini ia pensiun dan menjaga toko kelontong—sambil tetap melindungi keluarganya dari para pembunuh yang memburunya." },
-    { id: 169355, title: "Kagurabachi", native: "カグラバチ", type: "Manga", country: "JP", score: 8.3, popularity: 132000, chapters: 62, status: "Sedang Tayang", genres: ["Action", "Fantasy"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx169355-3v7K8f2m1R5s.jpg", author: "Takeru Hokazono", siteUrl: "https://anilist.co/manga/169355", synopsis: "Chihiro Rokuhira terbangun setiap pagi dengan dendam membara setelah enam pedang sihir mahakarya ayahnya dicuri kelompok penyihir gelap Hishaku." },
-    { id: 119257, title: "Omniscient Reader", native: "전지적 독자 시점", type: "Manhwa", country: "KR", score: 8.8, popularity: 245000, chapters: 240, status: "Sedang Tayang", genres: ["Action", "Adventure", "Fantasy"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx119257-k8g3f5j2m4N1.jpg", author: "singNsong · Sleepy-C", siteUrl: "https://anilist.co/manga/119257", synopsis: "Kim Dokja adalah satu-satunya pembaca setia web novel yang tamat selama 10 tahun. Tiba-tiba dunia nyata berubah persis menjadi skenario bertahan hidup di dalam novel tersebut." },
-    { id: 132029, title: "Dandadan", native: "ダンダダン", type: "Manga", country: "JP", score: 8.5, popularity: 198000, chapters: 178, status: "Sedang Tayang", genres: ["Action", "Comedy", "Sci-Fi", "Supernatural"], cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx132029-9r4j6s8k1B3m.jpg", author: "Yukinobu Tatsu", siteUrl: "https://anilist.co/manga/132029", synopsis: "Momo percaya hantu tapi tidak percaya alien; Okarun percaya alien tapi tidak percaya hantu. Taruhan mereka justru menyeret keduanya ke pertempuran supranatural paling liar." }
-  ];
-
   function skeletonCardsHtml(count = 6) {
-    return Array.from({ length: count })
-      .map(() => `<div class="skel-card"><div class="skel-box"></div><div class="skel-line"></div><div class="skel-line short"></div></div>`)
-      .join("");
-  }
-
-  function cleanDesc(html) {
-    return String(html || "")
-      .replace(/<br\s*\/?>/gi, " ")
-      .replace(/<[^>]+>/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
-  }
-
-  function normalizeAniList(m) {
-    const statusMap = { RELEASING: "Sedang Tayang", FINISHED: "Tamat", HIATUS: "Hiatus", NOT_YET_RELEASED: "Segera" };
-    const typeLbl = m.countryOfOrigin === "KR" ? "Manhwa" : m.countryOfOrigin === "CN" ? "Manhua" : "Manga";
-    const authors = (m.staff?.edges || [])
-      .filter((e) => /story|art/i.test(e.role || ""))
-      .map((e) => e.node?.name?.full)
-      .filter(Boolean);
-    return {
-      id: m.id,
-      title: m.title?.english || m.title?.romaji || "Untitled",
-      native: m.title?.native || "",
-      type: typeLbl,
-      country: m.countryOfOrigin || "JP",
-      score: m.averageScore ? Number((m.averageScore / 10).toFixed(1)) : null,
-      popularity: m.popularity || 0,
-      chapters: m.chapters || null,
-      status: statusMap[m.status] || m.status || "Resmi",
-      genres: m.genres || [],
-      cover: m.coverImage?.extraLarge || m.coverImage?.large || "",
-      banner: m.bannerImage || m.coverImage?.extraLarge || "",
-      author: [...new Set(authors)].slice(0, 2).join(" · ") || "Kreator Resmi",
-      siteUrl: m.siteUrl || `https://anilist.co/manga/${m.id}`,
-      synopsis: cleanDesc(m.description) || "Sinopsis belum tersedia."
-    };
-  }
-
-  async function anilistQuery(query, variables, cacheKey) {
-    if (state.mangaCache[cacheKey]) return state.mangaCache[cacheKey];
-    try {
-      const ss = sessionStorage.getItem(`al_${cacheKey}`);
-      if (ss) {
-        const parsed = JSON.parse(ss);
-        state.mangaCache[cacheKey] = parsed;
-        return parsed;
-      }
-    } catch { /* ignore */ }
-
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 5000);
-    try {
-      const res = await fetch(ANILIST_API, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ query, variables }),
-        signal: ctrl.signal
-      });
-      clearTimeout(timer);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      const data = json.data;
-      state.mangaCache[cacheKey] = data;
-      try { sessionStorage.setItem(`al_${cacheKey}`, JSON.stringify(data)); } catch { /* ignore */ }
-      return data;
-    } catch (err) {
-      clearTimeout(timer);
-      throw err;
-    }
-  }
-
-  const MEDIA_FIELDS = `
-    id
-    title { romaji english native }
-    countryOfOrigin
-    averageScore
-    popularity
-    chapters
-    status
-    genres
-    description(asHtml: false)
-    siteUrl
-    bannerImage
-    coverImage { extraLarge large }
-    staff(perPage: 4) { edges { role node { name { full } } } }
-  `;
-
-  function registerMalItems(items) {
-    (items || []).forEach((m) => {
-      if (m && m.id) state.malItemsById[m.id] = m;
-    });
-  }
-  registerMalItems(VIRAL_FALLBACK);
-
-  function malCardHtml(m) {
-    const score = m.score ? m.score.toFixed(1) : "8.0";
-    const genres = (m.genres || []).slice(0, 2).join(" · ") || m.type;
-    const chTxt = m.chapters ? `${m.chapters} Chapter` : m.status;
-    return `
-      <article class="comic-card" data-open-mal="${m.id}" tabindex="0">
-        <div class="comic-thumb">
-          <img src="${m.cover}" alt="${escapeHtml(m.title)}" loading="lazy" onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(145deg,#181c28,#2a1620)';" />
-          <span class="card-badge-tl">${escapeHtml(m.type)}</span>
-          <span class="card-badge-br">★ ${score}</span>
-        </div>
-        <div class="comic-card-body">
-          <h3 class="comic-card-title">${escapeHtml(m.title)}</h3>
-          <span class="comic-card-genre">${escapeHtml(genres)}</span>
-          <span class="comic-card-ep">${escapeHtml(chTxt)}</span>
-        </div>
-      </article>
-    `;
-  }
-
-  function bindMalCards(container) {
-    container.querySelectorAll("[data-open-mal]").forEach((el) => {
-      const go = () => navigate(`#mal/${el.dataset.openMal}`);
-      el.addEventListener("click", go);
-      el.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
-    });
-  }
-
-  async function fetchViralCurated() {
-    const q = `query ($ids: [Int]) {
-      Page(perPage: 12) {
-        media(type: MANGA, id_in: $ids, sort: POPULARITY_DESC) { ${MEDIA_FIELDS} }
-      }
-    }`;
-    const ids = [86123, 102988, 105398, 30013, 105778, 101517, 106130, 131670, 125828, 169355, 119257, 132029];
-    try {
-      const data = await anilistQuery(q, { ids }, "viral_curated_12");
-      const raw = (data?.Page?.media || []).map(normalizeAniList);
-      // Order Black Clover & Tokyo Revengers up front as requested
-      const orderMap = new Map(ids.map((id, i) => [id, i]));
-      raw.sort((a, b) => (orderMap.get(a.id) ?? 99) - (orderMap.get(b.id) ?? 99));
-      if (raw.length) {
-        registerMalItems(raw);
-        return raw;
-      }
-    } catch { /* graceful fallback below */ }
-    return VIRAL_FALLBACK;
-  }
-
-  async function renderHomeViralShowcase() {
-    const grid = $("home-viral-grid");
-    if (!grid) return;
-    grid.innerHTML = skeletonCardsHtml(6);
-    const items = await fetchViralCurated();
-    grid.innerHTML = items.slice(0, 6).map(malCardHtml).join("");
-    bindMalCards(grid);
-  }
-
-  async function renderMangaDirectoryPage() {
-    const grid = $("manga-api-grid");
-    const sub = $("manga-dir-sub");
-    $("manga-cat-pills").querySelectorAll("[data-mcat]").forEach((b) => {
-      b.classList.toggle("active", !state.mangaQuery && b.dataset.mcat === state.mangaCat);
-    });
-
-    grid.innerHTML = skeletonCardsHtml(12);
-    try {
-      let items = [];
-      if (state.mangaQuery) {
-        sub.textContent = `Hasil pencarian untuk "${state.mangaQuery}" · Tautan baca resmi legal`;
-        const q = `query ($search: String) {
-          Page(perPage: 18) {
-            media(type: MANGA, search: $search, sort: POPULARITY_DESC, isAdult: false) { ${MEDIA_FIELDS} }
-          }
-        }`;
-        const data = await anilistQuery(q, { search: state.mangaQuery }, `q_${state.mangaQuery.toLowerCase()}`);
-        items = (data?.Page?.media || []).map(normalizeAniList);
-      } else if (state.mangaCat === "viral") {
-        sub.textContent = "Black Clover, Tokyo Revengers, Solo Leveling, One Piece & serial paling viral";
-        items = await fetchViralCurated();
-      } else if (state.mangaCat === "manhwa") {
-        sub.textContent = "Top Manhwa Korea terpopuler · Data real-time AniList";
-        const q = `query { Page(perPage: 18) { media(type: MANGA, countryOfOrigin: "KR", sort: POPULARITY_DESC, isAdult: false) { ${MEDIA_FIELDS} } } }`;
-        const data = await anilistQuery(q, {}, "al_manhwa_18");
-        items = (data?.Page?.media || []).map(normalizeAniList);
-      } else if (state.mangaCat === "publishing") {
-        sub.textContent = "Serial manga & manhwa yang sedang aktif rilis";
-        const q = `query { Page(perPage: 18) { media(type: MANGA, status: RELEASING, sort: POPULARITY_DESC, isAdult: false) { ${MEDIA_FIELDS} } } }`;
-        const data = await anilistQuery(q, {}, "al_releasing_18");
-        items = (data?.Page?.media || []).map(normalizeAniList);
-      } else if (state.mangaCat === "top") {
-        sub.textContent = "Peringkat rating tertinggi sepanjang masa";
-        const q = `query { Page(perPage: 18) { media(type: MANGA, sort: SCORE_DESC, isAdult: false) { ${MEDIA_FIELDS} } } }`;
-        const data = await anilistQuery(q, {}, "al_top_score_18");
-        items = (data?.Page?.media || []).map(normalizeAniList);
-      } else {
-        sub.textContent = "Paling populer berdasarkan jumlah pembaca global";
-        const q = `query { Page(perPage: 18) { media(type: MANGA, sort: POPULARITY_DESC, isAdult: false) { ${MEDIA_FIELDS} } } }`;
-        const data = await anilistQuery(q, {}, "al_pop_18");
-        items = (data?.Page?.media || []).map(normalizeAniList);
-      }
-
-      registerMalItems(items);
-      if (!items.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1;padding:36px;text-align:center;color:var(--text-muted);">Tidak ada judul yang cocok dengan pencarianmu.</div>`;
-        return;
-      }
-      grid.innerHTML = items.map(malCardHtml).join("");
-      bindMalCards(grid);
-    } catch {
-      // Seamless local fallback if API unavailable
-      const q = (state.mangaQuery || "").toLowerCase();
-      let fb = VIRAL_FALLBACK.filter((m) => {
-        if (q) return m.title.toLowerCase().includes(q) || m.genres.some((g) => g.toLowerCase().includes(q));
-        if (state.mangaCat === "manhwa") return m.type === "Manhwa";
-        if (state.mangaCat === "publishing") return m.status === "Sedang Tayang";
-        return true;
-      });
-      if (!fb.length) fb = VIRAL_FALLBACK;
-      grid.innerHTML = fb.map(malCardHtml).join("");
-      bindMalCards(grid);
-    }
-  }
-
-  async function renderMalDetailPage(malId) {
-    const grid = $("mal-detail-grid");
-    const linksBox = $("mal-official-links");
-    grid.innerHTML = `<div style="grid-column:1/-1;padding:40px 0;color:var(--text-muted);">Memuat detail komik...</div>`;
-    linksBox.innerHTML = "";
-
-    let m = state.malItemsById[malId];
-    if (!m) {
-      try {
-        const q = `query ($id: Int) { Media(id: $id, type: MANGA) { ${MEDIA_FIELDS} } }`;
-        const data = await anilistQuery(q, { id: malId }, `al_id_${malId}`);
-        if (data?.Media) {
-          m = normalizeAniList(data.Media);
-          state.malItemsById[m.id] = m;
-        }
-      } catch { /* handled below */ }
-    }
-    if (!m) m = VIRAL_FALLBACK[0];
-
-    const qTitle = encodeURIComponent(m.title);
-    document.title = `${m.title} — TintaPress`;
-    $("mal-crumb-text").textContent = `${m.type} · ${(m.genres || []).slice(0, 3).join(" · ")}`;
-    $("mal-backdrop").style.backgroundImage = `url('${m.banner || m.cover}')`;
-
-    grid.innerHTML = `
-      <div class="detail-poster"><img src="${m.cover}" alt="${escapeHtml(m.title)}" /></div>
-      <div class="detail-info">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <span class="soft-pill">${escapeHtml(m.type)} Populer</span>
-          <span class="ep-pill">${escapeHtml(m.status)}</span>
-        </div>
-        <h1 class="detail-title">${escapeHtml(m.title)}</h1>
-        ${m.native ? `<p class="detail-tagline">${escapeHtml(m.native)}</p>` : ""}
-        <div class="detail-stats-row">
-          <div class="detail-stat-box"><span>Rating</span><strong>★ ${m.score ? m.score.toFixed(1) : "8.0"} / 10</strong></div>
-          <div class="detail-stat-box"><span>Pembaca Global</span><strong>${m.popularity ? m.popularity.toLocaleString("id-ID") : "100.000+"}</strong></div>
-          <div class="detail-stat-box"><span>Chapter</span><strong>${m.chapters || "Ongoing"}</strong></div>
-          <div class="detail-stat-box"><span>Kreator</span><strong>${escapeHtml(m.author)}</strong></div>
-        </div>
-        <div class="detail-synopsis-box">
-          <strong style="font-size:12px;color:var(--accent);display:block;margin-bottom:6px;">Sinopsis</strong>
-          ${escapeHtml(m.synopsis)}
-        </div>
-        <div class="detail-actions">
-          <a href="https://mangaplus.shueisha.co.jp/search_result?keyword=${qTitle}" target="_blank" rel="noopener" class="btn-primary">Baca Resmi di MANGA Plus ↗</a>
-          <a href="${m.siteUrl}" target="_blank" rel="noopener" class="btn-secondary">Detail di AniList ↗</a>
-        </div>
-      </div>
-    `;
-
-    const officialLinks = [
-      { name: "MANGA Plus by SHUEISHA", desc: "Chapter terbaru Shonen Jump resmi & gratis (Black Clover, One Piece, Chainsaw Man, Sakamoto Days, Kagurabachi, Dandadan).", url: `https://mangaplus.shueisha.co.jp/search_result?keyword=${qTitle}` },
-      { name: "LINE Webtoon Indonesia", desc: "Platform resmi manhwa & webtoon berbahasa Indonesia gratis.", url: `https://www.webtoons.com/id/search?keyword=${qTitle}` },
-      { name: "Kodansha K MANGA", desc: "Platform resmi penerbit Kodansha (Tokyo Revengers, Blue Lock, Wind Breaker, dll.).", url: `https://kmanga.kodansha.com/search?keyword=${qTitle}` },
-      { name: "AniList Official", desc: "Lihat daftar volume, karakter, rating komunitas global, & rekomendasi serupa.", url: m.siteUrl }
-    ];
-
-    linksBox.innerHTML = officialLinks
-      .map(
-        (l) => `
-        <a href="${l.url}" target="_blank" rel="noopener" class="official-card">
-          <strong>${l.name}</strong>
-          <span>${l.desc}</span>
-          <span class="go-lbl">Buka platform resmi →</span>
-        </a>
-      `
-      )
-      .join("");
+    return (
+      `<span class="sr-only">Memuat...</span>` +
+      Array.from({ length: count })
+        .map(() => `<div class="skel-card" aria-hidden="true"><div class="skel-box"></div><div class="skel-line"></div><div class="skel-line short"></div></div>`)
+        .join("")
+    );
   }
 
   // ==================== BACA ONLINE (manga-api / Komiku) ====================
@@ -863,8 +558,8 @@
   })();
 
   const KM_CATS = {
-    terbaru: { label: "Update terbaru dari Komiku", path: (p) => `/manga/page/${p}` },
-    populer: { label: "Rekomendasi pilihan", path: (p) => `/manga/popular/${p}` },
+    terbaru: { label: "Baru update di sumber", path: (p) => `/manga/page/${p}` },
+    populer: { label: "Rekomendasi sumber", path: (p) => `/manga/popular/${p}` },
     manhwa: { label: "Manhwa Korea terbaru", path: (p) => `/manhwa/page/${p}` },
     manhua: { label: "Manhua China terbaru", path: (p) => `/manhua/page/${p}` }
   };
@@ -889,7 +584,8 @@
 
   function kmImg(src, alt, extra = "") {
     const safe = /^https?:\/\//i.test(src || "") ? src : "";
-    return `<img src="${escapeHtml(safe)}" alt="${escapeHtml(alt)}" loading="lazy" referrerpolicy="no-referrer" ${extra} onerror="this.style.visibility='hidden';this.parentElement.style.background='linear-gradient(145deg,#181c28,#2a1620)';" />`;
+    // Gagal muat: sembunyikan gambar, bingkai panel jadi screentone kosong (.img-missing)
+    return `<img src="${escapeHtml(safe)}" alt="${escapeHtml(alt)}" loading="lazy" referrerpolicy="no-referrer" ${extra} onerror="this.style.visibility='hidden';this.parentElement.classList.add('img-missing');" />`;
   }
 
   function kmChapterNumber(title, fallback) {
@@ -904,36 +600,34 @@
 
   function kmNotConfiguredHtml() {
     return `
-      <div class="km-empty">
-        <strong>Server "Baca Online" belum diatur</strong>
-        <span>Jalankan manga-api dari folder <code>server/</code> (lihat <code>server/README.md</code>), lalu isi alamatnya di <code>website/config.js</code>.
-        Untuk tes cepat, buka halaman ini dengan <code>?api=http://localhost:3000/api</code>.</span>
+      <div class="state-box">
+        <strong>Rak manga belum tersambung</strong>
+        <span>Server manga belum diatur. Jalankan folder <code>server/</code> lalu isi alamatnya di <code>website/config.js</code>.</span>
       </div>`;
   }
 
   function kmErrorHtml(err) {
     return `
-      <div class="km-empty">
-        <strong>Gagal memuat data</strong>
-        <span>${escapeHtml(err && err.message ? err.message : "Server tidak merespons")}. Cek apakah server manga-api sedang jalan, lalu coba lagi.</span>
-        <button type="button" class="btn-secondary" data-km-retry>Coba lagi</button>
+      <div class="state-box">
+        <strong>Rak manga tidak bisa dimuat</strong>
+        <span>${escapeHtml(err && err.message ? err.message : "Server tidak merespons")}. Server manga mungkin sedang mati atau sibuk.</span>
+        <button type="button" class="btn-secondary btn-sm" data-km-retry>Muat ulang</button>
       </div>`;
   }
 
   function kmCardHtml(m) {
     const slug = String(m.endpoint || "").replace(/^\/+|\/+$/g, "");
     if (!slug || !m.title) return "";
-    const sub = m.chapter || m.updated_on || m.upload_on || "";
+    const meta = m.updated_on || m.upload_on || "";
     return `
-      <article class="comic-card" data-open-km="${escapeHtml(slug)}" tabindex="0">
+      <article class="comic-card" data-open-km="${escapeHtml(slug)}" tabindex="0" aria-label="${escapeHtml(m.title)}">
         <div class="comic-thumb">
-          ${kmImg(m.thumb, m.title)}
-          ${m.type ? `<span class="card-badge-tl">${escapeHtml(m.type)}</span>` : ""}
+          ${kmImg(m.thumb, "", 'width="300" height="420"')}
         </div>
         <div class="comic-card-body">
           <h3 class="comic-card-title">${escapeHtml(m.title)}</h3>
-          <span class="comic-card-genre">${escapeHtml(m.updated_on || m.upload_on || m.type || "")}</span>
-          ${sub && sub !== (m.updated_on || m.upload_on) ? `<span class="comic-card-ep">${escapeHtml(sub)}</span>` : ""}
+          <span class="comic-card-genre">${escapeHtml([m.type, meta].filter(Boolean).join(", "))}</span>
+          ${m.chapter ? `<span class="comic-card-ep">${escapeHtml(m.chapter)}</span>` : ""}
         </div>
       </article>`;
   }
@@ -948,28 +642,18 @@
 
   function renderKmResume() {
     const box = $("km-resume");
-    const hist = (state.kmHistory || []).slice(0, 6);
     if (!box) return;
-    if (!hist.length || state.kmQuery) {
+    const items = combinedHistory().filter((h) => h.external).slice(0, 6);
+    if (!items.length || state.kmQuery) {
       box.innerHTML = "";
       box.classList.add("hidden");
       return;
     }
     box.classList.remove("hidden");
     box.innerHTML = `
-      <h3 class="km-resume-title">Lanjut baca</h3>
-      <div class="km-resume-strip">${hist
-        .map(
-          (h) => `
-          <button type="button" class="km-resume-card" data-km-resume="${escapeHtml(`${encodeURIComponent(h.slug)}/${encodeURIComponent(h.chId)}`)}">
-            <span class="km-resume-thumb">${kmImg(h.cover, h.title)}</span>
-            <span class="km-resume-text"><strong>${escapeHtml(h.title)}</strong><span>${escapeHtml(h.chTitle)}</span></span>
-          </button>`
-        )
-        .join("")}</div>`;
-    box.querySelectorAll("[data-km-resume]").forEach((b) => {
-      b.addEventListener("click", () => navigate(`#kmread/${b.dataset.kmResume}`));
-    });
+      <h2 class="km-resume-title">Lanjut baca</h2>
+      <div class="resume-strip">${items.map(resumeCardHtml).join("")}</div>`;
+    bindResume(box);
   }
 
   async function renderKmDirectoryPage() {
@@ -982,7 +666,7 @@
     renderKmResume();
 
     if (!KM_API) {
-      sub.textContent = "Manga, manhwa & manhua bahasa Indonesia";
+      sub.textContent = "Manga, manhwa, dan manhua bahasa Indonesia";
       grid.innerHTML = kmNotConfiguredHtml();
       pager.classList.add("hidden");
       return;
@@ -1008,7 +692,9 @@
       const items = (data.manga_list || []).filter((m) => m && m.title && m.endpoint);
       $("km-next-page").disabled = items.length === 0;
       if (!items.length) {
-        grid.innerHTML = `<div class="km-empty"><strong>Tidak ada judul</strong><span>${state.kmQuery ? "Coba kata kunci lain." : "Halaman ini kosong."}</span></div>`;
+        grid.innerHTML = state.kmQuery
+          ? `<div class="state-box"><strong>Tidak ada judul "${escapeHtml(state.kmQuery)}"</strong><span>Coba ejaan lain, atau cukup sebagian judul, misalnya "clover".</span></div>`
+          : `<div class="state-box"><strong>Halaman ini kosong</strong><span>Kamu sudah sampai ujung daftar. Kembali ke halaman sebelumnya.</span></div>`;
         return;
       }
       grid.innerHTML = items.map(kmCardHtml).join("");
@@ -1034,13 +720,12 @@
       title: d.title,
       altTitle: d.alt_title || "",
       cover: d.thumb || "",
-      accent: "#e12637",
-      season: "Chapter Terbaru",
+      season: "Chapter terbaru",
       type: d.type || "Komik",
       author: d.author || "-",
       status: d.status || "-",
       genres,
-      genre: genres.join(" · ") || d.type || "",
+      genre: genres.join(", ") || d.type || "",
       synopsis: d.synopsis || "",
       episodes: chapters.map((c, i) => ({
         id: String(c.chapter_endpoint).replace(/^\/+|\/+$/g, ""),
@@ -1077,15 +762,13 @@
   async function renderKmDetailPage(slug) {
     const grid = $("km-detail-grid");
     const list = $("km-chapter-list");
-    $("km-backdrop").style.backgroundImage = "";
-    $("km-crumb-text").textContent = "Baca Online";
     $("km-ch-count").textContent = "";
     list.innerHTML = "";
     if (!KM_API) {
       grid.innerHTML = kmNotConfiguredHtml();
       return;
     }
-    grid.innerHTML = `<div style="grid-column:1/-1;padding:40px 0;color:var(--text-muted);">Memuat detail komik...</div>`;
+    grid.innerHTML = `<div class="state-box state-quiet" role="status">Memuat judul...</div>`;
     let s;
     try {
       s = await kmLoadSeries(slug);
@@ -1099,9 +782,7 @@
     if (state.route !== "km-detail" || state.kmDetailSlug !== slug) return;
 
     state.kmDetail = s;
-    document.title = `${s.title} — TintaPress`;
-    $("km-crumb-text").textContent = [s.type, ...s.genres.slice(0, 3)].filter(Boolean).join(" · ");
-    if (/^https?:\/\//i.test(s.cover)) $("km-backdrop").style.backgroundImage = `url("${s.cover.replace(/"/g, "%22")}")`;
+    document.title = `${s.title} | TintaPress`;
 
     const first = s.episodes[0];
     const latest = s.episodes[s.episodes.length - 1];
@@ -1109,25 +790,22 @@
     const lastEp = last && s.episodes.find((e) => e.id === last.chId);
 
     grid.innerHTML = `
-      <div class="detail-poster">${kmImg(s.cover, s.title)}</div>
+      <div class="detail-poster panel">${kmImg(s.cover, "", 'width="300" height="420"')}</div>
       <div class="detail-info">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <span class="soft-pill">${escapeHtml(s.type)}</span>
-          <span class="ep-pill ${/ongoing|berjalan/i.test(s.status) ? "ep-pill-live" : ""}">${escapeHtml(s.status)}</span>
-        </div>
+        <p class="spread-meta">${escapeHtml([s.type, s.status].filter((x) => x && x !== "-").join(", "))}</p>
         <h1 class="detail-title">${escapeHtml(s.title)}</h1>
         ${s.altTitle ? `<p class="detail-tagline">${escapeHtml(s.altTitle)}</p>` : ""}
-        <div class="detail-stats-row">
-          <div class="detail-stat-box"><span>Chapter</span><strong>${s.episodes.length}</strong></div>
-          <div class="detail-stat-box"><span>Terbaru</span><strong>${latest ? escapeHtml(latest.title) : "-"}</strong></div>
-          <div class="detail-stat-box"><span>Kreator</span><strong>${escapeHtml(s.author)}</strong></div>
-        </div>
-        ${s.genres.length ? `<div class="km-genres">${s.genres.map((g) => `<span class="soft-pill">${escapeHtml(g)}</span>`).join("")}</div>` : ""}
-        ${s.synopsis ? `<div class="detail-synopsis-box"><strong style="font-size:12px;color:var(--accent);display:block;margin-bottom:6px;">Sinopsis</strong>${escapeHtml(s.synopsis)}</div>` : ""}
+        <dl class="fact-row">
+          <div><dt>Chapter</dt><dd>${s.episodes.length}</dd></div>
+          ${latest ? `<div><dt>Terbaru</dt><dd>${escapeHtml(latest.title)}</dd></div>` : ""}
+          ${s.author && s.author !== "-" ? `<div><dt>Kreator</dt><dd>${escapeHtml(s.author)}</dd></div>` : ""}
+        </dl>
+        ${s.synopsis ? `<p class="detail-synopsis">${escapeHtml(s.synopsis)}</p>` : ""}
+        ${s.genres.length ? `<ul class="tag-list" aria-label="Genre">${s.genres.map((g) => `<li>${escapeHtml(g)}</li>`).join("")}</ul>` : ""}
         <div class="detail-actions">
           ${lastEp ? `<button type="button" class="btn-primary" data-km-go="${escapeHtml(lastEp.id)}">Lanjut ${escapeHtml(lastEp.title)}</button>` : ""}
-          ${first ? `<button type="button" class="${lastEp ? "btn-secondary" : "btn-primary"}" data-km-go="${escapeHtml(first.id)}">Baca dari Awal</button>` : ""}
-          ${latest && latest !== first ? `<button type="button" class="btn-secondary" data-km-go="${escapeHtml(latest.id)}">${escapeHtml(latest.title)}</button>` : ""}
+          ${first ? `<button type="button" class="${lastEp ? "btn-secondary" : "btn-primary"}" data-km-go="${escapeHtml(first.id)}">Baca dari ${escapeHtml(first.title)}</button>` : ""}
+          ${latest && latest !== first ? `<button type="button" class="btn-secondary" data-km-go="${escapeHtml(latest.id)}">Baca ${escapeHtml(latest.title)}</button>` : ""}
         </div>
       </div>`;
     grid.querySelectorAll("[data-km-go]").forEach((b) => {
@@ -1145,19 +823,23 @@
     let eps = s.episodes.filter((e) => !q || e.title.toLowerCase().includes(q) || e.number.includes(q));
     if (state.kmChDesc) eps = eps.slice().reverse();
     $("km-ch-sort").textContent = state.kmChDesc ? "Terbaru dulu" : "Terlama dulu";
-    $("km-ch-count").textContent = `${s.episodes.length} chapter tersedia`;
+    $("km-ch-count").textContent = `${s.episodes.length} chapter`;
+    if (!s.episodes.length) {
+      list.innerHTML = `<div class="state-box"><strong>Belum ada chapter</strong><span>Sumber belum mengunggah chapter untuk judul ini.</span></div>`;
+      return;
+    }
     if (!eps.length) {
-      list.innerHTML = `<div class="km-empty"><span>Chapter tidak ditemukan.</span></div>`;
+      list.innerHTML = `<div class="state-box"><strong>Chapter ${escapeHtml(state.kmChFilter)} tidak ada</strong><span>Coba nomor lain. Judul ini punya chapter ${escapeHtml(s.episodes[0].number)} sampai ${escapeHtml(s.episodes[s.episodes.length - 1].number)}.</span></div>`;
       return;
     }
     list.innerHTML = eps
       .map((e) => {
         const pct = readMap[epKey(s.id, e.id)];
         return `
-        <div class="km-ch-row" data-km-ch="${escapeHtml(e.id)}" tabindex="0">
+        <button type="button" class="km-ch-row${pct ? " is-read" : ""}" data-km-ch="${escapeHtml(e.id)}">
           <span class="km-ch-title">${escapeHtml(e.title)}</span>
-          ${pct ? `<span class="ep-pill ep-pill-read">Dibaca</span>` : `<span class="btn-outline-sm">Baca</span>`}
-        </div>`;
+          <span class="km-ch-state">${pct ? "Sudah dibaca" : "Baca"}</span>
+        </button>`;
       })
       .join("");
   }
@@ -1196,7 +878,7 @@
   function renderBrowsePage() {
     const pills = $("browse-genre-pills");
     pills.innerHTML = GENRES.map(
-      (g) => `<button type="button" class="pill-btn ${state.browseGenre === g.key ? "active" : ""}" data-bgenre="${g.key}">${g.label}</button>`
+      (g) => `<button type="button" class="chip ${state.browseGenre === g.key ? "active" : ""}" data-bgenre="${g.key}" aria-pressed="${state.browseGenre === g.key}">${g.label}</button>`
     ).join("");
     pills.querySelectorAll("[data-bgenre]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1206,87 +888,71 @@
     });
 
     let items = getAllSeries().filter((s) => state.browseGenre === "all" || (s.tags || []).includes(state.browseGenre));
-    if (state.browseSort === "popular") items = items.slice().sort((a, b) => parseViews(b.views) - parseViews(a.views));
-    else if (state.browseSort === "rating") items = items.slice().sort((a, b) => parseFloat(b.rating || 0) - parseFloat(a.rating || 0));
-    else if (state.browseSort === "az") items = items.slice().sort((a, b) => a.title.localeCompare(b.title));
+    if (state.browseSort === "az") items = items.slice().sort((a, b) => a.title.localeCompare(b.title));
+    else if (state.browseSort === "eps") items = items.slice().sort((a, b) => b.episodes.length - a.episodes.length);
 
-    $("browse-stats").textContent = `Menampilkan ${items.length} dari ${getAllSeries().length} serial orisinal`;
+    const total = getAllSeries().length;
+    $("browse-stats").textContent = items.length === total ? `${total} serial` : `${items.length} dari ${total} serial`;
     const grid = $("browse-grid");
-    grid.innerHTML = items.map(comicCardHtml).join("");
+    grid.innerHTML = items.length
+      ? items.map(comicCardHtml).join("")
+      : `<div class="state-box"><strong>Belum ada serial di genre ini</strong><span>Pilih genre lain atau tampilkan semua.</span></div>`;
     bindComicCards(grid);
   }
 
   // ==================== VIEW 3: JADWAL PENUH ====================
   function renderSchedulePage() {
     const grid = $("schedule-full-grid");
-    grid.innerHTML = getAllSeries()
-      .map(
-        (s) => `
-        <article class="sched-col" data-open-comic="${s.id}">
-          <div class="sched-day-head">
-            <span>${titleCase(s.release_day || "Senin")}</span>
-            <span>★ ${s.rating || "9.8"}</span>
-          </div>
-          <div class="comic-thumb">
-            <img src="${s.cover}" alt="${titleCase(s.title)}" />
-          </div>
-          <div class="comic-card-body">
-            <h3 class="comic-card-title">${titleCase(s.title)}</h3>
-            <span class="comic-card-genre">${s.genre}</span>
-            <span class="comic-card-ep">${s.episodes.length} Episode · Gratis</span>
-          </div>
-        </article>
-      `
-      )
-      .join("");
+    grid.innerHTML = DAYS.map((d) => {
+      const list = getAllSeries().filter((s) => s.release_day === d.key);
+      return `
+        <section class="sched-col" aria-label="${d.label}">
+          <h2 class="sched-day-head"><span class="day-stamp day-stamp-lg" aria-hidden="true">${d.short}</span>${d.label}</h2>
+          ${
+            list.length
+              ? list
+                  .map(
+                    (s) => `
+            <button type="button" class="sched-item" data-open-comic="${s.id}">
+              <span class="sched-thumb"><img src="${s.cover}" alt="" width="300" height="420" loading="lazy" /></span>
+              <span class="sched-title">${titleCase(s.title)}</span>
+              <span class="sched-meta">${escapeHtml(genreText(s.genre))}, ${s.episodes.length} episode</span>
+            </button>`
+                  )
+                  .join("")
+              : `<p class="sched-empty">Tidak ada rilis.</p>`
+          }
+        </section>`;
+    }).join("");
     bindComicCards(grid);
   }
 
   // ==================== VIEW 4: PUSTAKA ====================
   function renderLibraryPage() {
     $("library-tabs").querySelectorAll("[data-lib-tab]").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.libTab === state.libraryTab);
+      const on = btn.dataset.libTab === state.libraryTab;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", String(on));
     });
 
     const box = $("library-content");
+    const empty = (title, body) => `<div class="state-box"><strong>${title}</strong><span>${body}</span></div>`;
+
     if (state.libraryTab === "favorites") {
       const favs = getAllSeries().filter((s) => state.savedSeries[s.id]);
-      if (!favs.length) {
-        box.innerHTML = `<div style="padding:44px 20px;text-align:center;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);color:var(--text-muted);font-size:14px;">Belum ada komik favorit. Buka komik mana pun lalu tekan <strong>Simpan ke Pustaka</strong>.</div>`;
-        return;
-      }
-      box.innerHTML = `<div class="comic-grid">${favs.map(comicCardHtml).join("")}</div>`;
+      box.innerHTML = favs.length
+        ? `<div class="comic-grid">${favs.map(comicCardHtml).join("")}</div>`
+        : empty("Belum ada komik favorit", "Buka halaman serial mana pun lalu tekan Simpan ke pustaka.");
       bindComicCards(box);
       return;
     }
 
     if (state.libraryTab === "history") {
-      const hist = state.progress.history || [];
-      if (!hist.length) {
-        box.innerHTML = `<div style="padding:44px 20px;text-align:center;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);color:var(--text-muted);font-size:14px;">Belum ada riwayat baca. Mulai baca episode pertama komik favoritmu!</div>`;
-        return;
-      }
-      const readMap = state.progress.read || {};
-      box.innerHTML = `<div class="chapter-list">${hist
-        .map((h) => {
-          const s = findSeries(h.seriesId);
-          const ep = s.episodes.find((e) => e.id === h.epId) || s.episodes[0];
-          const pct = readMap[epKey(s.id, ep.id)] || 15;
-          return `
-            <div class="ch-row" data-hist-read="${s.id}/${ep.id}">
-              <div class="ch-thumb"><img src="${s.cover}" alt="${titleCase(s.title)}" /><span class="ch-num-tag">Ep ${ep.number}</span></div>
-              <div class="ch-info">
-                <div class="ch-title-line"><span class="ch-title">${titleCase(s.title)} — ${titleCase(ep.title)}</span><span class="ep-pill ep-pill-live">${pct}% terbaca</span></div>
-                <span class="ch-meta">${s.genre}</span>
-              </div>
-              <div class="ch-actions"><span class="btn-outline-sm">Lanjut baca</span></div>
-            </div>
-          `;
-        })
-        .join("")}</div>`;
-      box.querySelectorAll("[data-hist-read]").forEach((row) => {
-        row.addEventListener("click", () => navigate(`#read/${row.dataset.histRead}`));
-      });
+      const items = combinedHistory();
+      box.innerHTML = items.length
+        ? `<div class="resume-grid">${items.map(resumeCardHtml).join("")}</div>`
+        : empty("Riwayat masih kosong", "Episode dan chapter yang kamu buka akan muncul di sini.");
+      bindResume(box);
       return;
     }
 
@@ -1297,20 +963,20 @@
       });
     });
     if (!bms.length) {
-      box.innerHTML = `<div style="padding:44px 20px;text-align:center;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);color:var(--text-muted);font-size:14px;">Belum ada episode tersimpan. Klik ikon ☆ pada episode mana pun untuk menyimpannya.</div>`;
+      box.innerHTML = empty("Belum ada episode disimpan", "Tekan Simpan di daftar episode atau di pembaca untuk menandai episode.");
       return;
     }
     box.innerHTML = `<div class="chapter-list">${bms
       .map(
         ({ s, ep }) => `
-        <div class="ch-row" data-bm-read="${s.id}/${ep.id}">
-          <div class="ch-thumb"><img src="${ep.thumb || s.cover}" alt="${titleCase(ep.title)}" /><span class="ch-num-tag">Ep ${ep.number}</span></div>
-          <div class="ch-info">
-            <div class="ch-title-line"><span class="ch-title">${titleCase(s.title)}: ${titleCase(ep.title)}</span><span class="ep-pill">Tersimpan</span></div>
-            <span class="ch-meta">${ep.time_of_day || ""} · ${ep.read_time || "3 mnt baca"}</span>
-          </div>
-          <div class="ch-actions"><span class="btn-outline-sm">Baca</span></div>
-        </div>
+        <button type="button" class="ch-row ch-row-compact" data-bm-read="${s.id}/${ep.id}">
+          <span class="ch-thumb"><img src="${ep.thumb || s.cover}" alt="" width="160" height="108" loading="lazy" /></span>
+          <span class="ch-info">
+            <span class="ch-num">Ep. ${ep.number}</span>
+            <span class="ch-title">${titleCase(s.title)}: ${titleCase(ep.title)}</span>
+            <span class="ch-meta">${escapeHtml([ep.time_of_day, ep.read_time].filter(Boolean).join(", "))}</span>
+          </span>
+        </button>
       `
       )
       .join("")}</div>`;
@@ -1320,55 +986,38 @@
   }
 
   // ==================== VIEW 5: HALAMAN DETAIL KOMIK ====================
-  function getLikeCount(sId, ep) {
-    const base = ep.likes || 950 + ep.number * 240;
-    return base + (state.likes[epKey(sId, ep.id)] ? 1 : 0);
-  }
-
   function renderDetailPage() {
     const s = findSeries(state.detailSeriesId);
     if (!s) return;
 
-    setAccent(s.accent || "#e12637");
-    document.title = `${titleCase(s.title)} — Tinta Press`;
-    $("detail-crumb-text").textContent = s.genre;
-    $("detail-backdrop").style.backgroundImage = `url('${s.cover}')`;
+    document.title = `${titleCase(s.title)} | TintaPress`;
+    $("detail-crumb-text").textContent = genreText(s.genre);
 
     const isFav = Boolean(state.savedSeries[s.id]);
     const lastHist = (state.progress.history || []).find((h) => h.seriesId === s.id);
     const resumeEp = lastHist ? s.episodes.find((e) => e.id === lastHist.epId) : null;
     const primaryEp = resumeEp || s.episodes[0];
-    const primaryLabel = resumeEp ? `Lanjut Baca Ep. ${resumeEp.number}` : `Mulai Baca Ep. 1`;
+    const primaryLabel = resumeEp ? `Lanjut episode ${resumeEp.number}` : `Baca episode 1`;
 
     $("detail-hero-grid").innerHTML = `
-      <div class="detail-poster">
-        <img src="${s.cover}" alt="${titleCase(s.title)}" />
+      <div class="detail-poster panel">
+        <img src="${s.cover}" alt="" width="300" height="420" />
       </div>
       <div class="detail-info">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <span class="soft-pill">Tinta Press Original</span>
-          <span class="ep-pill">${titleCase(s.season || "Season 1")}</span>
-        </div>
+        <p class="spread-meta">Orisinal TintaPress, ${titleCase(s.season || "Season 1")}</p>
         <h1 class="detail-title">${titleCase(s.title)}</h1>
-        <p class="detail-tagline">${titleCase(s.tagline)}</p>
-
-        <div class="detail-stats-row">
-          <div class="detail-stat-box"><span>Rating</span><strong>★ ${s.rating || "9.8"} / 10</strong></div>
-          <div class="detail-stat-box"><span>Pembaca</span><strong>${s.views || "50 rb"}</strong></div>
-          <div class="detail-stat-box"><span>Episode</span><strong>${s.episodes.length} Gratis</strong></div>
-          <div class="detail-stat-box"><span>Jadwal Rilis</span><strong>Tiap ${titleCase(s.release_day || "Senin")}</strong></div>
-        </div>
-
-        <div class="detail-synopsis-box">
-          <strong style="font-size:12px;color:var(--accent);display:block;margin-bottom:6px;">Sinopsis</strong>
-          ${s.synopsis}
-        </div>
-
+        ${s.tagline ? `<p class="detail-tagline">${titleCase(s.tagline)}</p>` : ""}
+        <dl class="fact-row">
+          <div><dt>Episode</dt><dd>${s.episodes.length}</dd></div>
+          <div><dt>Terbit</dt><dd>Tiap ${titleCase(s.release_day || "Senin")}, 20.00 WIB</dd></div>
+          <div><dt>Harga</dt><dd>Gratis</dd></div>
+        </dl>
+        <p class="detail-synopsis">${s.synopsis}</p>
         <div class="detail-actions">
           <button type="button" class="btn-primary" id="detail-primary-read">${primaryLabel}</button>
-          <button type="button" class="btn-secondary" id="detail-fav-btn">${isFav ? "★ Tersimpan di Pustaka" : "☆ Simpan ke Pustaka"}</button>
-          <button type="button" class="btn-outline-sm" id="detail-share-btn">Bagikan</button>
-          ${primaryEp.pdf ? `<a href="${primaryEp.pdf}" target="_blank" class="btn-outline-sm">Unduh PDF Ep. ${primaryEp.number}</a>` : ""}
+          <button type="button" class="btn-secondary" id="detail-fav-btn" aria-pressed="${isFav}">${isFav ? "Ada di pustaka" : "Simpan ke pustaka"}</button>
+          <button type="button" class="btn-secondary" id="detail-share-btn">Salin tautan</button>
+          ${primaryEp.pdf ? `<a href="${primaryEp.pdf}" target="_blank" rel="noopener" class="btn-secondary">PDF episode ${primaryEp.number}</a>` : ""}
         </div>
       </div>
     `;
@@ -1404,8 +1053,11 @@
       $(`dtab-${t}`).classList.toggle("hidden", t !== state.detailTab);
     });
 
-    $("chapter-count-note").textContent = `${s.episodes.length} episode tersedia · Gratis dibaca`;
-    $("chapter-sort-btn").textContent = state.chapterDesc ? "Urutkan: Terbaru ↓" : "Urutkan: Ep 01 ↑";
+    $("detail-tabs").querySelectorAll("[data-dtab]").forEach((btn) => {
+      btn.setAttribute("aria-selected", String(btn.dataset.dtab === state.detailTab));
+    });
+    $("chapter-count-note").textContent = `${s.episodes.length} episode, semuanya gratis`;
+    $("chapter-sort-btn").textContent = state.chapterDesc ? "Terbaru dulu" : "Episode 1 dulu";
 
     const eps = state.chapterDesc ? s.episodes.slice().reverse() : s.episodes.slice();
     const readMap = state.progress.read || {};
@@ -1416,41 +1068,32 @@
         const isSaved = Boolean(state.bookmarks[k]);
         const isLiked = Boolean(state.likes[k]);
         const readPct = readMap[k] || 0;
-        const badge =
-          readPct >= 80
-            ? `<span class="ep-pill ep-pill-read">Selesai</span>`
-            : readPct > 5
-            ? `<span class="ep-pill">${readPct}%</span>`
-            : `<span class="ep-pill ep-pill-live">Gratis</span>`;
+        const progress =
+          readPct >= 80 ? `<span class="ch-progress is-done">Selesai dibaca</span>` : readPct > 5 ? `<span class="ch-progress">${readPct}% terbaca</span>` : "";
         return `
           <article class="ch-row" data-read-ep="${s.id}/${ep.id}">
-            <div class="ch-thumb">
-              <img src="${ep.thumb || s.cover}" alt="${titleCase(ep.title)}" loading="lazy" />
-              <span class="ch-num-tag">Ep ${ep.number}</span>
-            </div>
-            <div class="ch-info">
-              <div class="ch-title-line">
-                <h3 class="ch-title">${titleCase(ep.title)}</h3>
-                ${badge}
-              </div>
-              ${ep.summary ? `<p class="ch-sum">${ep.summary}</p>` : ""}
-              <span class="ch-meta">${ep.time_of_day || ""} · ${ep.read_time || "3 mnt baca"} · ${ep.pages.length} Halaman</span>
-            </div>
+            <button type="button" class="ch-open" data-open-ep="${s.id}/${ep.id}" aria-label="Baca episode ${ep.number}: ${escapeHtml(titleCase(ep.title))}">
+              <span class="ch-thumb"><img src="${ep.thumb || s.cover}" alt="" width="160" height="108" loading="lazy" /></span>
+              <span class="ch-info">
+                <span class="ch-num">Ep. ${ep.number}</span>
+                <span class="ch-title">${titleCase(ep.title)}</span>
+                ${ep.summary ? `<span class="ch-sum">${ep.summary}</span>` : ""}
+                <span class="ch-meta">${escapeHtml([ep.time_of_day, ep.read_time || "3 mnt baca", `${ep.pages.length} halaman`].filter(Boolean).join(", "))}</span>
+                ${progress}
+              </span>
+            </button>
             <div class="ch-actions">
-              <button type="button" class="ep-star-btn ${isLiked ? "saved" : ""}" data-ch-like="${ep.id}">${isLiked ? "♥" : "♡"} ${getLikeCount(s.id, ep).toLocaleString("id-ID")}</button>
-              <button type="button" class="ep-star-btn ${isSaved ? "saved" : ""}" data-ch-star="${ep.id}">${isSaved ? "★" : "☆"}</button>
-              ${ep.pdf ? `<a href="${ep.pdf}" target="_blank" class="ep-pdf-btn">PDF</a>` : ""}
+              <button type="button" class="ep-star-btn ${isLiked ? "saved" : ""}" data-ch-like="${ep.id}" aria-pressed="${isLiked}">${isLiked ? "Disukai" : "Suka"}</button>
+              <button type="button" class="ep-star-btn ${isSaved ? "saved" : ""}" data-ch-star="${ep.id}" aria-pressed="${isSaved}">${isSaved ? "Disimpan" : "Simpan"}</button>
+              ${ep.pdf ? `<a href="${ep.pdf}" target="_blank" rel="noopener" class="ep-pdf-btn">PDF</a>` : ""}
             </div>
           </article>
         `;
       })
       .join("");
 
-    chList.querySelectorAll("[data-read-ep]").forEach((row) => {
-      row.addEventListener("click", (e) => {
-        if (e.target.closest("button, a")) return;
-        navigate(`#read/${row.dataset.readEp}`);
-      });
+    chList.querySelectorAll("[data-open-ep]").forEach((btn) => {
+      btn.addEventListener("click", () => navigate(`#read/${btn.dataset.openEp}`));
     });
     chList.querySelectorAll("[data-ch-like]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
@@ -1478,17 +1121,17 @@
     cGrid.innerHTML = (s.characters || [])
       .map(
         (c, idx) => `
-        <article class="char-card" data-char-i="${idx}" tabindex="0">
-          <div class="char-portrait">
-            <img src="${c.portrait}" alt="${titleCase(c.name)}" loading="lazy" />
+        <button type="button" class="char-card" data-char-i="${idx}">
+          <span class="char-portrait">
+            <img src="${c.portrait}" alt="" width="250" height="300" loading="lazy" />
             <span class="char-sector">${titleCase(c.sector)}</span>
-          </div>
-          <div class="char-body">
-            <h3 class="char-name">${titleCase(c.name)}</h3>
-            <div class="char-alias">${titleCase(c.alias.replace(/\/\//g, "·"))}</div>
-            <p class="char-bio">${c.bio}</p>
-          </div>
-        </article>
+          </span>
+          <span class="char-body">
+            <span class="char-name">${titleCase(c.name)}</span>
+            <span class="char-alias">${titleCase(c.alias.replace(/\s*\/\/\s*/g, ", "))}</span>
+            <span class="char-bio">${c.bio}</span>
+          </span>
+        </button>
       `
       )
       .join("");
@@ -1501,28 +1144,36 @@
     let worldHtml = "";
     if (s.sectors && s.sectors.length) {
       const sec = s.sectors.find((x) => x.id === state.activeSectorId) || s.sectors[0];
+      // Node peta: tombol SVG yang bisa difokus (Tab) dan dipilih dengan Enter/Spasi
+      const nodes = [
+        { id: "utara", n: 1, label: "Blok Utara", x: 119, y: 97, lx: 26, ly: 5, anchor: "start" },
+        { id: "bengkel", n: 2, label: "Bengkel Tua", x: 191, y: 320, lx: 26, ly: 5, anchor: "start" },
+        { id: "peron4", n: 3, label: "Peron 4", x: 402, y: 201, lx: 26, ly: 5, anchor: "start" },
+        { id: "menara", n: 4, label: "Menara Baja", x: 551, y: 97, lx: 0, ly: 44, anchor: "middle", boss: true }
+      ];
       worldHtml += `
         <div class="map-layout">
-          <div class="map-canvas-box">
-            <div class="map-header-tag">Peta Kawasan ${titleCase(s.title)}</div>
-            <svg viewBox="0 0 640 420" class="sector-svg">
-              <rect width="640" height="420" fill="#10121c" />
-              <path d="M 30 355 Q 170 320 265 250 T 465 160 L 585 95" fill="none" stroke="#343b57" stroke-width="12" stroke-linecap="round" />
-              <path d="M 30 355 Q 170 320 265 250 T 465 160 L 585 95" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="10 8" />
-              <g class="map-node ${sec.id === "utara" ? "active" : ""}" data-sec="utara" transform="translate(119, 97)"><circle r="24" class="node-pulse"/><circle r="15" class="node-core"/><text y="4" text-anchor="middle" class="node-num">1</text><text x="24" y="4" class="node-label">Blok Utara</text></g>
-              <g class="map-node ${sec.id === "bengkel" ? "active" : ""}" data-sec="bengkel" transform="translate(191, 320)"><circle r="24" class="node-pulse"/><circle r="15" class="node-core"/><text y="4" text-anchor="middle" class="node-num">2</text><text x="24" y="4" class="node-label">Bengkel Tua</text></g>
-              <g class="map-node ${sec.id === "peron4" ? "active" : ""}" data-sec="peron4" transform="translate(402, 201)"><circle r="24" class="node-pulse"/><circle r="15" class="node-core"/><text y="4" text-anchor="middle" class="node-num">3</text><text x="24" y="4" class="node-label">Peron 4</text></g>
-              <g class="map-node ${sec.id === "menara" ? "active" : ""}" data-sec="menara" transform="translate(551, 97)"><circle r="26" class="node-pulse"/><circle r="16" class="node-core node-boss"/><text y="4" text-anchor="middle" class="node-num">4</text><text x="-12" y="40" text-anchor="middle" class="node-label">Menara Baja</text></g>
+          <figure class="map-canvas-box panel">
+            <figcaption class="map-header-tag">Peta kawasan ${titleCase(s.title)}</figcaption>
+            <svg viewBox="0 0 640 420" class="sector-svg" role="group" aria-label="Peta kawasan, pilih salah satu sektor">
+              <rect width="640" height="420" class="map-paper" />
+              <path d="M 30 355 Q 170 320 265 250 T 465 160 L 585 95" class="map-road" />
+              <path d="M 30 355 Q 170 320 265 250 T 465 160 L 585 95" class="map-road-line" />
+              ${nodes
+                .map(
+                  (nd) => `<g class="map-node ${sec.id === nd.id ? "active" : ""}" data-sec="${nd.id}" transform="translate(${nd.x}, ${nd.y})" tabindex="0" role="button" aria-pressed="${sec.id === nd.id}" aria-label="Sektor ${nd.n}, ${nd.label}"><circle r="${nd.boss ? 18 : 16}" class="node-core${nd.boss ? " node-boss" : ""}"/><text y="5" text-anchor="middle" class="node-num">${nd.n}</text><text x="${nd.lx}" y="${nd.ly}" text-anchor="${nd.anchor}" class="node-label">${nd.label}</text></g>`
+                )
+                .join("")}
             </svg>
-          </div>
+          </figure>
           <aside class="sector-inspector">
             <div>
-              <span class="soft-pill">${titleCase(sec.code)} · Ancaman ${titleCase(sec.threat)}</span>
+              <span class="spread-meta">${titleCase(sec.code)}, ancaman ${String(sec.threat || "").toLowerCase()}</span>
               <h3 class="sector-name">${titleCase(sec.name)}</h3>
               <div class="sector-loc">${sec.location}</div>
             </div>
-            <p style="font-size:14px;line-height:1.65;color:var(--text-body);">${sec.desc}</p>
-            <div style="font-size:13px;color:var(--text-muted);"><strong>Penguasa:</strong> ${titleCase(sec.ruler)}</div>
+            <p class="sector-desc">${sec.desc}</p>
+            <p class="sector-ruler"><strong>Penguasa:</strong> ${titleCase(sec.ruler)}</p>
             <button type="button" class="btn-primary" id="world-read-sec">Baca ${sec.epLabel}</button>
           </aside>
         </div>
@@ -1531,17 +1182,17 @@
 
     const galItems = s.gallery && s.gallery.length
       ? s.gallery
-      : [{ title: `Sampul Resmi — ${titleCase(s.title)}`, tag: s.genre, src: s.cover, note: s.synopsis }];
+      : [{ title: `Sampul ${titleCase(s.title)}`, tag: genreText(s.genre), src: s.cover, note: s.synopsis }];
 
     worldHtml += `
       <div class="gallery-grid">
         ${galItems
           .map(
             (g, i) => `
-          <article class="gal-card" data-wgal="${i}">
-            <div class="gal-img-wrap"><img src="${g.src}" alt="${titleCase(g.title)}" loading="lazy" /></div>
-            <div class="gal-cap"><span class="gal-tag">${g.tag}</span><h3 class="gal-title">${titleCase(g.title)}</h3></div>
-          </article>
+          <button type="button" class="gal-card" data-wgal="${i}">
+            <span class="gal-img-wrap"><img src="${g.src}" alt="" width="400" height="260" loading="lazy" /></span>
+            <span class="gal-cap"><span class="gal-tag">${genreText(g.tag)}</span><span class="gal-title">${titleCase(g.title)}</span></span>
+          </button>
         `
           )
           .join("")}
@@ -1550,9 +1201,18 @@
     worldBox.innerHTML = worldHtml;
 
     worldBox.querySelectorAll("[data-sec]").forEach((node) => {
-      node.addEventListener("click", () => {
+      const pick = () => {
         state.activeSectorId = node.dataset.sec;
         renderDetailTabs(s);
+        const again = worldBox.querySelector(`[data-sec="${node.dataset.sec}"]`);
+        if (again) again.focus();
+      };
+      node.addEventListener("click", pick);
+      node.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          pick();
+        }
       });
     });
     const wrBtn = $("world-read-sec");
@@ -1584,18 +1244,18 @@
       .join("");
 
     $("char-modal-body").innerHTML = `
-      <div class="char-modal-media"><img src="${c.portrait}" alt="${titleCase(c.name)}" /><span class="char-sector">${titleCase(c.sector)}</span></div>
+      <div class="char-modal-media"><img src="${c.portrait}" alt="Potret ${escapeHtml(titleCase(c.name))}" width="280" height="380" /><span class="char-sector">${titleCase(c.sector)}</span></div>
       <div class="char-modal-content">
         <div>
-          <span class="soft-pill">Profil Tokoh · ${c.age || "—"}</span>
-          <h3 id="char-modal-name" style="font-size:30px;font-weight:800;margin-top:8px;">${titleCase(c.name)}</h3>
-          <div class="char-alias">${titleCase(c.alias.replace(/\/\//g, "·"))}</div>
+          ${c.age ? `<span class="spread-meta">${escapeHtml(String(c.age))}</span>` : ""}
+          <h2 id="char-modal-name" class="char-modal-name">${titleCase(c.name)}</h2>
+          <div class="char-alias">${titleCase(c.alias.replace(/\s*\/\/\s*/g, ", "))}</div>
         </div>
-        <blockquote class="char-quote-box">“${c.quote}”</blockquote>
-        <p style="font-size:14px;line-height:1.6;color:var(--text-body);">${c.bio}</p>
-        <div style="font-size:13px;color:var(--text-muted);"><strong>Gaya Tarung:</strong> ${c.style}</div>
+        <blockquote class="char-quote-box">${c.quote}</blockquote>
+        <p class="char-modal-bio">${c.bio}</p>
+        ${c.style ? `<p class="char-modal-style"><strong>Gaya bertarung:</strong> ${c.style}</p>` : ""}
         <div class="stat-list">${statsHtml}</div>
-        <div style="margin-top:4px;"><button type="button" class="btn-primary" id="char-modal-read">Baca Debut Ep. ${(c.debutEp || 0) + 1}</button></div>
+        <div><button type="button" class="btn-primary" id="char-modal-read">Baca debutnya di episode ${(c.debutEp || 0) + 1}</button></div>
       </div>
     `;
     $("char-modal-read").addEventListener("click", () => {
@@ -1604,6 +1264,7 @@
       navigate(`#read/${s.id}/${targetEp.id}`);
     });
     $("char-modal").classList.remove("hidden");
+    $("close-char-btn").focus();
   }
 
   function openLightbox(items, idx) {
@@ -1611,7 +1272,8 @@
     state.lightboxIdx = (idx + items.length) % items.length;
     const item = items[state.lightboxIdx];
     $("lightbox-img").src = item.src;
-    $("lightbox-tag").textContent = `${item.tag} · ${state.lightboxIdx + 1}/${items.length}`;
+    $("lightbox-img").alt = titleCase(item.title);
+    $("lightbox-tag").textContent = `${genreText(item.tag)}, gambar ${state.lightboxIdx + 1} dari ${items.length}`;
     $("lightbox-title").textContent = titleCase(item.title);
     $("lightbox-note").textContent = item.note || "";
     $("lightbox-modal").classList.remove("hidden");
@@ -1625,39 +1287,49 @@
         dropEl.classList.add("hidden");
         return;
       }
+      const raw = e.target.value.trim();
       const hits = [];
       getAllSeries().forEach((s, sIdx) => {
         if (s.title.toLowerCase().includes(q) || s.genre.toLowerCase().includes(q)) {
-          hits.push({ type: `Komik · ${s.genre}`, title: titleCase(s.title), action: () => navigate(`#comic/${s.id}`) });
+          hits.push({ type: "Komik orisinal", title: titleCase(s.title), action: () => navigate(`#comic/${s.id}`) });
         }
         s.episodes.forEach((ep) => {
           if (ep.title.toLowerCase().includes(q) || (ep.summary || "").toLowerCase().includes(q)) {
-            hits.push({ type: `Ep. ${ep.number} · ${titleCase(s.title)}`, title: titleCase(ep.title), action: () => navigate(`#read/${s.id}/${ep.id}`) });
+            hits.push({ type: `Episode ${ep.number}, ${titleCase(s.title)}`, title: titleCase(ep.title), action: () => navigate(`#read/${s.id}/${ep.id}`) });
           }
         });
         (s.characters || []).forEach((c, cIdx) => {
           if (c.name.toLowerCase().includes(q)) {
-            hits.push({ type: `Tokoh · ${titleCase(s.title)}`, title: titleCase(c.name), action: () => openCharModal(sIdx, cIdx) });
+            hits.push({ type: `Tokoh di ${titleCase(s.title)}`, title: titleCase(c.name), action: () => openCharModal(sIdx, cIdx) });
           }
         });
       });
+      const shown = hits.slice(0, 6);
+      // Selalu tawarkan pencarian di rak manga untuk kata kunci yang sama
+      shown.push({
+        type: "Rak manga",
+        title: `Cari "${raw}" di rak manga`,
+        action: () => {
+          state.kmQuery = raw;
+          state.kmPage = 1;
+          $("km-search").value = raw;
+          navigate("#komik");
+        }
+      });
 
-      if (!hits.length) {
-        dropEl.innerHTML = `<div class="search-item"><span class="search-item-type">Tidak ditemukan</span><span class="search-item-title">Coba: Blok Selatan, Kereta, Neon, Kopi, Nadia</span></div>`;
-      } else {
-        dropEl.innerHTML = hits
-          .slice(0, 7)
-          .map((h, i) => `<button type="button" class="search-item" data-hit="${i}"><span class="search-item-type">${h.type}</span><span class="search-item-title">${h.title}</span></button>`)
+      dropEl.innerHTML =
+        (hits.length ? "" : `<p class="search-none">Tidak ada komik orisinal yang cocok.</p>`) +
+        shown
+          .map((h, i) => `<button type="button" class="search-item" data-hit="${i}"><span class="search-item-type">${escapeHtml(h.type)}</span><span class="search-item-title">${escapeHtml(h.title)}</span></button>`)
           .join("");
-        dropEl.querySelectorAll("[data-hit]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            dropEl.classList.add("hidden");
-            inputEl.value = "";
-            $("mobile-search-bar").classList.add("hidden");
-            hits[Number(btn.dataset.hit)].action();
-          });
+      dropEl.querySelectorAll("[data-hit]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          dropEl.classList.add("hidden");
+          inputEl.value = "";
+          $("mobile-search-bar").classList.add("hidden");
+          shown[Number(btn.dataset.hit)].action();
         });
-      }
+      });
       dropEl.classList.remove("hidden");
     });
   }
@@ -1708,9 +1380,9 @@
       if (state.audioCtx.state === "suspended") state.audioCtx.resume();
       state.rainOn = !state.rainOn;
       state.rainGain.gain.setTargetAtTime(state.rainOn ? 0.14 : 0, state.audioCtx.currentTime, 0.2);
-      const lbl = state.rainOn ? "Hujan: On" : "Hujan: Off";
-      $("hud-audio-btn").textContent = lbl;
-      $("sheet-audio-btn").textContent = lbl;
+      $("hud-audio-btn").textContent = state.rainOn ? "Matikan hujan" : "Suara hujan";
+      $("sheet-audio-btn").textContent = state.rainOn ? "Suara hujan: nyala" : "Suara hujan: mati";
+      $("hud-audio-btn").setAttribute("aria-pressed", String(state.rainOn));
       $("hud-audio-btn").classList.toggle("active", state.rainOn);
       $("sheet-audio-btn").classList.toggle("active", state.rainOn);
     } catch {
@@ -1722,8 +1394,8 @@
     state.autoScrollSpeed = 0;
     if (state.autoScrollRaf) cancelAnimationFrame(state.autoScrollRaf);
     state.autoScrollRaf = null;
-    $("hud-autoscroll-btn").textContent = "Auto";
-    $("sheet-auto-btn").textContent = "Auto-Scroll";
+    $("hud-autoscroll-btn").textContent = "Gulir otomatis";
+    $("sheet-auto-btn").textContent = "Gulir otomatis";
     $("hud-autoscroll-btn").classList.remove("active");
     $("sheet-auto-btn").classList.remove("active");
   }
@@ -1739,7 +1411,8 @@
       stopAutoScroll();
       return;
     }
-    const lbl = `Auto ${state.autoScrollSpeed}x`;
+    // Tiap tekan menaikkan kecepatan; tekan keempat menghentikan gulir otomatis
+    const lbl = state.autoScrollSpeed === 3 ? "Kecepatan 3x (tekan untuk berhenti)" : `Kecepatan ${state.autoScrollSpeed}x`;
     $("hud-autoscroll-btn").textContent = lbl;
     $("sheet-auto-btn").textContent = lbl;
     $("hud-autoscroll-btn").classList.add("active");
@@ -1762,8 +1435,8 @@
     const ep = s && s.episodes[state.readerEpIdx];
     if (!ep) return;
 
-    $("hud-mode-btn").textContent = state.readerMode === "scroll" ? "Scroll" : "Flip";
-    $("sheet-mode-btn").textContent = state.readerMode === "scroll" ? "Mode: Scroll" : "Mode: Flip";
+    $("hud-mode-btn").textContent = state.readerMode === "scroll" ? "Gulir" : "Per halaman";
+    $("sheet-mode-btn").textContent = state.readerMode === "scroll" ? "Mode: gulir" : "Mode: per halaman";
 
     if (state.readerMode === "scroll") {
       $("flip-nav-bar").classList.add("hidden");
@@ -1771,13 +1444,13 @@
         .map((src, i) => {
           // Sumber online: jangan kirim Referer (hotlink) & muat malas setelah 2 halaman pertama
           const extra = s.external ? ` referrerpolicy="no-referrer"${i > 1 ? ' loading="lazy" decoding="async"' : ""}` : "";
-          return `<img src="${escapeHtml(src)}" alt="${escapeHtml(seriesTitle(s))} Ep ${escapeHtml(ep.number)} Hal ${i + 1}"${extra} />`;
+          return `<img src="${escapeHtml(src)}" alt="${escapeHtml(seriesTitle(s))}, ${escapeHtml(ep.title)}, halaman ${i + 1}"${extra} />`;
         })
         .join("");
     } else {
       stopAutoScroll();
       state.flipPageIdx = Math.min(state.flipPageIdx, ep.pages.length - 1);
-      readerStrip.innerHTML = `<img src="${escapeHtml(ep.pages[state.flipPageIdx])}" alt="${escapeHtml(seriesTitle(s))} Ep ${escapeHtml(ep.number)} Hal ${state.flipPageIdx + 1}"${s.external ? ' referrerpolicy="no-referrer"' : ""} />`;
+      readerStrip.innerHTML = `<img src="${escapeHtml(ep.pages[state.flipPageIdx])}" alt="${escapeHtml(seriesTitle(s))}, ${escapeHtml(ep.title)}, halaman ${state.flipPageIdx + 1}"${s.external ? ' referrerpolicy="no-referrer"' : ""} />`;
       $("flip-page-indicator").textContent = `${state.flipPageIdx + 1} / ${ep.pages.length}`;
       $("flip-nav-bar").classList.remove("hidden");
       readerView.scrollTop = 0;
@@ -1791,10 +1464,12 @@
     const k = epKey(s.id, ep.id);
     const liked = Boolean(state.likes[k]);
     const savedBm = Boolean(state.bookmarks[k]);
-    $("hud-like-btn").textContent = `${liked ? "♥" : "♡"} ${getLikeCount(s.id, ep).toLocaleString("id-ID")}`;
+    $("hud-like-btn").textContent = liked ? "Disukai" : "Suka";
     $("hud-like-btn").classList.toggle("active", liked);
-    $("hud-bookmark-btn").textContent = savedBm ? "★" : "☆";
+    $("hud-like-btn").setAttribute("aria-pressed", String(liked));
+    $("hud-bookmark-btn").textContent = savedBm ? "Disimpan" : "Simpan";
     $("hud-bookmark-btn").classList.toggle("active", savedBm);
+    $("hud-bookmark-btn").setAttribute("aria-pressed", String(savedBm));
   }
 
   function renderComments() {
@@ -1803,18 +1478,18 @@
     if (!s || !ep) return;
     const k = epKey(s.id, ep.id);
     const list = state.comments[k] || [];
-    $("comments-count-label").textContent = list.length ? `${list.length} komentar` : "Jadilah yang pertama berkomentar";
+    $("comments-count-label").textContent = list.length ? `${list.length} komentar` : "";
     const ul = $("notes-list");
     if (!list.length) {
-      ul.innerHTML = `<li class="note-item" style="color:#8c93a6;">Belum ada komentar pada episode ini.</li>`;
+      ul.innerHTML = `<li class="note-empty">Belum ada komentar di bagian ini.</li>`;
       return;
     }
     ul.innerHTML = list
       .map(
         (n, i) => `
         <li class="note-item">
-          <div><span class="note-time">${escapeHtml(n.author)} · ${n.time}</span><span>${escapeHtml(n.text)}</span></div>
-          <button type="button" class="note-del" data-del-c="${i}">Hapus</button>
+          <div><span class="note-time">${escapeHtml(n.author)}, ${escapeHtml(n.time)}</span><span>${escapeHtml(n.text)}</span></div>
+          <button type="button" class="note-del" data-del-c="${i}" aria-label="Hapus komentar dari ${escapeHtml(n.author)}">Hapus</button>
         </li>
       `
       )
@@ -1842,11 +1517,11 @@
     const ep = s && s.episodes[eIdx];
     if (!s || !ep) return;
 
-    setAccent(s.accent || "#e12637");
-    document.title = `Ep. ${ep.number} ${titleCase(ep.title)} — ${seriesTitle(s)} | Tinta Press`;
+    const epLabel = (e) => (s.external ? e.title : `Ep. ${e.number}: ${titleCase(e.title)}`);
+    document.title = `${epLabel(ep)} | ${seriesTitle(s)}`;
     $("hud-series-name").textContent = seriesTitle(s);
     $("hud-ep-select").innerHTML = s.episodes
-      .map((e, i) => `<option value="${i}" ${i === eIdx ? "selected" : ""}>Ep. ${e.number} — ${titleCase(e.title)}</option>`)
+      .map((e, i) => `<option value="${i}" ${i === eIdx ? "selected" : ""}>${escapeHtml(epLabel(e))}</option>`)
       .join("");
 
     [$("hud-pdf-btn"), $("sheet-pdf-btn")].forEach((a) => {
@@ -1866,17 +1541,17 @@
     const hasNext = eIdx < s.episodes.length - 1;
     [$("hud-prev-btn"), $("end-prev-btn")].forEach((b) => {
       b.disabled = !hasPrev;
-      b.style.opacity = hasPrev ? "1" : "0.35";
     });
     [$("hud-next-btn"), $("end-next-btn")].forEach((b) => {
       b.disabled = !hasNext;
-      b.style.opacity = hasNext ? "1" : "0.35";
     });
 
-    $("endcard-kicker").textContent = `Akhir Episode ${ep.number} · ${titleCase(ep.title)}`;
+    $("endcard-kicker").textContent = `Selesai: ${epLabel(ep)}`;
     $("endcard-title").textContent = hasNext
-      ? `Lanjut ke Ep. ${s.episodes[eIdx + 1].number}: ${titleCase(s.episodes[eIdx + 1].title)}`
-      : `Akhir ${titleCase(s.season || "Season 1")} — ${seriesTitle(s)}`;
+      ? `Berikutnya, ${epLabel(s.episodes[eIdx + 1])}`
+      : s.external
+      ? `Ini chapter terbaru ${seriesTitle(s)}`
+      : `Akhir ${titleCase(s.season || "Season 1")} ${seriesTitle(s)}`;
 
     readerView.classList.remove("hidden", "hud-hidden");
     siteShell.classList.add("hidden");
@@ -1901,7 +1576,7 @@
     const maxScroll = Math.max(1, readerView.scrollHeight - readerView.clientHeight);
     const pct = Math.min(100, Math.max(0, (readerView.scrollTop / maxScroll) * 100));
     readProgressBar.style.height = `${pct.toFixed(1)}%`;
-    $("hud-progress-label").textContent = `${Math.round(pct)}% · Ketuk halaman untuk fokus`;
+    $("hud-progress-label").textContent = `${Math.round(pct)}% terbaca`;
     const s = readerSeries();
     const ep = s && s.episodes[state.readerEpIdx];
     if (s && ep && pct > 12) recordHistory(s.id, ep.id, pct);
@@ -1920,6 +1595,7 @@
     document.documentElement.setAttribute("data-site-theme", state.siteTheme);
     $("theme-ico-moon").classList.toggle("hidden", state.siteTheme === "dark");
     $("theme-ico-sun").classList.toggle("hidden", state.siteTheme === "light");
+    $("site-theme-btn").setAttribute("aria-label", state.siteTheme === "dark" ? "Ganti ke mode terang" : "Ganti ke mode malam");
   }
 
   $("site-theme-btn").addEventListener("click", () => {
@@ -1939,7 +1615,9 @@
   $("mobile-search-toggle").addEventListener("click", () => {
     const bar = $("mobile-search-bar");
     bar.classList.toggle("hidden");
-    if (!bar.classList.contains("hidden")) $("mobile-search-input").focus();
+    const open = !bar.classList.contains("hidden");
+    $("mobile-search-toggle").setAttribute("aria-expanded", String(open));
+    if (open) $("mobile-search-input").focus();
   });
 
   bindSearch($("global-search"), $("search-results"));
@@ -1965,33 +1643,13 @@
 
   $("clear-history-btn").addEventListener("click", () => {
     state.progress.history = [];
+    state.kmHistory = [];
     persist();
-    showToast("Riwayat baca dibersihkan");
+    showToast("Riwayat baca dihapus");
     renderLibraryPage();
   });
 
   $("detail-back-btn").addEventListener("click", () => navigate("#home"));
-  $("mal-back-btn").addEventListener("click", () => navigate("#manga"));
-
-  // Manga Populer category pills + debounced live search
-  $("manga-cat-pills").addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-mcat]");
-    if (!btn) return;
-    state.mangaCat = btn.dataset.mcat;
-    state.mangaQuery = "";
-    $("manga-api-search").value = "";
-    renderMangaDirectoryPage();
-  });
-
-  let searchDebounce = null;
-  $("manga-api-search").addEventListener("input", (e) => {
-    clearTimeout(searchDebounce);
-    const val = e.target.value.trim();
-    searchDebounce = setTimeout(() => {
-      state.mangaQuery = val;
-      renderMangaDirectoryPage();
-    }, 450);
-  });
 
   // Baca Online: kategori, pencarian, halaman, chapter
   $("km-cat-pills").addEventListener("click", (e) => {
@@ -2038,25 +1696,9 @@
   const openKmRow = (row) => {
     if (row && state.kmDetail) navigate(`#kmread/${encodeURIComponent(state.kmDetail.slug)}/${encodeURIComponent(row.dataset.kmCh)}`);
   };
+  // Baris chapter adalah <button>, jadi Enter/Spasi sudah memicu click
   $("km-chapter-list").addEventListener("click", (e) => openKmRow(e.target.closest("[data-km-ch]")));
-  $("km-chapter-list").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") openKmRow(e.target.closest("[data-km-ch]"));
-  });
 
-  // Hero touch swipe & hover pause
-  const spotCardEl = $("spotlight-card");
-  let touchStartX = 0;
-  spotCardEl.addEventListener("mouseenter", () => clearInterval(state.heroTimer));
-  spotCardEl.addEventListener("mouseleave", () => startHeroAutoSlide());
-  spotCardEl.addEventListener("touchstart", (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
-  spotCardEl.addEventListener("touchend", (e) => {
-    const dx = e.changedTouches[0].clientX - touchStartX;
-    if (Math.abs(dx) > 45) {
-      state.spotlightIdx = (state.spotlightIdx + (dx < 0 ? 1 : 2)) % 3;
-      renderSpotlight();
-      startHeroAutoSlide();
-    }
-  }, { passive: true });
   $("detail-tabs").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-dtab]");
     if (!btn) return;
@@ -2135,26 +1777,32 @@
     state.brightnessIdx = (state.brightnessIdx + 1) % state.brightnessSteps.length;
     const pct = state.brightnessSteps[state.brightnessIdx];
     document.documentElement.style.setProperty("--reader-brightness", String(pct / 100));
-    $("hud-dim-btn").textContent = `${pct}%`;
-    $("sheet-dim-btn").textContent = `Cerah: ${pct}%`;
+    $("hud-dim-btn").textContent = `Terang ${pct}%`;
+    $("sheet-dim-btn").textContent = `Terang: ${pct}%`;
   };
   $("hud-dim-btn").addEventListener("click", cycleDim);
   $("sheet-dim-btn").addEventListener("click", cycleDim);
 
-  const rThemes = [{ key: "sumi", label: "Gelap" }, { key: "paper", label: "Terang" }, { key: "midnight", label: "Malam" }];
+  const rThemes = [{ key: "sumi", label: "gelap" }, { key: "paper", label: "kertas" }, { key: "midnight", label: "biru malam" }];
   const cycleReaderTheme = () => {
     const idx = rThemes.findIndex((t) => t.key === state.readerTheme);
     const next = rThemes[(idx + 1) % rThemes.length];
     state.readerTheme = next.key;
     readerView.dataset.theme = next.key;
-    $("hud-theme-btn").textContent = next.label;
+    $("hud-theme-btn").textContent = `Latar ${next.label}`;
     $("sheet-theme-btn").textContent = `Latar: ${next.label}`;
   };
   $("hud-theme-btn").addEventListener("click", cycleReaderTheme);
   $("sheet-theme-btn").addEventListener("click", cycleReaderTheme);
 
-  $("hud-settings-btn").addEventListener("click", () => readerSheet.classList.toggle("hidden"));
-  $("close-sheet-btn").addEventListener("click", () => readerSheet.classList.add("hidden"));
+  $("hud-settings-btn").addEventListener("click", () => {
+    readerSheet.classList.toggle("hidden");
+    $("hud-settings-btn").setAttribute("aria-expanded", String(!readerSheet.classList.contains("hidden")));
+  });
+  $("close-sheet-btn").addEventListener("click", () => {
+    readerSheet.classList.add("hidden");
+    $("hud-settings-btn").setAttribute("aria-expanded", "false");
+  });
   $("sheet-share-btn").addEventListener("click", () => {
     const s = readerSeries();
     const ep = s.episodes[state.readerEpIdx];
@@ -2180,7 +1828,10 @@
     btn.addEventListener("click", () => {
       state.readerWidth = Number(btn.dataset.width);
       document.documentElement.style.setProperty("--reader-width", `${state.readerWidth}px`);
-      document.querySelectorAll("[data-width]").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("[data-width]").forEach((b) => {
+        b.classList.toggle("active", b === btn);
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
     });
   });
 
@@ -2221,6 +1872,11 @@
     }
     if (state.readerOpen) {
       if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+      if (e.key === "Escape" && !readerSheet.classList.contains("hidden")) {
+        $("close-sheet-btn").click();
+        $("hud-settings-btn").focus();
+        return;
+      }
       if (e.key === "Escape") exitToDetail();
       else if (e.key.toLowerCase() === "h") {
         state.hudHidden = !state.hudHidden;
@@ -2228,6 +1884,10 @@
       } else if (e.key === "ArrowLeft") stepReaderEp(-1);
       else if (e.key === "ArrowRight") stepReaderEp(1);
       return;
+    }
+    if (e.key === "Escape") {
+      $("search-results").classList.add("hidden");
+      $("mobile-search-results").classList.add("hidden");
     }
     if (e.key === "/" && document.activeElement.tagName !== "INPUT") {
       e.preventDefault();

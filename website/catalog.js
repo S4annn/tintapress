@@ -1,5 +1,5 @@
 // ============================================================================
-// TINTA PRESS — Master Comic Catalog & Editorial Data
+// TINTA PRESS: Master Comic Catalog & Editorial Data
 // Episode counts & pages auto-sync via `python engine/build_episode.py --all`
 // ============================================================================
 
@@ -22,7 +22,7 @@ window.COMIC_CATALOG = {
       cover: "../assets/ep01/p02_damar_entrance.jpg",
       banner: "../assets/ep01/p01_establishing.jpg",
       synopsis:
-        "Di ujung kota industri yang ditinggalkan aparat, hukum hanya milik yang terkuat. Dua tahun setelah menanggung kesalahan di Peron 4, Damar kembali saat senja turun—bukan untuk merebut takhta besi, melainkan karena mereka berani menyentuh adiknya.",
+        "Di ujung kota industri yang ditinggalkan aparat, hukum hanya milik yang terkuat. Dua tahun setelah menanggung kesalahan di Peron 4, Damar kembali saat senja turun, bukan untuk merebut takhta besi, melainkan karena mereka berani menyentuh adiknya.",
       episodes: [
               {
                       "id": "ep01",
@@ -141,7 +141,7 @@ window.COMIC_CATALOG = {
                               "#f26b3a",
                               "#ffd166"
                       ],
-                      "summary": "Duel puncak di atap Menara Baja saat fajar pecah—Damar menghadapi Mahendra untuk mengakhiri malam panjang.",
+                      "summary": "Duel puncak di atap Menara Baja saat fajar pecah, Damar menghadapi Mahendra untuk mengakhiri malam panjang.",
                       "read_time": "5 mnt baca",
                       "likes": 3120
               }
@@ -169,7 +169,7 @@ window.COMIC_CATALOG = {
           epIndex: 1,
           epLabel: "EP 02",
           palette: ["#0f1529", "#28385e", "#e88c3a"],
-          desc: "Bengkel motor peninggalan keluarga Damar. Satu-satunya tempat yang masih bertahan dari pemalakan—hingga surat ancaman dikirim ke pintu mereka."
+          desc: "Bengkel motor peninggalan keluarga Damar. Satu-satunya tempat yang masih bertahan dari pemalakan, hingga surat ancaman dikirim ke pintu mereka."
         },
         {
           id: "peron4",
@@ -243,7 +243,7 @@ window.COMIC_CATALOG = {
           debutEp: 2,
           portrait: "../assets/characters/rendi.jpg",
           stats: { kekuatan: 52, kecepatan: 68, taktik: 98, ketahanan: 65 },
-          bio: "Mantan sahabat terbaik Damar dengan kacamata retak. Kini berdiri di sisi Mahendra—menyembunyikan rahasia kelam dua tahun lalu."
+          bio: "Mantan sahabat terbaik Damar dengan kacamata retak. Kini berdiri di sisi Mahendra, menyembunyikan rahasia kelam dua tahun lalu."
         },
         {
           name: "GUNTUR",
@@ -283,14 +283,14 @@ window.COMIC_CATALOG = {
           title: "KEMBALINYA DAMAR",
           tag: "EP 01 · HERO ENTRANCE 3:4",
           src: "../assets/ep01/p02_damar_entrance.jpg",
-          note: "Referensi karakter utama Damar — jaket bomber terbuka, perban tangan, siluet geng di belakang."
+          note: "Referensi karakter utama Damar: jaket bomber terbuka, perban tangan, siluet geng di belakang."
         },
         {
           id: "art-03",
           title: "TARING DI PAGAR BETON",
           tag: "EP 01 · LOW-ANGLE 4:3",
           src: "../assets/ep01/p03_bima_intro.jpg",
-          note: "Referensi karakter Bima — sudut kamera rendah menegaskan arogansi Ketua Blok Utara."
+          note: "Referensi karakter Bima: sudut kamera rendah menegaskan arogansi Ketua Blok Utara."
         },
         {
           id: "art-04",
@@ -353,7 +353,7 @@ window.COMIC_CATALOG = {
                             "#49b69b",
                             "#d9e6e2"
                       ],
-                      "summary": "Lampu peron berkedip hijau saat jadwal digital berubah sendiri menjadi 00:07—dan kereta tua tanpa masinis meluncur masuk.",
+                      "summary": "Lampu peron berkedip hijau saat jadwal digital berubah sendiri menjadi 00:07, dan kereta tua tanpa masinis meluncur masuk.",
                       "read_time": "3 mnt baca",
                       "likes": 995,
                       "thumb": "../assets/series/kereta-terakhir/cover.jpg",
@@ -367,14 +367,14 @@ window.COMIC_CATALOG = {
                       "id": "ep02",
                       "number": 2,
                       "title": "GERBONG TANPA BAYANGAN",
-                      "time_of_day": "00:14 — Di Dalam Kereta",
+                      "time_of_day": "00:14: Di Dalam Kereta",
                       "palette": [
                             "#081414",
                             "#1a3d3c",
                             "#49b69b",
                             "#d9e6e2"
                       ],
-                      "summary": "Raka menyadari lantai di bawah kaki para penumpang benar-benar kosong tanpa bayangan—dan seorang gadis menarik lengannya.",
+                      "summary": "Raka menyadari lantai di bawah kaki para penumpang benar-benar kosong tanpa bayangan, dan seorang gadis menarik lengannya.",
                       "read_time": "3 mnt baca",
                       "likes": 1170,
                       "thumb": "../assets/series/kereta-terakhir/cover.jpg",
@@ -388,7 +388,7 @@ window.COMIC_CATALOG = {
                       "id": "ep03",
                       "number": 3,
                       "title": "STASIUN AKHIR",
-                      "time_of_day": "00:29 — Menuju Lokomotif",
+                      "time_of_day": "00:29: Menuju Lokomotif",
                       "palette": [
                             "#081414",
                             "#1a3d3c",
@@ -498,13 +498,13 @@ window.COMIC_CATALOG = {
           "accent": "#e8452c",
           "cover": "../assets/series/neon-jakarta/cover.jpg",
           "banner": "../assets/series/neon-jakarta/cover.jpg",
-          "synopsis": "Di bawah kubah pelindung banjir megakota Jakarta 2089, kurir memori ilegal bernama Kael ('Volt') mencuri chip kenangan terlarang milik korporasi Nusantara Grid—dan menemukan wajahnya sendiri dalam berkas proyek eksperimen yang seharusnya sudah dimusnahkan.",
+          "synopsis": "Di bawah kubah pelindung banjir megakota Jakarta 2089, kurir memori ilegal bernama Kael ('Volt') mencuri chip kenangan terlarang milik korporasi Nusantara Grid, dan menemukan wajahnya sendiri dalam berkas proyek eksperimen yang seharusnya sudah dimusnahkan.",
           "episodes": [
                 {
                       "id": "ep01",
                       "number": 1,
                       "title": "KURIR MEMORI",
-                      "time_of_day": "22:40 — Hujan Neon",
+                      "time_of_day": "22:40: Hujan Neon",
                       "palette": [
                             "#0c0f1d",
                             "#1b2240",
@@ -525,7 +525,7 @@ window.COMIC_CATALOG = {
                       "id": "ep02",
                       "number": 2,
                       "title": "SEKTOR BAWAH TANGGUL",
-                      "time_of_day": "01:15 — Pasar Gelap",
+                      "time_of_day": "01:15: Pasar Gelap",
                       "palette": [
                             "#0c0f1d",
                             "#1b2240",
@@ -546,14 +546,14 @@ window.COMIC_CATALOG = {
                       "id": "ep03",
                       "number": 3,
                       "title": "PROTOKOL HANTU",
-                      "time_of_day": "03:00 — Menara Kubah",
+                      "time_of_day": "03:00: Menara Kubah",
                       "palette": [
                             "#0c0f1d",
                             "#1b2240",
                             "#ff4d2e",
                             "#38e4d9"
                       ],
-                      "summary": "Kael mengaktifkan cadangan memori di dalam chip 09—membuka kembali kemampuan bertarung yang lama terkunci di otaknya.",
+                      "summary": "Kael mengaktifkan cadangan memori di dalam chip 09, membuka kembali kemampuan bertarung yang lama terkunci di otaknya.",
                       "read_time": "3 mnt baca",
                       "likes": 1345,
                       "thumb": "../assets/series/neon-jakarta/cover.jpg",
@@ -571,7 +571,7 @@ window.COMIC_CATALOG = {
                       "sector": "SEKTOR TANGGUL",
                       "age": "21 Tahun",
                       "style": "Parkour Cyber-Frame & Taser Glove",
-                      "quote": "Di kota ini, nyawa murah—yang mahal cuma kebenaran.",
+                      "quote": "Di kota ini, nyawa murah, yang mahal cuma kebenaran.",
                       "debutEp": 0,
                       "portrait": "../assets/characters/kael.jpg",
                       "debut": "PROTAGONIS",
@@ -607,7 +607,7 @@ window.COMIC_CATALOG = {
                       "sector": "MENARA KUBAH",
                       "age": "28 Tahun",
                       "style": "Exo-Blade & Drone Pemburu",
-                      "quote": "Aset hilang nomor 09 harus kembali—utuh atau dalam bentuk chip.",
+                      "quote": "Aset hilang nomor 09 harus kembali, utuh atau dalam bentuk chip.",
                       "debutEp": 1,
                       "portrait": "../assets/characters/vera.jpg",
                       "debut": "ANTAGONIS",
@@ -644,7 +644,7 @@ window.COMIC_CATALOG = {
                       "id": "ep01",
                       "number": 1,
                       "title": "TAMU PERTAMA",
-                      "time_of_day": "01:10 — Gang Yogyakarta",
+                      "time_of_day": "01:10: Gang Yogyakarta",
                       "palette": [
                             "#1f1611",
                             "#523627",
@@ -665,14 +665,14 @@ window.COMIC_CATALOG = {
                       "id": "ep02",
                       "number": 2,
                       "title": "HUJAN DI ATAS CANGKIR",
-                      "time_of_day": "02:45 — Gerimis Subuh",
+                      "time_of_day": "02:45: Gerimis Subuh",
                       "palette": [
                             "#1f1611",
                             "#523627",
                             "#d9934c",
                             "#f7e3c6"
                       ],
-                      "summary": "Dua musisi jalanan yang berselisih paham berteduh di warung yang sama—dan menemukan sketsa lama mereka di dinding.",
+                      "summary": "Dua musisi jalanan yang berselisih paham berteduh di warung yang sama, dan menemukan sketsa lama mereka di dinding.",
                       "read_time": "3 mnt baca",
                       "likes": 1170,
                       "thumb": "../assets/series/warung-kopi/cover.jpg",
@@ -686,7 +686,7 @@ window.COMIC_CATALOG = {
                       "id": "ep03",
                       "number": 3,
                       "title": "SURAT UNTUK BESOK",
-                      "time_of_day": "04:50 — Menjelang Pagi",
+                      "time_of_day": "04:50: Menjelang Pagi",
                       "palette": [
                             "#1f1611",
                             "#523627",
@@ -760,7 +760,7 @@ window.COMIC_CATALOG = {
           "accent": "#b3261e",
           "cover": "../assets/series/pedang-tanah-merah/cover.jpg",
           "banner": "../assets/series/pedang-tanah-merah/cover.jpg",
-          "synopsis": "Di era kerajaan Nusantara kuno yang terbelah oleh perang kabut besi, pendekar bayaran bermata satu bernama Surya mengawal gulungan peta pusaka menuju Gunung Api—dikejar tujuh panglima bayangan Laskar Gading.",
+          "synopsis": "Di era kerajaan Nusantara kuno yang terbelah oleh perang kabut besi, pendekar bayaran bermata satu bernama Surya mengawal gulungan peta pusaka menuju Gunung Api, dikejar tujuh panglima bayangan Laskar Gading.",
           "episodes": [
                 {
                       "id": "ep01",
@@ -808,14 +808,14 @@ window.COMIC_CATALOG = {
                       "id": "ep03",
                       "number": 3,
                       "title": "PANGLIMA KEENAM",
-                      "time_of_day": "Dini Hari — Jurang Batu",
+                      "time_of_day": "Dini Hari: Jurang Batu",
                       "palette": [
                             "#1a0e0e",
                             "#6e1d1d",
                             "#d49a3a",
                             "#f2dfc4"
                       ],
-                      "summary": "Duel silat jarak dekat melawan tombak panjang Senopati Kala—Surya mematahkan gagang tombak dengan jurus Langkah Kabut.",
+                      "summary": "Duel silat jarak dekat melawan tombak panjang Senopati Kala, Surya mematahkan gagang tombak dengan jurus Langkah Kabut.",
                       "read_time": "3 mnt baca",
                       "likes": 1345,
                       "thumb": "../assets/series/pedang-tanah-merah/cover.jpg",
@@ -833,7 +833,7 @@ window.COMIC_CATALOG = {
                       "sector": "LEMBAH VULKANIK",
                       "age": "26 Tahun",
                       "style": "Silat Golok Ganda & Langkah Kabut",
-                      "quote": "Bilahku tidak memilih tuan—hanya memilih janji yang sudah kuucap.",
+                      "quote": "Bilahku tidak memilih tuan, hanya memilih janji yang sudah kuucap.",
                       "debutEp": 0,
                       "portrait": "../assets/characters/surya.jpg",
                       "debut": "PROTAGONIS",
@@ -900,13 +900,13 @@ window.COMIC_CATALOG = {
           "accent": "#9e1b32",
           "cover": "../assets/series/meja-no-9/cover.jpg",
           "banner": "../assets/series/meja-no-9/cover.jpg",
-          "synopsis": "Di akademi elit berasrama, sembilan siswa terpilih diundang ke ruang bawah tanah Meja No. 9 untuk permainan deduksi berhadiah beasiswa penuh—dan pengusiran permanen bagi yang kalah. Nadia, siswi pendiam bangku belakang, ternyata sudah membaca seluruh trik sejak kartu pertama dibagikan.",
+          "synopsis": "Di akademi elit berasrama, sembilan siswa terpilih diundang ke ruang bawah tanah Meja No. 9 untuk permainan deduksi berhadiah beasiswa penuh, dan pengusiran permanen bagi yang kalah. Nadia, siswi pendiam bangku belakang, ternyata sudah membaca seluruh trik sejak kartu pertama dibagikan.",
           "episodes": [
                 {
                       "id": "ep01",
                       "number": 1,
                       "title": "KARTU PERTAMA",
-                      "time_of_day": "21:00 — Ruang Bawah Tanah",
+                      "time_of_day": "21:00: Ruang Bawah Tanah",
                       "palette": [
                             "#110f14",
                             "#381722",
@@ -927,7 +927,7 @@ window.COMIC_CATALOG = {
                       "id": "ep02",
                       "number": 2,
                       "title": "ALIBI YANG RETAK",
-                      "time_of_day": "21:45 — Ronde Kedua",
+                      "time_of_day": "21:45: Ronde Kedua",
                       "palette": [
                             "#110f14",
                             "#381722",
@@ -948,7 +948,7 @@ window.COMIC_CATALOG = {
                       "id": "ep03",
                       "number": 3,
                       "title": "SKAKMAT",
-                      "time_of_day": "22:30 — Ronde Penentuan",
+                      "time_of_day": "22:30: Ronde Penentuan",
                       "palette": [
                             "#110f14",
                             "#381722",

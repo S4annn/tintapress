@@ -3,579 +3,462 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Tinta Press — Baca Komik &amp; Webtoon Orisinal</title>
-  <meta name="description" content="Tinta Press — Platform baca komik &amp; webtoon orisinal Indonesia gratis. Baca Action, Horror, Cyberpunk, Slice of Life, Silat, dan Thriller dengan nyaman di ponsel maupun desktop." />
-  <meta name="theme-color" content="#e12637" />
-  <meta property="og:title" content="TintaPress — Baca Komik &amp; Webtoon Orisinal + Manga Populer" />
-  <meta property="og:description" content="Baca 6 serial komik orisinal gratis &amp; jelajahi direktori manga dan manhwa populer dunia." />
+  <title>TintaPress | Komik orisinal &amp; manga bahasa Indonesia</title>
+  <meta name="description" content="Baca komik orisinal TintaPress dan ribuan manga, manhwa, serta manhua bahasa Indonesia langsung di satu pembaca: mode gulir, mode balik halaman, dan riwayat baca otomatis." />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#191a1c" media="(prefers-color-scheme: dark)" />
+  <meta property="og:title" content="TintaPress | Komik orisinal &amp; manga bahasa Indonesia" />
+  <meta property="og:description" content="Enam serial komik orisinal dan rak manga berbahasa Indonesia, dibaca langsung di TintaPress." />
   <meta property="og:image" content="../assets/ep01/p02_damar_entrance.jpg" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
-  <link rel="apple-touch-icon" href="favicon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preload" href="fonts/dela-gothic-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/zen-kaku-gothic-new-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main">Lompat ke isi</a>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <!-- ======================== MAIN APP SHELL ======================== -->
   <div id="site-shell">
-    <!-- MODERN STICKY NAVBAR -->
     <header class="topbar">
       <div class="topbar-inner">
-        <a href="#home" class="brand" id="brand-home">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          </span>
-          <div class="brand-text">
-            <span class="brand-name">Tinta<span>Press</span></span>
-          </div>
+        <a href="#home" class="brand" id="brand-home" aria-label="TintaPress, ke beranda">
+          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+            <path class="hanko-body" d="M6 9.5 9.5 6l45 .8 3.4 3.2-.6 45-3.3 3.2-45.3-.7L6 54.2z" />
+            <path class="hanko-carve" d="M16 15.5h32.5v9.2H37.4V49h-11V24.7H16z" />
+          </svg>
+          <span class="brand-name">TintaPress</span>
         </a>
 
         <nav class="desk-nav" aria-label="Navigasi utama">
           <button type="button" class="nav-tab active" data-route="home">Beranda</button>
           <button type="button" class="nav-tab" data-route="browse">Orisinal</button>
-          <button type="button" class="nav-tab" data-route="manga">Manga Populer</button>
-          <button type="button" class="nav-tab" data-route="komik">Baca Online</button>
+          <button type="button" class="nav-tab" data-route="komik">Manga</button>
           <button type="button" class="nav-tab" data-route="schedule">Jadwal</button>
           <button type="button" class="nav-tab" data-route="library">Pustaka <span class="nav-count hidden" id="nav-lib-count">0</span></button>
         </nav>
 
         <div class="topbar-actions">
           <div class="search-wrap" id="search-wrap" role="search">
-            <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input
-              type="search"
-              id="global-search"
-              class="search-input"
-              placeholder="Cari komik, genre, karakter..."
-              aria-label="Cari komik"
-            />
+            <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
+            <label class="sr-only" for="global-search">Cari komik, episode, tokoh, atau manga</label>
+            <input type="search" id="global-search" class="search-input" placeholder="Cari judul, episode, tokoh" autocomplete="off" />
             <div id="search-results" class="search-dropdown hidden"></div>
           </div>
-          <button type="button" class="icon-btn mobile-search-btn" id="mobile-search-toggle" aria-label="Cari komik">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <button type="button" class="icon-btn mobile-search-btn" id="mobile-search-toggle" aria-label="Buka pencarian" aria-expanded="false" aria-controls="mobile-search-bar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
           </button>
-          <button type="button" class="icon-btn" id="site-theme-btn" title="Ganti mode terang / gelap" aria-label="Ganti tema">
-            <svg id="theme-ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-            <svg id="theme-ico-sun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <button type="button" class="icon-btn" id="site-theme-btn" aria-label="Ganti ke mode malam">
+            <svg id="theme-ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5 8 8 0 1 0 19.5 14.6Z" /></svg>
+            <svg id="theme-ico-sun" class="hidden" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" /></svg>
           </button>
         </div>
       </div>
 
-      <!-- Mobile expandable search drawer -->
       <div id="mobile-search-bar" class="mobile-search-bar hidden">
-        <div class="search-wrap" style="width:100%;display:block;">
-          <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input type="search" id="mobile-search-input" class="search-input" placeholder="Cari komik, episode, atau karakter..." />
+        <div class="search-wrap search-wrap-full">
+          <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
+          <label class="sr-only" for="mobile-search-input">Cari komik, episode, tokoh, atau manga</label>
+          <input type="search" id="mobile-search-input" class="search-input" placeholder="Cari judul, episode, tokoh" autocomplete="off" />
           <div id="mobile-search-results" class="search-dropdown hidden"></div>
         </div>
       </div>
     </header>
 
-    <!-- ================================================================
-         VIEW 1: BERANDA (MODERN WEBTOON / MANGAPLUS HOME)
-         ================================================================ -->
-    <div id="view-home" class="page-view">
-      <!-- Cinematic Blurred-Art Hero Banner -->
-      <section class="hero-wrap">
-        <div class="container">
-          <div class="hero-banner" id="spotlight-card"></div>
-          <div class="spotlight-dots" id="spotlight-dots"></div>
-        </div>
-      </section>
-
-      <!-- Continue Reading -->
-      <section id="home-resume-section" class="portal-section hidden">
-        <div class="container">
-          <div class="sec-bar">
-            <h2 class="sec-title">Lanjutkan Membaca</h2>
-            <button type="button" class="sec-link" data-route="library">Lihat semua →</button>
+    <main id="main">
+      <!-- ================= BERANDA ================= -->
+      <div id="view-home" class="page-view">
+        <section class="hero-wrap" aria-label="Sorotan komik orisinal">
+          <div class="container">
+            <div class="spread" id="spotlight-card"></div>
           </div>
-          <div class="resume-strip" id="home-resume-strip"></div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Latest Updates (6 Full-Color Comics) -->
-      <section class="portal-section">
-        <div class="container">
-          <div class="sec-bar">
-            <div>
-              <h2 class="sec-title">Komik Orisinal TintaPress</h2>
-              <p class="sec-sub">Baca langsung di Cinema Reader · Gratis tanpa iklan</p>
+        <section id="home-resume-section" class="portal-section hidden">
+          <div class="container">
+            <div class="sec-bar">
+              <h2 class="sec-title">Lanjut baca</h2>
+              <button type="button" class="sec-link" data-route="library">Semua riwayat</button>
             </div>
-            <button type="button" class="sec-link" data-route="browse">Lihat semua →</button>
+            <div class="resume-strip" id="home-resume-strip"></div>
           </div>
-          <div class="comic-grid" id="home-latest-grid"></div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Viral Manga & Manhwa Populer (Live Jikan / MyAnimeList API) -->
-      <section class="portal-section portal-soft">
-        <div class="container">
-          <div class="sec-bar">
-            <div>
-              <h2 class="sec-title">Manga &amp; Manhwa Populer Dunia</h2>
-              <p class="sec-sub">Black Clover, Tokyo Revengers, Solo Leveling, One Piece &amp; ribuan judul resmi</p>
-            </div>
-            <button type="button" class="sec-link" data-route="manga">Jelajah ribuan judul →</button>
-          </div>
-          <div class="comic-grid" id="home-viral-grid"></div>
-        </div>
-      </section>
-
-      <!-- Weekly Schedule + Top Popular Split -->
-      <section class="portal-section">
-        <div class="container home-split">
-          <div class="home-split-main">
+        <section class="portal-section">
+          <div class="container">
             <div class="sec-bar">
               <div>
-                <h2 class="sec-title">Jadwal Update</h2>
-                <p class="sec-sub">Episode baru hadir tiap pukul 20.00 WIB</p>
+                <h2 class="sec-title">Komik orisinal</h2>
+                <p class="sec-sub">Ditulis dan digambar di TintaPress. Semua episode gratis.</p>
               </div>
-              <button type="button" class="sec-link" data-route="schedule">Kalender penuh →</button>
+              <button type="button" class="sec-link" data-route="browse">Saring per genre</button>
             </div>
-            <div class="day-tabs" id="home-day-tabs"></div>
-            <div class="day-cards" id="home-day-cards"></div>
+            <div class="comic-grid" id="home-latest-grid"></div>
           </div>
+        </section>
 
-          <aside class="home-split-side">
-            <div class="rank-panel">
-              <div class="rank-panel-head">
-                <h3 class="rank-heading">Populer Minggu Ini</h3>
-                <span class="soft-pill">Top 6</span>
+        <section class="portal-section band-tone">
+          <div class="container">
+            <div class="sec-bar">
+              <div>
+                <h2 class="sec-title">Rak manga</h2>
+                <p class="sec-sub">Judul besar yang bisa langsung kamu baca di sini.</p>
               </div>
-              <div class="rank-compact-list" id="home-ranking-list"></div>
+              <button type="button" class="sec-link" data-route="komik">Buka rak manga</button>
             </div>
-          </aside>
-        </div>
-      </section>
-
-      <!-- Genre Quick Explorer -->
-      <section class="portal-section">
-        <div class="container">
-          <div class="sec-bar">
-            <h2 class="sec-title">Jelajah Genre</h2>
+            <div class="shelf-row" id="home-manga-row"></div>
           </div>
-          <div class="genre-tiles" id="home-genre-tiles"></div>
-        </div>
-      </section>
-    </div>
+        </section>
 
-    <!-- ================================================================
-         VIEW 2: JELAJAH KOMIK
-         ================================================================ -->
-    <div id="view-browse" class="page-view hidden">
-      <section class="portal-section">
-        <div class="container">
-          <div class="sec-bar">
+        <section class="portal-section">
+          <div class="container home-split">
             <div>
-              <h2 class="sec-title">Jelajah Semua Komik</h2>
-              <p class="sec-sub" id="browse-stats">Menampilkan 6 serial orisinal</p>
+              <div class="sec-bar">
+                <div>
+                  <h2 class="sec-title">Jadwal rilis</h2>
+                  <p class="sec-sub">Episode baru terbit pukul 20.00 WIB.</p>
+                </div>
+                <button type="button" class="sec-link" data-route="schedule">Lihat per hari</button>
+              </div>
+              <ol class="week-list" id="home-day-cards"></ol>
             </div>
-            <select id="browse-sort" class="ctrl-select" aria-label="Urutkan komik">
-              <option value="default">Pilihan Editor</option>
-              <option value="popular">Paling Populer</option>
-              <option value="rating">Rating Tertinggi</option>
-              <option value="az">Judul A–Z</option>
-            </select>
-          </div>
-          <div class="pill-bar" id="browse-genre-pills"></div>
-          <div class="comic-grid" id="browse-grid"></div>
-        </div>
-      </section>
-    </div>
-
-    <!-- ================================================================
-         VIEW 2B: MANGA & MANHWA POPULER (JIKAN API LIVE DIRECTORY)
-         ================================================================ -->
-    <div id="view-manga" class="page-view hidden">
-      <section class="portal-section">
-        <div class="container">
-          <div class="sec-bar">
             <div>
-              <h2 class="sec-title">Manga &amp; Manhwa Populer</h2>
-              <p class="sec-sub" id="manga-dir-sub">Data real-time MyAnimeList · Tautan baca resmi legal</p>
-            </div>
-            <div class="search-wrap" style="width:300px;max-width:100%;">
-              <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input type="search" id="manga-api-search" class="search-input" placeholder="Cari manga/manhwa (Black Clover, Naruto...)" />
+              <div class="sec-bar">
+                <h2 class="sec-title">Cari per genre</h2>
+              </div>
+              <div class="genre-words" id="home-genre-tiles"></div>
             </div>
           </div>
-          <div class="pill-bar" id="manga-cat-pills">
-            <button type="button" class="pill-btn active" data-mcat="viral">Pilihan Viral</button>
-            <button type="button" class="pill-btn" data-mcat="bypopularity">Paling Populer</button>
-            <button type="button" class="pill-btn" data-mcat="manhwa">Top Manhwa</button>
-            <button type="button" class="pill-btn" data-mcat="publishing">Sedang Tayang</button>
-            <button type="button" class="pill-btn" data-mcat="top">Rating Tertinggi</button>
-          </div>
-          <div class="comic-grid" id="manga-api-grid"></div>
-        </div>
-      </section>
-    </div>
+        </section>
+      </div>
 
-    <!-- ================================================================
-         VIEW 5B: DETAIL MANGA POPULER (#mal/<mal_id>)
-         ================================================================ -->
-    <div id="view-mal-detail" class="page-view hidden">
-      <section class="detail-hero">
-        <div class="detail-backdrop" id="mal-backdrop"></div>
-        <div class="container detail-hero-inner">
-          <div class="detail-crumb">
-            <button type="button" class="back-pill" id="mal-back-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-              <span>Kembali</span>
-            </button>
-            <span class="crumb-genre" id="mal-crumb-text">Manga Populer</span>
+      <!-- ================= ORISINAL ================= -->
+      <div id="view-browse" class="page-view hidden">
+        <section class="portal-section">
+          <div class="container">
+            <div class="sec-bar">
+              <div>
+                <h1 class="page-title">Komik orisinal</h1>
+                <p class="sec-sub" id="browse-stats">6 serial</p>
+              </div>
+              <label class="select-wrap">
+                <span class="sr-only">Urutkan komik</span>
+                <select id="browse-sort" class="ctrl-select">
+                  <option value="default">Urutan redaksi</option>
+                  <option value="az">Judul A sampai Z</option>
+                  <option value="eps">Episode terbanyak</option>
+                </select>
+              </label>
+            </div>
+            <div class="chip-bar" id="browse-genre-pills" role="group" aria-label="Saring genre"></div>
+            <div class="comic-grid" id="browse-grid"></div>
           </div>
-          <div class="detail-grid" id="mal-detail-grid"></div>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      <section class="portal-section">
-        <div class="container">
-          <div class="sec-bar">
-            <div>
-              <h2 class="sec-title">Tempat Baca Resmi &amp; Legal</h2>
-              <p class="sec-sub">Dukung kreator dengan membaca lewat penerbit &amp; platform resmi berikut</p>
+      <!-- ================= RAK MANGA (manga-api) ================= -->
+      <div id="view-komik" class="page-view hidden">
+        <section class="portal-section">
+          <div class="container">
+            <div class="sec-bar">
+              <div>
+                <h1 class="page-title">Rak manga</h1>
+                <p class="sec-sub" id="km-dir-sub">Manga, manhwa, dan manhua bahasa Indonesia</p>
+              </div>
+              <div class="search-wrap search-wrap-wide">
+                <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
+                <label class="sr-only" for="km-search">Cari judul manga</label>
+                <input type="search" id="km-search" class="search-input" placeholder="Black Clover, One Piece, Solo Leveling" autocomplete="off" />
+              </div>
+            </div>
+            <div id="km-resume" class="km-resume hidden"></div>
+            <div class="chip-bar" id="km-cat-pills" role="group" aria-label="Kategori manga">
+              <button type="button" class="chip active" data-kmcat="terbaru">Baru update</button>
+              <button type="button" class="chip" data-kmcat="populer">Rekomendasi</button>
+              <button type="button" class="chip" data-kmcat="manhwa">Manhwa</button>
+              <button type="button" class="chip" data-kmcat="manhua">Manhua</button>
+            </div>
+            <div class="comic-grid" id="km-grid" aria-live="polite"></div>
+            <div class="km-pager" id="km-pager">
+              <button type="button" class="btn-secondary" id="km-prev-page">← Halaman sebelumnya</button>
+              <span class="km-page-label" id="km-page-label">Halaman 1</span>
+              <button type="button" class="btn-secondary" id="km-next-page">Halaman berikutnya →</button>
             </div>
           </div>
-          <div class="official-links-grid" id="mal-official-links"></div>
-        </div>
-      </section>
-    </div>
+        </section>
+      </div>
 
-    <!-- ================================================================
-         VIEW 2C: BACA ONLINE (manga-api / Komiku) — #komik
-         ================================================================ -->
-    <div id="view-komik" class="page-view hidden">
-      <section class="portal-section">
-        <div class="container">
-          <div class="sec-bar">
-            <div>
-              <h2 class="sec-title">Baca Manga Online</h2>
-              <p class="sec-sub" id="km-dir-sub">Manga, manhwa &amp; manhua bahasa Indonesia</p>
+      <!-- ================= DETAIL MANGA (#km/slug) ================= -->
+      <div id="view-km-detail" class="page-view hidden">
+        <section class="detail-hero">
+          <div class="container">
+            <div class="detail-crumb">
+              <button type="button" class="back-link" id="km-back-btn">← Rak manga</button>
             </div>
-            <div class="search-wrap" style="width:300px;max-width:100%;">
-              <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input type="search" id="km-search" class="search-input" placeholder="Cari judul (One Piece, Solo Leveling...)" />
-            </div>
+            <div class="detail-grid" id="km-detail-grid"></div>
           </div>
-          <div id="km-resume" class="km-resume hidden"></div>
-          <div class="pill-bar" id="km-cat-pills">
-            <button type="button" class="pill-btn active" data-kmcat="terbaru">Update Terbaru</button>
-            <button type="button" class="pill-btn" data-kmcat="populer">Rekomendasi</button>
-            <button type="button" class="pill-btn" data-kmcat="manhwa">Manhwa</button>
-            <button type="button" class="pill-btn" data-kmcat="manhua">Manhua</button>
-          </div>
-          <div class="comic-grid" id="km-grid"></div>
-          <div class="km-pager" id="km-pager">
-            <button type="button" class="btn-secondary" id="km-prev-page">← Sebelumnya</button>
-            <span class="sec-sub" id="km-page-label">Halaman 1</span>
-            <button type="button" class="btn-secondary" id="km-next-page">Berikutnya →</button>
-          </div>
-        </div>
-      </section>
-    </div>
+        </section>
 
-    <!-- ================================================================
-         VIEW 5C: DETAIL MANGA ONLINE (#km/<slug>)
-         ================================================================ -->
-    <div id="view-km-detail" class="page-view hidden">
-      <section class="detail-hero">
-        <div class="detail-backdrop" id="km-backdrop"></div>
-        <div class="container detail-hero-inner">
-          <div class="detail-crumb">
-            <button type="button" class="back-pill" id="km-back-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-              <span>Kembali</span>
-            </button>
-            <span class="crumb-genre" id="km-crumb-text">Baca Online</span>
-          </div>
-          <div class="detail-grid" id="km-detail-grid"></div>
-        </div>
-      </section>
-
-      <section class="portal-section">
-        <div class="container">
-          <div class="chapter-toolbar">
-            <div>
-              <h2 class="sec-title">Daftar Chapter</h2>
-              <p class="sec-sub" id="km-ch-count"></p>
-            </div>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <input type="search" id="km-ch-filter" class="search-input km-ch-filter" placeholder="Cari chapter..." />
-              <button type="button" class="btn-outline-sm" id="km-ch-sort">Terbaru dulu</button>
-            </div>
-          </div>
-          <div class="chapter-list" id="km-chapter-list"></div>
-        </div>
-      </section>
-    </div>
-
-    <!-- ================================================================
-         VIEW 3: JADWAL RILIS PENUH
-         ================================================================ -->
-    <div id="view-schedule" class="page-view hidden">
-      <section class="portal-section">
-        <div class="container">
-          <div class="sec-bar">
-            <div>
-              <h2 class="sec-title">Jadwal Rilis Mingguan</h2>
-              <p class="sec-sub">Senin sampai Sabtu · Episode baru pukul 20.00 WIB</p>
-            </div>
-          </div>
-          <div class="schedule-full-grid" id="schedule-full-grid"></div>
-        </div>
-      </section>
-    </div>
-
-    <!-- ================================================================
-         VIEW 4: PUSTAKA SAYA
-         ================================================================ -->
-    <div id="view-library" class="page-view hidden">
-      <section class="portal-section">
-        <div class="container">
-          <div class="sec-bar">
-            <div>
-              <h2 class="sec-title">Pustaka &amp; Riwayat Baca</h2>
-              <p class="sec-sub">Tersimpan otomatis di perangkatmu</p>
-            </div>
-            <button type="button" class="btn-outline-sm" id="clear-history-btn">Bersihkan Riwayat</button>
-          </div>
-          <div class="pill-bar" id="library-tabs">
-            <button type="button" class="pill-btn active" data-lib-tab="favorites">Komik Favorit</button>
-            <button type="button" class="pill-btn" data-lib-tab="history">Riwayat Baca</button>
-            <button type="button" class="pill-btn" data-lib-tab="bookmarks">Episode Tersimpan</button>
-          </div>
-          <div id="library-content"></div>
-        </div>
-      </section>
-    </div>
-
-    <!-- ================================================================
-         VIEW 5: HALAMAN DETAIL KOMIK (#comic/<slug>)
-         ================================================================ -->
-    <div id="view-detail" class="page-view hidden">
-      <section class="detail-hero" id="detail-hero-section">
-        <div class="detail-backdrop" id="detail-backdrop"></div>
-        <div class="container detail-hero-inner">
-          <div class="detail-crumb">
-            <button type="button" class="back-pill" id="detail-back-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-              <span>Kembali</span>
-            </button>
-            <span class="crumb-genre" id="detail-crumb-text">Action · Urban Drama</span>
-          </div>
-          <div class="detail-grid" id="detail-hero-grid"></div>
-        </div>
-      </section>
-
-      <section class="portal-section" style="padding-top:26px;">
-        <div class="container">
-          <div class="detail-tabs" id="detail-tabs">
-            <button type="button" class="detail-tab active" data-dtab="chapters">Daftar Episode</button>
-            <button type="button" class="detail-tab" data-dtab="characters">Tokoh</button>
-            <button type="button" class="detail-tab" data-dtab="world">Dunia &amp; Galeri</button>
-          </div>
-
-          <div id="dtab-chapters" class="dtab-pane">
+        <section class="portal-section">
+          <div class="container">
             <div class="chapter-toolbar">
-              <span class="sec-sub" id="chapter-count-note">5 episode tersedia</span>
-              <button type="button" class="btn-outline-sm" id="chapter-sort-btn">Urutkan: Ep 01 ↑</button>
+              <div>
+                <h2 class="sec-title">Chapter</h2>
+                <p class="sec-sub" id="km-ch-count"></p>
+              </div>
+              <div class="chapter-tools">
+                <label class="sr-only" for="km-ch-filter">Cari nomor chapter</label>
+                <input type="search" id="km-ch-filter" class="search-input km-ch-filter" placeholder="Nomor chapter" inputmode="decimal" autocomplete="off" />
+                <button type="button" class="btn-secondary btn-sm" id="km-ch-sort">Terbaru dulu</button>
+              </div>
             </div>
-            <div class="chapter-list" id="detail-chapter-list"></div>
+            <div class="chapter-list" id="km-chapter-list"></div>
           </div>
+        </section>
+      </div>
 
-          <div id="dtab-characters" class="dtab-pane hidden">
-            <div class="dossier-grid" id="detail-char-grid"></div>
+      <!-- ================= JADWAL ================= -->
+      <div id="view-schedule" class="page-view hidden">
+        <section class="portal-section">
+          <div class="container">
+            <div class="sec-bar">
+              <div>
+                <h1 class="page-title">Jadwal rilis</h1>
+                <p class="sec-sub">Satu serial setiap hari, Senin sampai Sabtu, pukul 20.00 WIB.</p>
+              </div>
+            </div>
+            <div class="schedule-full-grid" id="schedule-full-grid"></div>
           </div>
+        </section>
+      </div>
 
-          <div id="dtab-world" class="dtab-pane hidden">
-            <div id="detail-world-content"></div>
+      <!-- ================= PUSTAKA ================= -->
+      <div id="view-library" class="page-view hidden">
+        <section class="portal-section">
+          <div class="container">
+            <div class="sec-bar">
+              <div>
+                <h1 class="page-title">Pustaka</h1>
+                <p class="sec-sub">Tersimpan di browser perangkat ini.</p>
+              </div>
+              <button type="button" class="btn-secondary btn-sm" id="clear-history-btn">Hapus riwayat</button>
+            </div>
+            <div class="chip-bar" id="library-tabs" role="group" aria-label="Isi pustaka">
+              <button type="button" class="chip active" data-lib-tab="favorites">Komik favorit</button>
+              <button type="button" class="chip" data-lib-tab="history">Riwayat baca</button>
+              <button type="button" class="chip" data-lib-tab="bookmarks">Episode disimpan</button>
+            </div>
+            <div id="library-content"></div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      <section class="portal-section portal-soft">
-        <div class="container">
-          <div class="sec-bar">
-            <h2 class="sec-title">Rekomendasi Komik Lainnya</h2>
+      <!-- ================= DETAIL KOMIK ORISINAL (#comic/id) ================= -->
+      <div id="view-detail" class="page-view hidden">
+        <section class="detail-hero" id="detail-hero-section">
+          <div class="container">
+            <div class="detail-crumb">
+              <button type="button" class="back-link" id="detail-back-btn">← Beranda</button>
+              <span class="crumb-genre" id="detail-crumb-text"></span>
+            </div>
+            <div class="detail-grid" id="detail-hero-grid"></div>
           </div>
-          <div class="comic-grid comic-grid-4" id="detail-recs-grid"></div>
-        </div>
-      </section>
-    </div>
+        </section>
 
-    <!-- CLEAN PUBLIC FOOTER -->
+        <section class="portal-section portal-tight">
+          <div class="container">
+            <div class="detail-tabs" id="detail-tabs" role="tablist" aria-label="Bagian komik">
+              <button type="button" class="detail-tab active" data-dtab="chapters" role="tab">Episode</button>
+              <button type="button" class="detail-tab" data-dtab="characters" role="tab">Tokoh</button>
+              <button type="button" class="detail-tab" data-dtab="world" role="tab">Dunia &amp; galeri</button>
+            </div>
+
+            <div id="dtab-chapters" class="dtab-pane">
+              <div class="chapter-toolbar">
+                <span class="sec-sub" id="chapter-count-note"></span>
+                <button type="button" class="btn-secondary btn-sm" id="chapter-sort-btn">Episode 1 dulu</button>
+              </div>
+              <div class="chapter-list" id="detail-chapter-list"></div>
+            </div>
+
+            <div id="dtab-characters" class="dtab-pane hidden">
+              <div class="dossier-grid" id="detail-char-grid"></div>
+            </div>
+
+            <div id="dtab-world" class="dtab-pane hidden">
+              <div id="detail-world-content"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="portal-section band-tone">
+          <div class="container">
+            <div class="sec-bar">
+              <h2 class="sec-title">Serial orisinal lain</h2>
+            </div>
+            <div class="comic-grid comic-grid-4" id="detail-recs-grid"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
     <footer class="site-footer">
       <div class="container footer-inner">
         <div class="footer-left">
-          <div class="brand" style="margin-bottom:8px;">
-            <span class="brand-mark" style="width:28px;height:28px;">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            </span>
-            <span class="brand-name" style="font-size:19px;">Tinta<span>Press</span></span>
-          </div>
-          <p class="footer-desc">
-            Platform baca komik &amp; webtoon orisinal Indonesia. Nyaman diakses dari ponsel maupun desktop,
-            lengkap dengan mode scroll vertikal, flip manga, dan unduhan PDF gratis.
-          </p>
+          <span class="footer-brand">TintaPress</span>
+          <p class="footer-desc">Studio komik orisinal dari Indonesia, sekaligus rak manga berbahasa Indonesia. Semua dibaca di satu pembaca yang sama.</p>
         </div>
-        <div class="footer-right">
-          <div class="footer-links">
-            <button type="button" data-route="home">Beranda</button>
-            <button type="button" data-route="browse">Jelajah</button>
-            <button type="button" data-route="schedule">Jadwal</button>
-            <button type="button" data-route="library">Pustaka</button>
-          </div>
-          <p class="footer-copy">© 2026 Tinta Press. Seluruh hak cipta dilindungi.</p>
-        </div>
+        <nav class="footer-links" aria-label="Navigasi bawah">
+          <button type="button" data-route="home">Beranda</button>
+          <button type="button" data-route="browse">Orisinal</button>
+          <button type="button" data-route="komik">Manga</button>
+          <button type="button" data-route="schedule">Jadwal</button>
+          <button type="button" data-route="library">Pustaka</button>
+        </nav>
+        <p class="footer-copy">© 2026 TintaPress</p>
       </div>
     </footer>
 
-    <!-- NATIVE-FEEL MOBILE BOTTOM NAV WITH CRISP SVG ICONS -->
-    <nav class="mobile-bottom-nav" aria-label="Navigasi mobile">
+    <nav class="mobile-bottom-nav" aria-label="Navigasi ponsel">
       <button type="button" class="mnav-btn active" data-route="home">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7V20.5h-6v-6h-5v6h-6z" /></svg>
         <span>Beranda</span>
       </button>
       <button type="button" class="mnav-btn" data-route="browse">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5h7v10h-7zM13.5 3.5h7v5h-7zM13.5 11.5h7v9h-7zM3.5 16.5h7v4h-7z" /></svg>
         <span>Orisinal</span>
       </button>
-      <button type="button" class="mnav-btn" data-route="manga">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <span>Populer</span>
-      </button>
       <button type="button" class="mnav-btn" data-route="komik">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        <span>Baca</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9.5 4.6 6.6 4 3.5 4.3v14.5c3.1-.3 6 .3 8.5 2.2 2.5-1.9 5.4-2.5 8.5-2.2V4.3c-3.1-.3-6 .3-8.5 2.2zM12 6.5V21" /></svg>
+        <span>Manga</span>
       </button>
       <button type="button" class="mnav-btn" data-route="schedule">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h17v15h-17zM3.5 10h17M8 3v4.5M16 3v4.5" /></svg>
         <span>Jadwal</span>
       </button>
       <button type="button" class="mnav-btn" data-route="library">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z" /></svg>
         <span>Pustaka</span>
       </button>
     </nav>
   </div>
 
-  <!-- ======================== CHARACTER PROFILE MODAL ======================== -->
+  <!-- ================= MODAL TOKOH ================= -->
   <div id="char-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="char-modal-name">
     <div class="modal-card modal-wide">
-      <button type="button" class="modal-close modal-float-close" id="close-char-btn" aria-label="Tutup">✕</button>
+      <button type="button" class="modal-close modal-float-close" id="close-char-btn" aria-label="Tutup profil tokoh">✕</button>
       <div class="char-modal-grid" id="char-modal-body"></div>
     </div>
   </div>
 
-  <!-- ======================== ART GALLERY LIGHTBOX ======================== -->
-  <div id="lightbox-modal" class="lightbox-backdrop hidden" role="dialog" aria-modal="true">
-    <button type="button" class="lightbox-close" id="close-lightbox-btn" aria-label="Tutup">✕ Tutup</button>
-    <button type="button" class="lightbox-arrow lightbox-prev" id="lightbox-prev-btn" aria-label="Sebelumnya">‹</button>
+  <!-- ================= LIGHTBOX GALERI ================= -->
+  <div id="lightbox-modal" class="lightbox-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <button type="button" class="lightbox-close" id="close-lightbox-btn">Tutup</button>
+    <button type="button" class="lightbox-arrow lightbox-prev" id="lightbox-prev-btn" aria-label="Gambar sebelumnya">‹</button>
     <figure class="lightbox-figure">
       <img id="lightbox-img" src="" alt="" />
       <figcaption class="lightbox-cap">
-        <span class="soft-pill" id="lightbox-tag"></span>
+        <span class="lightbox-tag" id="lightbox-tag"></span>
         <strong id="lightbox-title"></strong>
         <p id="lightbox-note"></p>
       </figcaption>
     </figure>
-    <button type="button" class="lightbox-arrow lightbox-next" id="lightbox-next-btn" aria-label="Berikutnya">›</button>
+    <button type="button" class="lightbox-arrow lightbox-next" id="lightbox-next-btn" aria-label="Gambar berikutnya">›</button>
   </div>
 
-  <!-- ======================== MODERN CINEMA WEBTOON READER ======================== -->
+  <!-- ================= PEMBACA ================= -->
   <div id="reader-view" class="reader-view hidden" data-theme="sumi" data-mode="scroll">
-    <div class="read-progress-track">
+    <div class="read-progress-track" aria-hidden="true">
       <div class="read-progress-bar" id="read-progress-bar"></div>
     </div>
 
     <div class="reader-hud reader-hud-top" id="reader-hud-top">
       <div class="hud-left">
-        <button type="button" class="hud-btn" id="reader-back-btn">← Detail</button>
+        <button type="button" class="hud-btn" id="reader-back-btn">← Keluar</button>
         <div class="hud-title-wrap">
-          <span class="hud-series" id="hud-series-name">Blok Selatan</span>
-          <select id="hud-ep-select" class="hud-select" aria-label="Pilih Episode"></select>
+          <span class="hud-series" id="hud-series-name"></span>
+          <label class="sr-only" for="hud-ep-select">Pilih episode</label>
+          <select id="hud-ep-select" class="hud-select"></select>
         </div>
       </div>
 
       <div class="hud-right">
-        <button type="button" class="hud-btn" id="hud-like-btn" title="Sukai episode">♡</button>
-        <button type="button" class="hud-btn" id="hud-bookmark-btn" title="Simpan episode">☆</button>
-        <button type="button" class="hud-btn desk-only" id="hud-mode-btn">Scroll</button>
-        <button type="button" class="hud-btn desk-only" id="hud-autoscroll-btn">Auto</button>
-        <button type="button" class="hud-btn desk-only" id="hud-audio-btn">Hujan: Off</button>
-        <div class="hud-group desk-only">
-          <button type="button" class="hud-chip" data-width="540">HP</button>
-          <button type="button" class="hud-chip active" data-width="760">Nyaman</button>
-          <button type="button" class="hud-chip" data-width="960">Penuh</button>
+        <button type="button" class="hud-btn" id="hud-like-btn" aria-pressed="false">Suka</button>
+        <button type="button" class="hud-btn" id="hud-bookmark-btn" aria-pressed="false">Simpan</button>
+        <button type="button" class="hud-btn desk-only" id="hud-mode-btn">Gulir</button>
+        <button type="button" class="hud-btn desk-only" id="hud-autoscroll-btn">Gulir otomatis</button>
+        <button type="button" class="hud-btn desk-only" id="hud-audio-btn">Suara hujan</button>
+        <div class="hud-group desk-only" role="group" aria-label="Lebar halaman">
+          <button type="button" class="hud-chip" data-width="540">Sempit</button>
+          <button type="button" class="hud-chip active" data-width="760">Sedang</button>
+          <button type="button" class="hud-chip" data-width="960">Lebar</button>
         </div>
-        <button type="button" class="hud-btn desk-only" id="hud-dim-btn">100%</button>
-        <button type="button" class="hud-btn desk-only" id="hud-theme-btn">Gelap</button>
-        <button type="button" class="hud-btn" id="hud-settings-btn" title="Pengaturan baca">Atur</button>
-        <a href="#" target="_blank" class="hud-btn hud-btn-accent desk-only" id="hud-pdf-btn">PDF</a>
+        <button type="button" class="hud-btn desk-only" id="hud-dim-btn">Terang 100%</button>
+        <button type="button" class="hud-btn desk-only" id="hud-theme-btn">Latar gelap</button>
+        <button type="button" class="hud-btn" id="hud-settings-btn" aria-controls="reader-sheet">Atur</button>
+        <a href="#" target="_blank" rel="noopener" class="hud-btn hud-btn-accent desk-only" id="hud-pdf-btn">PDF</a>
       </div>
     </div>
 
-    <!-- Clean Reader Settings Sheet -->
-    <div id="reader-sheet" class="reader-sheet hidden">
+    <div id="reader-sheet" class="reader-sheet hidden" role="dialog" aria-label="Pengaturan baca">
       <div class="sheet-head">
-        <strong>Pengaturan Baca</strong>
-        <button type="button" class="hud-btn" id="close-sheet-btn">✕</button>
+        <strong>Pengaturan baca</strong>
+        <button type="button" class="hud-btn" id="close-sheet-btn" aria-label="Tutup pengaturan">✕</button>
       </div>
       <div class="sheet-grid">
-        <button type="button" class="hud-btn" id="sheet-mode-btn">Mode: Scroll</button>
-        <button type="button" class="hud-btn" id="sheet-auto-btn">Auto-Scroll</button>
-        <button type="button" class="hud-btn" id="sheet-audio-btn">Hujan: Off</button>
-        <button type="button" class="hud-btn" id="sheet-dim-btn">Cerah: 100%</button>
-        <button type="button" class="hud-btn" id="sheet-theme-btn">Latar: Gelap</button>
-        <button type="button" class="hud-btn" id="sheet-share-btn">Bagikan Link</button>
-        <a href="#" target="_blank" class="hud-btn hud-btn-accent" id="sheet-pdf-btn" style="text-align:center;">Unduh PDF</a>
+        <button type="button" class="hud-btn" id="sheet-mode-btn">Mode: gulir</button>
+        <button type="button" class="hud-btn" id="sheet-auto-btn">Gulir otomatis</button>
+        <button type="button" class="hud-btn" id="sheet-audio-btn">Suara hujan: mati</button>
+        <button type="button" class="hud-btn" id="sheet-dim-btn">Terang: 100%</button>
+        <button type="button" class="hud-btn" id="sheet-theme-btn">Latar: gelap</button>
+        <button type="button" class="hud-btn" id="sheet-share-btn">Salin tautan</button>
+        <a href="#" target="_blank" rel="noopener" class="hud-btn hud-btn-accent" id="sheet-pdf-btn">Unduh PDF</a>
       </div>
     </div>
 
-    <main class="reader-canvas" id="reader-canvas">
+    <div class="reader-canvas" id="reader-canvas">
       <div class="reader-strip" id="reader-strip"></div>
 
       <div class="flip-nav-bar hidden" id="flip-nav-bar">
-        <button type="button" class="hud-btn" id="flip-prev-page">← Sebelumnya</button>
-        <span class="hud-progress-label" id="flip-page-indicator">1 / 3</span>
-        <button type="button" class="hud-btn" id="flip-next-page">Berikutnya →</button>
+        <button type="button" class="hud-btn" id="flip-prev-page">← Halaman</button>
+        <span class="hud-progress-label" id="flip-page-indicator">1 / 1</span>
+        <button type="button" class="hud-btn" id="flip-next-page">Halaman →</button>
       </div>
 
       <div class="reader-endcard" id="reader-endcard">
-        <span class="endcard-kicker" id="endcard-kicker">Akhir Episode</span>
-        <h3 class="endcard-title" id="endcard-title">Blok Selatan</h3>
+        <span class="endcard-kicker" id="endcard-kicker"></span>
+        <h2 class="endcard-title" id="endcard-title"></h2>
         <div class="endcard-actions">
           <button type="button" class="btn-outline-light" id="end-prev-btn">← Sebelumnya</button>
-          <button type="button" class="btn-primary" id="end-next-btn">Episode Berikutnya →</button>
+          <button type="button" class="btn-primary btn-on-dark" id="end-next-btn">Berikutnya →</button>
         </div>
 
         <div class="notes-panel">
           <div class="notes-head">
-            <strong>Komentar Pembaca</strong>
-            <span class="hud-progress-label" id="comments-count-label">Bagikan reaksimu</span>
+            <strong>Komentar</strong>
+            <span class="hud-progress-label" id="comments-count-label"></span>
           </div>
+          <p class="notes-hint">Komentar hanya tersimpan di browser ini dan tidak dilihat pembaca lain.</p>
           <form id="note-form" class="note-form">
-            <input type="text" id="comment-name" class="note-input note-name-input" placeholder="Nama (opsional)" maxlength="24" />
-            <input type="text" id="note-input" class="note-input" placeholder="Tulis komentarmu untuk episode ini..." />
+            <label class="sr-only" for="comment-name">Nama</label>
+            <input type="text" id="comment-name" class="note-input note-name-input" placeholder="Nama (boleh kosong)" maxlength="24" />
+            <label class="sr-only" for="note-input">Komentar</label>
+            <input type="text" id="note-input" class="note-input" placeholder="Tulis komentar untuk bagian ini" />
             <button type="submit" class="hud-btn hud-btn-accent">Kirim</button>
           </form>
           <ul id="notes-list" class="notes-list"></ul>
         </div>
 
-        <button type="button" class="endcard-home-link" id="end-back-btn">Kembali ke Halaman Detail Komik</button>
+        <button type="button" class="endcard-home-link" id="end-back-btn">Kembali ke halaman serial</button>
       </div>
-    </main>
+    </div>
 
     <div class="reader-hud reader-hud-bottom" id="reader-hud-bottom">
       <button type="button" class="hud-btn" id="hud-prev-btn">← Sebelumnya</button>
-      <span class="hud-progress-label" id="hud-progress-label">0% · Ketuk halaman untuk mode fokus</span>
+      <span class="hud-progress-label" id="hud-progress-label">0%</span>
       <button type="button" class="hud-btn" id="hud-next-btn">Berikutnya →</button>
     </div>
   </div>
