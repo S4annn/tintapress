@@ -13,7 +13,8 @@ router.get("/", (_req: Request, res: Response) => {
 });
 
 router.get("/:slug", async (req: Request, res: Response) => {
-  const slug = req.params.slug as string;
+  let slug = String(req.params.slug);
+  try { slug = decodeURIComponent(slug); } catch { /* biarkan apa adanya */ }
   try {
     const response = await AxiosService(`/${slug.replace(/^\/+|\/+$/g, "")}/`);
     const $ = cheerio.load(response.data as string);

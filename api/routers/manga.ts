@@ -5,11 +5,16 @@ const errMsg = (e: unknown): string => (e instanceof Error ? e.message : String(
 import cheerio from "cheerio";
 import { baseUrl, baseApi } from "../constants/urls";
 // "https://komiku.org/manga/x/", "/manga/x/", "x/" -> "x"
+const safeDecode = (v: string): string => {
+  try { return decodeURIComponent(v); } catch { return v; }
+};
 const cleanSlug = (href?: string): string =>
-  (href ?? "")
-    .replace(/^https?:\/\/[^/]+/, "")
-    .replace(/^\/?manga\//, "")
-    .replace(/^\/+|\/+$/g, "");
+  safeDecode(
+    (href ?? "")
+      .replace(/^https?:\/\/[^/]+/, "")
+      .replace(/^\/?manga\//, "")
+      .replace(/^\/+|\/+$/g, "")
+  );
 import AxiosService from "../helpers/axiosService";
 import type {
   MangaListItem,
