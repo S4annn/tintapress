@@ -850,7 +850,7 @@
   // (boleh URL penuh https://... atau path di domain yang sama, mis. "/manga-api").
   const KM_API = (() => {
     const clean = (u) => String(u || "").trim().replace(/\/+$/, "");
-    const isHttp = (u) => /^https?:\/\/[^\s"'<>]+$/i.test(u) || /^\/[A-Za-z0-9_\-/]+$/.test(u);
+    const isHttp = (u) => /^https?:\/\/[^\s"'<>]+$/i.test(u) || /^\/(?!\/)[A-Za-z0-9_\-/]+$/.test(u);
     try {
       const qp = new URLSearchParams(window.location.search).get("api");
       if (qp === "reset") sessionStorage.removeItem("tintapress_manga_api");
