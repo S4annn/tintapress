@@ -287,7 +287,8 @@ router.get("/search/", async (req: Request, res: Response) => {
     // 3) Urutkan: judul paling mirip dengan kata kunci di atas
     list = list
       .map((m, i) => ({ m, i, s: titleScore(m.title, q) }))
-      .sort((a, b) => b.s - a.s || a.i - b.i)
+      // skor sama: judul lebih pendek dulu ("One Piece" sebelum "One Piece: Ace Story")
+      .sort((a, b) => b.s - a.s || a.m.title.length - b.m.title.length || a.i - b.i)
       .map((x) => x.m)
       .slice(0, 30);
 
