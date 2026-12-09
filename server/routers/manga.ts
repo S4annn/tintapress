@@ -365,10 +365,11 @@ router.get("/manhwa/page/:pagenumber", async (req: Request, res: Response) => {
 
 const getManhuaManhwa = async (req: Request, res: Response, type: string) => {
   let pagenumber = req.params.pagenumber;
+  // Komiku (Des 2026) memfilter tipe dengan ?tipe=; parameter lama category_name sekarang 404
   let path =
     pagenumber === "1"
-      ? `/manga/?orderby=&category_name=${type}&genre=&genre2=&status=`
-      : `/manga/page/${pagenumber}/?orderby&category_name=${type}&genre&genre2&status`;
+      ? `/manga/?tipe=${type}`
+      : `/manga/page/${pagenumber}/?tipe=${type}`;
   const url = baseApi + path;
   try {
     const response = await AxiosService(url);
@@ -381,7 +382,7 @@ const getManhuaManhwa = async (req: Request, res: Response, type: string) => {
       title = $(el).find(".kan > a").find("h3").text().trim();
       endpoint = cleanSlug($(el).find("a").attr("href"));
       type = $(el).find(".bgei > a").find(".tpe1_inf > b").text().trim();
-      updated_on = $(el).find(".kan > span").text().split("• ")[1]?.trim() ?? "";
+      updated_on = $(el).find(".kan > .judul2").text().split("|")[1]?.trim() ?? "";
       thumb = ($(el).find(".bgei img").attr("data-src") || $(el).find(".bgei img").attr("src") || "");
       chapter = $(el)
         .find("div.kan > div:nth-child(5) > a > span:nth-child(2)")
