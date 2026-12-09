@@ -13,7 +13,7 @@ Website (`website/`) memanggil server ini lewat alamat di `website/config.js`.
 ## Jalankan lokal
 
 ```bash
-cd api
+cd server
 npm install
 npm run dev          # http://localhost:3000/api
 ```
@@ -21,10 +21,17 @@ npm run dev          # http://localhost:3000/api
 Lalu buka website dengan `?api=http://localhost:3000/api`, contoh:
 `http://localhost:8181/website/?api=http://localhost:3000/api#komik`
 
-## Deploy ke VPS (Docker)
+## Deploy ke VPS + Vercel (cara yang dipakai TintaPress)
+
+1. Di VPS: `cd server && docker build -t tintapress-api . && docker run -d --name tintapress-api --restart unless-stopped -p 3010:3000 tintapress-api`
+2. Buka port 3010 di firewall/security group VPS.
+3. Ganti `IP_VPS` di `vercel.json` (root repo) dengan IP publik VPS.
+4. `website/config.js` sudah berisi `"/manga-api"`. Vercel meneruskan `/manga-api/*` ke `http://IP_VPS:3010/api/*`, jadi browser tetap memakai HTTPS dari Vercel.
+
+## Deploy ke VPS (Docker) dengan domain sendiri
 
 ```bash
-cd api
+cd server
 docker build -t tintapress-api .
 docker run -d --name tintapress-api --restart unless-stopped -p 3000:3000 tintapress-api
 ```
@@ -46,7 +53,7 @@ window.TINTA_MANGA_API = "https://api.domainkamu.my.id/api";
 
 ## Deploy ke Render / Railway
 
-Root directory: `api` · Build: `npm ci && npm run build` · Start: `npm start`.
+Root directory: `server` · Build: `npm ci && npm run build` · Start: `npm start`.
 Ambil URL HTTPS yang diberikan, tambahkan `/api`, isi ke `website/config.js`.
 
 ## Endpoint

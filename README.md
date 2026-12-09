@@ -8,12 +8,13 @@ Platform baca & arsip komik vertikal bergaya *editorial manga zine* — dilengka
 - **Peta Taktis 4 Sektor Interaktif** — Denah SVG interaktif kawasan Blok Selatan yang terhubung langsung ke tiap episode.
 - **Tankōbon Character Databook** — Profil tokoh lengkap dengan kutipan, gaya tarung, dan bar statistik.
 - **Galeri Key-Art Tanpa Teks + Lightbox Fullscreen**.
-- **Baca Online** (`#komik`) — Direktori manga/manhwa/manhua bahasa Indonesia lengkap (update terbaru, rekomendasi, pencarian, daftar chapter) yang dibaca langsung di Cinema Reader. Datanya dari server `api/` (manga-api); atur alamatnya di `website/config.js`.
+- **Baca Online** (`#komik`) — Direktori manga/manhwa/manhua bahasa Indonesia lengkap (update terbaru, rekomendasi, pencarian, daftar chapter) yang dibaca langsung di Cinema Reader. Datanya dari server `server/` (manga-api); atur alamatnya di `website/config.js`.
 - **Studio Importer Lokal** — Tarik/pilih folder gambar (`.jpg`/`.png`/`.webp`) atau file `.pdf` komik lain langsung di browser untuk dibaca di Cinema Reader.
 
 ## Struktur Folder
 - `website/` — Aplikasi web statis (`index.html`, `styles.css`, `catalog.js`, `app.js`, `config.js`).
-- `api/` — Server Node.js "Baca Online" (manga-api yang sudah diperbaiki). Lihat `api/README.md` untuk cara deploy.
+- `server/` — Server Node.js "Baca Online" (manga-api yang sudah diperbaiki). Lihat `server/README.md` untuk cara deploy.
+- `vercel.json` — Meneruskan `/manga-api/*` ke server tersebut di VPS.
 - `bible/` — Master Bible Season 1 (`SEASON_1_BIBLE.md`) & desain karakter terkunci (`CHARACTER_SHEETS.md`).
 - `episodes/` — Storyboard deklaratif lengkap Episode 1–5 (`.json`).
 - `engine/` — Mesin *compositor* vektor (`webtoon_composer.py`) & CLI builder (`build_episode.py`).

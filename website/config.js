@@ -1,9 +1,8 @@
 /* ==========================================================================
    TintaPress — Konfigurasi "Baca Online"
-   Isi dengan alamat server manga-api kamu (folder /api di repo ini), diakhiri /api.
-   Contoh: "https://api.tintapress.my.id/api"
-   Catatan: karena GitHub Pages memakai HTTPS, server API juga WAJIB HTTPS.
-   Untuk tes cepat tanpa mengubah file ini, buka situs dengan ?api=<url>
-   (alamat itu diingat di browser sampai kamu menghapusnya dengan ?api=reset).
+   Alamat server manga-api (folder /server di repo ini).
+   - Di Vercel: "/manga-api" — diteruskan ke VPS lewat rewrite di vercel.json.
+   - Atau URL HTTPS penuh, mis. "https://api.domainkamu.my.id/api".
+   Untuk tes cepat tanpa mengubah file ini, buka situs dengan ?api=<url>.
    ========================================================================== */
-window.TINTA_MANGA_API = "";
+window.TINTA_MANGA_API = "/manga-api";

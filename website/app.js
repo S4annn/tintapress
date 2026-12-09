@@ -846,10 +846,11 @@
   }
 
   // ==================== BACA ONLINE (manga-api / Komiku) ====================
-  // Server: folder /api di repo ini. Alamatnya diatur di website/config.js.
+  // Server: folder /server di repo ini. Alamatnya diatur di website/config.js
+  // (boleh URL penuh https://... atau path di domain yang sama, mis. "/manga-api").
   const KM_API = (() => {
     const clean = (u) => String(u || "").trim().replace(/\/+$/, "");
-    const isHttp = (u) => /^https?:\/\/[^\s"'<>]+$/i.test(u);
+    const isHttp = (u) => /^https?:\/\/[^\s"'<>]+$/i.test(u) || /^\/[A-Za-z0-9_\-/]+$/.test(u);
     try {
       const qp = new URLSearchParams(window.location.search).get("api");
       if (qp === "reset") sessionStorage.removeItem("tintapress_manga_api");
@@ -905,7 +906,7 @@
     return `
       <div class="km-empty">
         <strong>Server "Baca Online" belum diatur</strong>
-        <span>Jalankan manga-api dari folder <code>api/</code> (lihat <code>api/README.md</code>), lalu isi alamatnya di <code>website/config.js</code>.
+        <span>Jalankan manga-api dari folder <code>server/</code> (lihat <code>server/README.md</code>), lalu isi alamatnya di <code>website/config.js</code>.
         Untuk tes cepat, buka halaman ini dengan <code>?api=http://localhost:3000/api</code>.</span>
       </div>`;
   }

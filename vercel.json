@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/manga-api/:path*",
+      "destination": "http://IP_VPS:3010/api/:path*"
+    }
+  ]
+}
