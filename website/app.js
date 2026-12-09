@@ -777,7 +777,8 @@
       let data;
       if (state.kmQuery) {
         sub.textContent = `Mencari "${state.kmQuery}"...`;
-        data = await kmFetch(`/search/?q=${encodeURIComponent(state.kmQuery)}`);
+        // Tanpa "/" sebelum "?": rewrite Vercel /manga-api/:path* tidak cocok dengan path berakhiran "/"
+        data = await kmFetch(`/search?q=${encodeURIComponent(state.kmQuery)}`);
       } else {
         const cat = KM_CATS[state.kmCat] || KM_CATS.terbaru;
         sub.textContent = cat.label;
