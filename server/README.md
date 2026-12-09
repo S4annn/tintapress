@@ -23,7 +23,7 @@ Lalu buka website dengan `?api=http://localhost:3000/api`, contoh:
 
 ## Deploy ke VPS + Vercel (cara yang dipakai TintaPress)
 
-1. Di VPS: `cd server && docker build -t tintapress-api . && docker run -d --name tintapress-api --restart unless-stopped -p 3010:3000 tintapress-api`
+1. Di VPS: `cd server && docker build -t tintapress-api . && docker run -d --name tintapress-api --restart unless-stopped -p 3010:3000 -v tintapress-data:/app/data tintapress-api` (volume `tintapress-data` menyimpan angka pengunjung supaya tidak hilang saat container dibuat ulang)
 2. Buka port 3010 di firewall/security group VPS.
 3. Ganti `IP_VPS` di `vercel.json` (root repo) dengan IP publik VPS.
 4. `website/config.js` sudah berisi `"/manga-api"`. Vercel meneruskan `/manga-api/*` ke `http://IP_VPS:3010/api/*`, jadi browser tetap memakai HTTPS dari Vercel.
@@ -67,5 +67,7 @@ Ambil URL HTTPS yang diberikan, tambahkan `/api`, isi ke `website/config.js`.
 | `/api/genres`, `/api/genres/:slug/:n` | Genre |
 | `/api/manga/detail/:slug` | Detail + daftar chapter |
 | `/api/chapter/:slug` | Gambar halaman chapter |
+| `/api/search/?q=judul` | Juga mencoba halaman 2-3 dan judul mirip (salah ketik); `fuzzy: true` kalau hasilnya hasil mirip |
+| `/api/presence?id=<id acak>` | Penghitung pembaca: `online` (90 detik terakhir), `today` (sejak 00.00 WIB), `total`. Hanya id acak yang disimpan ke `data/presence.json`, IP tidak disimpan |
 
 Catatan: ini scraper. Kalau Komiku mengganti tampilan atau memasang proteksi, selector di `routers/` perlu disesuaikan lagi.

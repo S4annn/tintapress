@@ -42,6 +42,7 @@
         </nav>
 
         <div class="topbar-actions">
+          <span class="online-chip hidden" id="online-chip" title="Pembaca yang membuka TintaPress dalam 90 detik terakhir"><span class="live-dot" aria-hidden="true"></span><span id="online-chip-num">0</span> online</span>
           <div class="search-wrap" id="search-wrap" role="search">
             <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
             <label class="sr-only" for="global-search">Cari komik, episode, tokoh, atau manga</label>
@@ -54,6 +55,9 @@
           <button type="button" class="icon-btn" id="site-theme-btn" aria-label="Ganti ke mode malam">
             <svg id="theme-ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5 8 8 0 1 0 19.5 14.6Z" /></svg>
             <svg id="theme-ico-sun" class="hidden" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" /></svg>
+          </button>
+          <button type="button" class="profile-btn" id="profile-btn" data-route="profil" aria-label="Profil kamu">
+            <span class="profile-stamp" id="profile-btn-initial" aria-hidden="true">?</span>
           </button>
         </div>
       </div>
@@ -247,11 +251,61 @@
               <button type="button" class="btn-secondary btn-sm" id="clear-history-btn">Hapus riwayat</button>
             </div>
             <div class="chip-bar" id="library-tabs" role="group" aria-label="Isi pustaka">
-              <button type="button" class="chip active" data-lib-tab="favorites">Komik favorit</button>
+              <button type="button" class="chip active" data-lib-tab="favorites">Diikuti</button>
               <button type="button" class="chip" data-lib-tab="history">Riwayat baca</button>
               <button type="button" class="chip" data-lib-tab="bookmarks">Episode disimpan</button>
             </div>
             <div id="library-content"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= PROFIL (#profil) ================= -->
+      <div id="view-profil" class="page-view hidden">
+        <section class="portal-section">
+          <div class="container profile-layout">
+            <div class="profile-head panel">
+              <span class="profile-stamp profile-stamp-xl" id="profile-initial" aria-hidden="true">?</span>
+              <div class="profile-id">
+                <h1 class="page-title" id="profile-title">Pembaca TintaPress</h1>
+                <p class="sec-sub" id="profile-since"></p>
+              </div>
+              <form class="profile-name-form" id="profile-name-form">
+                <label for="profile-name-input" class="field-label">Nama panggilan</label>
+                <div class="field-row">
+                  <input type="text" id="profile-name-input" class="text-input" maxlength="24" autocomplete="nickname" placeholder="Misalnya Sandy" />
+                  <button type="submit" class="btn-primary btn-sm">Simpan nama</button>
+                </div>
+                <p class="field-hint">Dipakai sebagai nama di komentar.</p>
+              </form>
+            </div>
+
+            <section class="profile-block" aria-labelledby="profile-stats-title">
+              <h2 class="sec-title" id="profile-stats-title">Catatan baca</h2>
+              <dl class="stat-board" id="profile-stats"></dl>
+            </section>
+
+            <section class="profile-block" aria-labelledby="profile-pref-title">
+              <h2 class="sec-title" id="profile-pref-title">Pengaturan baca</h2>
+              <p class="sec-sub">Dipakai setiap kali kamu membuka pembaca.</p>
+              <div class="pref-list" id="profile-prefs"></div>
+            </section>
+
+            <section class="profile-block" aria-labelledby="profile-data-title">
+              <h2 class="sec-title" id="profile-data-title">Data kamu</h2>
+              <p class="sec-sub">Belum ada akun online. Riwayat, judul yang diikuti, dan pengaturan tersimpan di browser perangkat ini. Unduh cadangan untuk memindahkannya ke perangkat lain.</p>
+              <div class="data-actions">
+                <button type="button" class="btn-secondary" id="export-data-btn">Unduh cadangan data</button>
+                <label class="btn-secondary file-btn" for="import-data-input">Pulihkan dari cadangan</label>
+                <input type="file" id="import-data-input" accept="application/json,.json" class="sr-only" />
+                <button type="button" class="btn-danger" id="wipe-data-btn">Hapus semua data</button>
+              </div>
+            </section>
+
+            <section class="profile-block" aria-labelledby="profile-readers-title">
+              <h2 class="sec-title" id="profile-readers-title">Pembaca TintaPress</h2>
+              <dl class="stat-board" id="profile-readers"></dl>
+            </section>
           </div>
         </section>
       </div>
@@ -317,8 +371,13 @@
           <button type="button" data-route="komik">Manga</button>
           <button type="button" data-route="schedule">Jadwal</button>
           <button type="button" data-route="library">Pustaka</button>
+          <button type="button" data-route="profil">Profil</button>
         </nav>
         <p class="footer-copy">© 2026 TintaPress</p>
+      </div>
+      <div class="container readers-strip hidden" id="readers-strip" aria-live="polite">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span id="readers-strip-text"></span>
       </div>
     </footer>
 

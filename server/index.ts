@@ -5,11 +5,13 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 import manga from "./routers/manga";
 import chapter from "./routers/chapter";
+import presence from "./routers/presence";
 import cors from "cors";
 import helmet from "helmet";
 
 app.use(cors());
 app.use(helmet());
+app.use("/api", presence);
 app.use("/api", manga);
 app.use(express.static("./public"));
 app.use("/api/chapter", chapter);

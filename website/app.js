@@ -28,16 +28,21 @@
     kmChDesc: true,
     kmChFilter: "",
     kmHistory: saved.kmHistory || [],
+    // Manga yang diikuti: slug -> { title, cover, type, seen (jumlah chapter saat terakhir dilihat), total, latest, at }
+    kmFollows: saved.kmFollows || {},
+    profile: saved.profile || { name: "", since: Date.now() },
+    stats: { online: null, today: null, total: null },
     readerExt: null,
     libraryTab: "favorites",
     activeSectorId: "utara",
     readerOpen: false,
     readerSeriesIdx: 0,
     readerEpIdx: 0,
-    readerMode: "scroll",
+    // Pengaturan baca diingat antar kunjungan (bisa diubah di Profil atau di pembaca)
+    readerMode: saved.readerMode === "flip" ? "flip" : "scroll",
     flipPageIdx: 0,
-    readerTheme: "sumi",
-    readerWidth: 760,
+    readerTheme: ["sumi", "paper", "midnight"].includes(saved.readerTheme) ? saved.readerTheme : "sumi",
+    readerWidth: [540, 760, 960].includes(saved.readerWidth) ? saved.readerWidth : 760,
     brightnessIdx: 0,
     brightnessSteps: [100, 85, 70],
     autoScrollSpeed: 0,
@@ -82,6 +87,31 @@
     { key: "SABTU", label: "Sabtu", short: "Sab" }
   ];
 
+  const READER_THEMES = [
+    { key: "sumi", label: "gelap" },
+    { key: "paper", label: "kertas" },
+    { key: "midnight", label: "biru malam" }
+  ];
+  const READER_WIDTHS = [
+    { px: 540, label: "Sempit" },
+    { px: 760, label: "Sedang" },
+    { px: 960, label: "Lebar" }
+  ];
+
+  // Terapkan pengaturan baca yang tersimpan ke pembaca (latar, lebar, label tombol)
+  function applyReaderPrefs() {
+    const theme = READER_THEMES.find((t) => t.key === state.readerTheme) || READER_THEMES[0];
+    readerView.dataset.theme = theme.key;
+    $("hud-theme-btn").textContent = `Latar ${theme.label}`;
+    $("sheet-theme-btn").textContent = `Latar: ${theme.label}`;
+    document.documentElement.style.setProperty("--reader-width", `${state.readerWidth}px`);
+    document.querySelectorAll("#reader-view [data-width]").forEach((b) => {
+      const on = Number(b.dataset.width) === state.readerWidth;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+  }
+
   function dayShort(key) {
     const d = DAYS.find((x) => x.key === key);
     return d ? d.short : "Baru";
@@ -120,7 +150,12 @@
           savedSeries: state.savedSeries,
           likes: state.likes,
           comments: state.comments,
-          kmHistory: state.kmHistory
+          kmHistory: state.kmHistory,
+          kmFollows: state.kmFollows,
+          profile: state.profile,
+          readerMode: state.readerMode,
+          readerTheme: state.readerTheme,
+          readerWidth: state.readerWidth
         })
       );
     } catch {
@@ -189,11 +224,26 @@
     }
   }
 
+  // Badge Pustaka = jumlah judul yang punya chapter baru; kalau tidak ada, jumlah judul diikuti
   function updateNavCounts() {
-    const favCount = Object.keys(state.savedSeries).length;
+    const follows = Object.keys(state.savedSeries).length + Object.keys(state.kmFollows).length;
+    const fresh = Object.values(state.kmFollows).filter((f) => f.total > f.seen).length;
     const badge = $("nav-lib-count");
-    badge.textContent = String(favCount);
-    badge.classList.toggle("hidden", favCount === 0);
+    badge.textContent = String(fresh || follows);
+    badge.classList.toggle("is-fresh", fresh > 0);
+    badge.title = fresh ? `${fresh} judul punya chapter baru` : `${follows} judul diikuti`;
+    badge.classList.toggle("hidden", follows === 0);
+    updateProfileButton();
+  }
+
+  function profileInitial() {
+    const n = (state.profile.name || "").trim();
+    return n ? n[0].toUpperCase() : "?";
+  }
+
+  function updateProfileButton() {
+    $("profile-btn-initial").textContent = profileInitial();
+    $("profile-btn").setAttribute("aria-label", state.profile.name ? `Profil ${state.profile.name}` : "Profil kamu");
   }
 
   // ==================== ROUTING ====================
@@ -278,10 +328,19 @@
       return;
     }
 
-    if (h === "#library") {
+    if (h === "#library" || h === "#library/history") {
       state.route = "library";
+      if (h === "#library/history") state.libraryTab = "history";
       showView("library");
       renderLibraryPage();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+
+    if (h === "#profil") {
+      state.route = "profil";
+      showView("profil");
+      renderProfilePage();
       window.scrollTo({ top: 0, behavior: "instant" });
       return;
     }
@@ -293,7 +352,7 @@
   }
 
   function showView(viewKey) {
-    ["home", "browse", "komik", "km-detail", "schedule", "library", "detail"].forEach((v) => {
+    ["home", "browse", "komik", "km-detail", "schedule", "library", "profil", "detail"].forEach((v) => {
       $(`view-${v}`).classList.toggle("hidden", v !== viewKey);
     });
     const navRoute = viewKey === "detail" ? "browse" : viewKey === "km-detail" ? "komik" : viewKey;
@@ -413,7 +472,8 @@
           ep: `Ep. ${ep.number}: ${titleCase(ep.title)}`,
           pct: readMap[epKey(s.id, ep.id)] || 0,
           hash: `#read/${s.id}/${ep.id}`,
-          external: false
+          external: false,
+          key: `o:${s.id}`
         };
       })
       .filter(Boolean);
@@ -424,7 +484,8 @@
       ep: h.chTitle,
       pct: readMap[epKey(`km-${h.slug}`, h.chId)] || 0,
       hash: `#kmread/${encodeURIComponent(h.slug)}/${encodeURIComponent(h.chId)}`,
-      external: true
+      external: true,
+      key: `m:${h.slug}`
     }));
     return orig.concat(manga).sort((a, b) => b.at - a.at);
   }
@@ -706,10 +767,16 @@
     $("km-page-label").textContent = `Halaman ${state.kmPage}`;
     $("km-prev-page").disabled = state.kmPage <= 1;
 
+    if (state.kmQuery && state.kmQuery.length < 2) {
+      sub.textContent = "Ketik minimal 2 huruf";
+      grid.innerHTML = `<div class="state-box"><strong>Kata kunci terlalu pendek</strong><span>Ketik minimal 2 huruf judul, misalnya "op" atau "clover".</span></div>`;
+      return;
+    }
+
     try {
       let data;
       if (state.kmQuery) {
-        sub.textContent = `Hasil pencarian untuk "${state.kmQuery}"`;
+        sub.textContent = `Mencari "${state.kmQuery}"...`;
         data = await kmFetch(`/search/?q=${encodeURIComponent(state.kmQuery)}`);
       } else {
         const cat = KM_CATS[state.kmCat] || KM_CATS.terbaru;
@@ -719,9 +786,17 @@
       if (reqId !== state.kmReqId) return;
       const items = (data.manga_list || []).filter((m) => m && m.title && m.endpoint);
       $("km-next-page").disabled = items.length === 0;
+      if (state.kmQuery) {
+        // fuzzy = server tidak menemukan judul persis, lalu mencari judul yang mirip (salah ketik)
+        sub.textContent = !items.length
+          ? `Hasil pencarian "${state.kmQuery}"`
+          : data.fuzzy
+          ? `Tidak ada yang persis "${state.kmQuery}". Ini ${items.length} judul yang mirip.`
+          : `${items.length} judul untuk "${state.kmQuery}"`;
+      }
       if (!items.length) {
         grid.innerHTML = state.kmQuery
-          ? `<div class="state-box"><strong>Tidak ada judul "${escapeHtml(state.kmQuery)}"</strong><span>Coba ejaan lain, atau cukup sebagian judul, misalnya "clover".</span></div>`
+          ? `<div class="state-box"><strong>Tidak ada judul "${escapeHtml(state.kmQuery)}"</strong><span>Coba sebagian judul saja (misalnya "clover" untuk Black Clover), judul asli Jepang/Korea, atau periksa ejaannya.</span></div>`
           : `<div class="state-box"><strong>Halaman ini kosong</strong><span>Kamu sudah sampai ujung daftar. Kembali ke halaman sebelumnya.</span></div>`;
         return;
       }
@@ -817,6 +892,17 @@
     const last = (state.kmHistory || []).find((h) => h.slug === s.slug);
     const lastEp = last && s.episodes.find((e) => e.id === last.chId);
 
+    // Judul diikuti: hitung chapter baru sejak kunjungan terakhir, lalu tandai sudah dilihat
+    const follow = state.kmFollows[s.slug];
+    const total = s.episodes.length;
+    const freshCount = follow && follow.seen ? Math.max(0, total - follow.seen) : 0;
+    state.kmFreshFrom = freshCount ? total - freshCount : total;
+    if (follow) {
+      Object.assign(follow, { title: s.title, cover: s.cover, type: s.type, total, seen: total, latest: latest ? latest.title : "" });
+      persist();
+      updateNavCounts();
+    }
+
     grid.innerHTML = `
       <div class="detail-poster panel">${kmImg(s.cover, "", 'width="300" height="420"')}</div>
       <div class="detail-info">
@@ -828,16 +914,33 @@
           ${latest ? `<div><dt>Terbaru</dt><dd>${escapeHtml(latest.title)}</dd></div>` : ""}
           ${s.author && s.author !== "-" ? `<div><dt>Kreator</dt><dd>${escapeHtml(s.author)}</dd></div>` : ""}
         </dl>
+        ${freshCount ? `<p class="fresh-note"><span class="day-stamp day-stamp-inline">Baru</span>${freshCount} chapter baru sejak terakhir kamu buka judul ini.</p>` : ""}
         ${s.synopsis ? `<p class="detail-synopsis">${escapeHtml(s.synopsis)}</p>` : ""}
         ${s.genres.length ? `<ul class="tag-list" aria-label="Genre">${s.genres.map((g) => `<li>${escapeHtml(g)}</li>`).join("")}</ul>` : ""}
         <div class="detail-actions">
           ${lastEp ? `<button type="button" class="btn-primary" data-km-go="${escapeHtml(lastEp.id)}">Lanjut ${escapeHtml(lastEp.title)}</button>` : ""}
           ${first ? `<button type="button" class="${lastEp ? "btn-secondary" : "btn-primary"}" data-km-go="${escapeHtml(first.id)}">Baca dari ${escapeHtml(first.title)}</button>` : ""}
           ${latest && latest !== first ? `<button type="button" class="btn-secondary" data-km-go="${escapeHtml(latest.id)}">Baca ${escapeHtml(latest.title)}</button>` : ""}
+          <button type="button" class="btn-secondary" id="km-follow-btn" aria-pressed="${Boolean(follow)}">${follow ? "Diikuti" : "Ikuti judul ini"}</button>
         </div>
       </div>`;
     grid.querySelectorAll("[data-km-go]").forEach((b) => {
       b.addEventListener("click", () => navigate(`#kmread/${encodeURIComponent(s.slug)}/${encodeURIComponent(b.dataset.kmGo)}`));
+    });
+    $("km-follow-btn").addEventListener("click", () => {
+      const btn = $("km-follow-btn");
+      if (state.kmFollows[s.slug]) {
+        delete state.kmFollows[s.slug];
+        showToast(`Berhenti mengikuti ${s.title}`);
+      } else {
+        state.kmFollows[s.slug] = { title: s.title, cover: s.cover, type: s.type, total, seen: total, latest: latest ? latest.title : "", at: Date.now() };
+        showToast(`${s.title} masuk Pustaka. Chapter baru akan ditandai.`);
+      }
+      const on = Boolean(state.kmFollows[s.slug]);
+      btn.textContent = on ? "Diikuti" : "Ikuti judul ini";
+      btn.setAttribute("aria-pressed", String(on));
+      persist();
+      updateNavCounts();
     });
     renderKmChapterList();
   }
@@ -860,12 +963,14 @@
       list.innerHTML = `<div class="state-box"><strong>Chapter ${escapeHtml(state.kmChFilter)} tidak ada</strong><span>Coba nomor lain. Judul ini punya chapter ${escapeHtml(s.episodes[0].number)} sampai ${escapeHtml(s.episodes[s.episodes.length - 1].number)}.</span></div>`;
       return;
     }
+    const freshFrom = typeof state.kmFreshFrom === "number" ? state.kmFreshFrom : s.episodes.length;
     list.innerHTML = eps
       .map((e) => {
         const pct = readMap[epKey(s.id, e.id)];
+        const isFresh = s.episodes.indexOf(e) >= freshFrom;
         return `
         <button type="button" class="km-ch-row${pct ? " is-read" : ""}" data-km-ch="${escapeHtml(e.id)}">
-          <span class="km-ch-title">${escapeHtml(e.title)}</span>
+          <span class="km-ch-title">${escapeHtml(e.title)}${isFresh ? ` <span class="day-stamp day-stamp-inline">Baru</span>` : ""}</span>
           <span class="km-ch-state">${pct ? "Sudah dibaca" : "Baca"}</span>
         </button>`;
       })
@@ -900,6 +1005,213 @@
       if (state.readerOpen) closeReaderInternal();
       navigate(`#km/${encodeURIComponent(slug)}`);
     }
+  }
+
+  // ==================== JUDUL DIIKUTI: CEK CHAPTER BARU ====================
+  // Sekali per sesi, ambil detail tiap judul yang diikuti (maks. 3 sekaligus) dan
+  // perbarui jumlah chapter-nya. Selisih dengan "seen" = chapter baru.
+  let followRefreshDone = false;
+  async function refreshFollowUpdates() {
+    if (followRefreshDone || !KM_API) return;
+    followRefreshDone = true;
+    const slugs = Object.keys(state.kmFollows);
+    let changed = false;
+    for (let i = 0; i < slugs.length; i += 3) {
+      const batch = slugs.slice(i, i + 3);
+      const results = await Promise.allSettled(batch.map((slug) => kmLoadSeries(slug)));
+      results.forEach((r, j) => {
+        const f = state.kmFollows[batch[j]];
+        if (r.status !== "fulfilled" || !f) return;
+        const s = r.value;
+        const latest = s.episodes[s.episodes.length - 1];
+        if (f.total !== s.episodes.length) changed = true;
+        f.total = s.episodes.length;
+        f.latest = latest ? latest.title : f.latest;
+        f.cover = s.cover || f.cover;
+        if (!f.seen) f.seen = f.total;
+      });
+    }
+    if (changed) {
+      persist();
+      updateNavCounts();
+      if (state.route === "library" && state.libraryTab === "favorites") renderLibraryPage();
+    }
+  }
+
+  // ==================== PEMBACA ONLINE (data nyata dari server) ====================
+  // Id acak per browser, bukan data pribadi. Dikirim tiap 45 detik selama tab terlihat.
+  function visitorId() {
+    try {
+      let id = localStorage.getItem("tintapress_vid");
+      if (!id || !/^[a-z0-9-]{12,40}$/.test(id)) {
+        id = (crypto.randomUUID ? crypto.randomUUID() : `v-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`).toLowerCase();
+        localStorage.setItem("tintapress_vid", id);
+      }
+      return id;
+    } catch {
+      return "";
+    }
+  }
+
+  const fmtNum = (n) => Number(n).toLocaleString("id-ID");
+
+  function renderReaderStats() {
+    const st = state.stats;
+    const ok = typeof st.online === "number";
+    $("online-chip").classList.toggle("hidden", !ok);
+    $("readers-strip").classList.toggle("hidden", !ok);
+    if (!ok) return;
+    $("online-chip-num").textContent = fmtNum(st.online);
+    const since = st.since ? new Date(st.since).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "";
+    $("readers-strip-text").textContent = `${fmtNum(st.online)} sedang online, ${fmtNum(st.today)} pengunjung hari ini, ${fmtNum(st.total)} pengunjung sejak ${since}.`;
+    if (state.route === "profil") renderProfileReaders();
+  }
+
+  async function pingPresence() {
+    if (!KM_API || document.visibilityState === "hidden") return;
+    const id = visitorId();
+    try {
+      const res = await fetch(`${KM_API}/presence?id=${encodeURIComponent(id)}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(String(res.status));
+      const d = await res.json();
+      if (!d || typeof d.online !== "number") throw new Error("format");
+      state.stats = { online: d.online, today: d.today, total: d.total, since: d.since };
+    } catch {
+      // Server lama (belum punya /presence) atau mati: sembunyikan angka, jangan tebak
+      state.stats = { online: null, today: null, total: null };
+    }
+    renderReaderStats();
+  }
+
+  // ==================== PROFIL ====================
+  function readingStats() {
+    const read = state.progress.read || {};
+    const keys = Object.keys(read);
+    const opened = keys.length;
+    const finished = keys.filter((k) => read[k] >= 80).length;
+    const mangaOpened = keys.filter((k) => k.startsWith("km-")).length;
+    const follows = Object.keys(state.savedSeries).length + Object.keys(state.kmFollows).length;
+    const saved = Object.keys(state.bookmarks).filter((k) => state.bookmarks[k]).length;
+    const mine = new Set([state.profile.name || "", "Pembaca"].filter(Boolean));
+    const comments = Object.values(state.comments).reduce((n, list) => n + (list || []).filter((c) => mine.has(c.author)).length, 0);
+    return [
+      { label: "Episode & chapter dibuka", value: opened },
+      { label: "Selesai dibaca (80% ke atas)", value: finished },
+      { label: "Di antaranya chapter manga", value: mangaOpened },
+      { label: "Judul diikuti", value: follows },
+      { label: "Episode disimpan", value: saved },
+      { label: "Komentar ditulis", value: comments }
+    ];
+  }
+
+  function renderProfileReaders() {
+    const box = $("profile-readers");
+    const st = state.stats;
+    if (typeof st.online !== "number") {
+      box.innerHTML = `<div class="state-box state-quiet"><span>Jumlah pembaca belum tersedia. Angka ini muncul setelah server manga terhubung.</span></div>`;
+      return;
+    }
+    const since = st.since ? new Date(st.since).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "";
+    box.innerHTML = [
+      { label: "Sedang online", value: st.online, live: true },
+      { label: "Pengunjung hari ini", value: st.today },
+      { label: `Pengunjung sejak ${since}`, value: st.total }
+    ]
+      .map((x) => `<div class="stat-cell"><dt>${x.live ? '<span class="live-dot" aria-hidden="true"></span>' : ""}${escapeHtml(x.label)}</dt><dd>${fmtNum(x.value)}</dd></div>`)
+      .join("");
+  }
+
+  function prefGroupHtml(label, name, options, current) {
+    return `
+      <fieldset class="pref-row">
+        <legend class="field-label">${label}</legend>
+        <div class="seg" role="radiogroup" aria-label="${label}">
+          ${options
+            .map(
+              (o) => `<button type="button" class="seg-btn${String(o.value) === String(current) ? " active" : ""}" role="radio" aria-checked="${String(o.value) === String(current)}" data-pref="${name}" data-val="${o.value}">${o.label}</button>`
+            )
+            .join("")}
+        </div>
+      </fieldset>`;
+  }
+
+  function renderProfilePage() {
+    const name = state.profile.name || "";
+    $("profile-initial").textContent = profileInitial();
+    $("profile-title").textContent = name || "Pembaca TintaPress";
+    $("profile-name-input").value = name;
+    const since = new Date(state.profile.since || Date.now()).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+    $("profile-since").textContent = `Membaca di perangkat ini sejak ${since}`;
+    document.title = `Profil | TintaPress`;
+
+    $("profile-stats").innerHTML = readingStats()
+      .map((x) => `<div class="stat-cell"><dt>${escapeHtml(x.label)}</dt><dd>${fmtNum(x.value)}</dd></div>`)
+      .join("");
+
+    $("profile-prefs").innerHTML =
+      prefGroupHtml("Mode baca", "readerMode", [{ value: "scroll", label: "Gulir" }, { value: "flip", label: "Per halaman" }], state.readerMode) +
+      prefGroupHtml("Latar pembaca", "readerTheme", READER_THEMES.map((t) => ({ value: t.key, label: t.label[0].toUpperCase() + t.label.slice(1) })), state.readerTheme) +
+      prefGroupHtml("Lebar halaman", "readerWidth", READER_WIDTHS.map((w) => ({ value: w.px, label: w.label })), state.readerWidth) +
+      prefGroupHtml("Tampilan situs", "siteTheme", [{ value: "light", label: "Terang" }, { value: "dark", label: "Malam" }], state.siteTheme);
+
+    $("profile-prefs").querySelectorAll("[data-pref]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.pref;
+        const val = btn.dataset.val;
+        if (key === "readerWidth") state.readerWidth = Number(val);
+        else if (key === "siteTheme") {
+          state.siteTheme = val;
+          applySiteTheme();
+        } else state[key] = val;
+        persist();
+        applyReaderPrefs();
+        renderProfilePage();
+        const again = $("profile-prefs").querySelector(`[data-pref="${key}"][data-val="${val}"]`);
+        if (again) again.focus();
+      });
+    });
+
+    renderProfileReaders();
+    const wipe = $("wipe-data-btn");
+    wipe.dataset.armed = "";
+    wipe.textContent = "Hapus semua data";
+  }
+
+  // Cadangan: semua data lokal dalam satu file JSON
+  function exportData() {
+    const payload = {
+      app: "tintapress",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      data: JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `tintapress-cadangan-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    showToast("Cadangan diunduh");
+  }
+
+  function importData(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ""));
+        const data = parsed && parsed.app === "tintapress" ? parsed.data : null;
+        if (!data || typeof data !== "object") throw new Error("bukan cadangan TintaPress");
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        showToast("Cadangan dipulihkan. Memuat ulang...");
+        setTimeout(() => window.location.reload(), 700);
+      } catch (err) {
+        showToast(`File tidak bisa dipakai: ${err.message}`);
+      }
+    };
+    reader.onerror = () => showToast("File tidak bisa dibaca");
+    reader.readAsText(file);
   }
 
   // ==================== VIEW 2: JELAJAH ====================
@@ -968,19 +1280,94 @@
 
     if (state.libraryTab === "favorites") {
       const favs = getAllSeries().filter((s) => state.savedSeries[s.id]);
-      box.innerHTML = favs.length
-        ? `<div class="comic-grid">${favs.map(comicCardHtml).join("")}</div>`
-        : empty("Belum ada komik favorit", "Buka halaman serial mana pun lalu tekan Simpan ke pustaka.");
+      // Manga diikuti: yang punya chapter baru tampil paling depan
+      const follows = Object.entries(state.kmFollows)
+        .map(([slug, f]) => ({ slug, ...f, fresh: Math.max(0, (f.total || 0) - (f.seen || 0)) }))
+        .sort((a, b) => b.fresh - a.fresh || (b.at || 0) - (a.at || 0));
+      if (!favs.length && !follows.length) {
+        box.innerHTML = empty("Belum ada judul yang diikuti", "Buka komik orisinal lalu tekan Simpan ke pustaka, atau buka manga lalu tekan Ikuti judul ini. Chapter barunya akan ditandai di sini.");
+        return;
+      }
+      box.innerHTML = `
+        ${
+          follows.length
+            ? `<h2 class="lib-sub">Manga diikuti</h2>
+               <div class="comic-grid">${follows
+                 .map(
+                   (f) => `
+                <article class="comic-card" data-open-km="${escapeHtml(f.slug)}" tabindex="0" aria-label="${escapeHtml(f.title)}${f.fresh ? `, ${f.fresh} chapter baru` : ""}">
+                  <div class="comic-thumb">
+                    ${kmImg(f.cover, "", 'width="300" height="420"')}
+                    ${f.fresh ? `<span class="day-stamp">+${f.fresh} baru</span>` : ""}
+                  </div>
+                  <div class="comic-card-body">
+                    <h3 class="comic-card-title">${escapeHtml(f.title)}</h3>
+                    <span class="comic-card-genre">${escapeHtml(f.type || "Manga")}</span>
+                    ${f.latest ? `<span class="comic-card-ep">${escapeHtml(f.latest)}</span>` : ""}
+                  </div>
+                </article>`
+                 )
+                 .join("")}</div>`
+            : ""
+        }
+        ${favs.length ? `<h2 class="lib-sub">Komik orisinal</h2><div class="comic-grid">${favs.map(comicCardHtml).join("")}</div>` : ""}`;
       bindComicCards(box);
+      bindKmCards(box);
+      refreshFollowUpdates();
       return;
     }
 
     if (state.libraryTab === "history") {
       const items = combinedHistory();
-      box.innerHTML = items.length
-        ? `<div class="resume-grid">${items.map(resumeCardHtml).join("")}</div>`
-        : empty("Riwayat masih kosong", "Episode dan chapter yang kamu buka akan muncul di sini.");
+      if (!items.length) {
+        box.innerHTML = empty("Riwayat masih kosong", "Episode dan chapter yang kamu buka akan muncul di sini, dikelompokkan per hari.");
+        return;
+      }
+      // Kelompokkan per hari baca (tanggal lokal perangkat)
+      const dayStart = (t) => {
+        const d = new Date(t);
+        d.setHours(0, 0, 0, 0);
+        return d.getTime();
+      };
+      const today0 = dayStart(Date.now());
+      const groupOf = (at) => {
+        const diff = Math.round((today0 - dayStart(at || 0)) / 86400000);
+        if (diff <= 0) return "Hari ini";
+        if (diff === 1) return "Kemarin";
+        if (diff < 7) return "Minggu ini";
+        return "Lebih lama";
+      };
+      const groups = [];
+      items.forEach((it) => {
+        const g = groupOf(it.at);
+        let bucket = groups.find((x) => x.label === g);
+        if (!bucket) groups.push((bucket = { label: g, items: [] }));
+        bucket.items.push(it);
+      });
+      box.innerHTML = groups
+        .map(
+          (g) => `
+          <section class="history-group" aria-label="${g.label}">
+            <h2 class="lib-sub">${g.label}</h2>
+            <div class="resume-grid">${g.items
+              .map(
+                (it) => `<div class="history-item">${resumeCardHtml(it)}<button type="button" class="history-remove" data-forget="${escapeHtml(it.key)}" aria-label="Hapus ${escapeHtml(it.title)} dari riwayat">Hapus</button></div>`
+              )
+              .join("")}</div>
+          </section>`
+        )
+        .join("");
       bindResume(box);
+      box.querySelectorAll("[data-forget]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const [kind, id] = [btn.dataset.forget.slice(0, 1), btn.dataset.forget.slice(2)];
+          if (kind === "o") state.progress.history = (state.progress.history || []).filter((h) => h.seriesId !== id);
+          else state.kmHistory = (state.kmHistory || []).filter((h) => h.slug !== id);
+          persist();
+          showToast("Dihapus dari riwayat");
+          renderLibraryPage();
+        });
+      });
       return;
     }
 
@@ -1504,6 +1891,7 @@
     const s = readerSeries();
     const ep = s && s.episodes[state.readerEpIdx];
     if (!s || !ep) return;
+    if (!$("comment-name").value && state.profile.name) $("comment-name").value = state.profile.name;
     const k = epKey(s.id, ep.id);
     const list = state.comments[k] || [];
     $("comments-count-label").textContent = list.length ? `${list.length} komentar` : "";
@@ -1630,6 +2018,7 @@
     state.siteTheme = state.siteTheme === "light" ? "dark" : "light";
     applySiteTheme();
     persist();
+    if (state.route === "profil") renderProfilePage();
   });
 
   document.querySelectorAll("[data-route]").forEach((btn) => {
@@ -1690,15 +2079,24 @@
     renderKmDirectoryPage();
   });
   let kmSearchDebounce = null;
+  const runKmSearch = (val) => {
+    clearTimeout(kmSearchDebounce);
+    if (val === state.kmQuery) return;
+    state.kmQuery = val;
+    state.kmPage = 1;
+    renderKmDirectoryPage();
+  };
   $("km-search").addEventListener("input", (e) => {
     clearTimeout(kmSearchDebounce);
     const val = e.target.value.trim();
-    kmSearchDebounce = setTimeout(() => {
-      if (val === state.kmQuery) return;
-      state.kmQuery = val;
-      state.kmPage = 1;
-      renderKmDirectoryPage();
-    }, 500);
+    kmSearchDebounce = setTimeout(() => runKmSearch(val), 600);
+  });
+  // Enter = cari sekarang tanpa menunggu jeda ketik
+  $("km-search").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      runKmSearch(e.target.value.trim());
+    }
   });
   $("km-prev-page").addEventListener("click", () => {
     if (state.kmPage > 1) {
@@ -1792,6 +2190,7 @@
 
   const toggleMode = () => {
     state.readerMode = state.readerMode === "scroll" ? "flip" : "scroll";
+    persist();
     renderReaderStrip();
   };
   $("hud-mode-btn").addEventListener("click", toggleMode);
@@ -1811,14 +2210,11 @@
   $("hud-dim-btn").addEventListener("click", cycleDim);
   $("sheet-dim-btn").addEventListener("click", cycleDim);
 
-  const rThemes = [{ key: "sumi", label: "gelap" }, { key: "paper", label: "kertas" }, { key: "midnight", label: "biru malam" }];
   const cycleReaderTheme = () => {
-    const idx = rThemes.findIndex((t) => t.key === state.readerTheme);
-    const next = rThemes[(idx + 1) % rThemes.length];
-    state.readerTheme = next.key;
-    readerView.dataset.theme = next.key;
-    $("hud-theme-btn").textContent = `Latar ${next.label}`;
-    $("sheet-theme-btn").textContent = `Latar: ${next.label}`;
+    const idx = READER_THEMES.findIndex((t) => t.key === state.readerTheme);
+    state.readerTheme = READER_THEMES[(idx + 1) % READER_THEMES.length].key;
+    persist();
+    applyReaderPrefs();
   };
   $("hud-theme-btn").addEventListener("click", cycleReaderTheme);
   $("sheet-theme-btn").addEventListener("click", cycleReaderTheme);
@@ -1855,11 +2251,8 @@
   document.querySelectorAll("[data-width]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.readerWidth = Number(btn.dataset.width);
-      document.documentElement.style.setProperty("--reader-width", `${state.readerWidth}px`);
-      document.querySelectorAll("[data-width]").forEach((b) => {
-        b.classList.toggle("active", b === btn);
-        b.setAttribute("aria-pressed", String(b === btn));
-      });
+      persist();
+      applyReaderPrefs();
     });
   });
 
@@ -1878,7 +2271,7 @@
     const ep = s.episodes[state.readerEpIdx];
     const k = epKey(s.id, ep.id);
     state.comments[k] = state.comments[k] || [];
-    const author = ($("comment-name").value || "").trim() || "Pembaca";
+    const author = ($("comment-name").value || "").trim() || state.profile.name || "Pembaca";
     const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
     state.comments[k].unshift({ author, text, time: now });
     $("note-input").value = "";
@@ -1923,6 +2316,54 @@
     }
   });
 
+  // ----- Profil -----
+  $("profile-name-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = $("profile-name-input").value.replace(/\s+/g, " ").trim().slice(0, 24);
+    state.profile.name = name;
+    persist();
+    updateProfileButton();
+    renderProfilePage();
+    $("comment-name").value = name;
+    showToast(name ? `Nama disimpan: ${name}` : "Nama dikosongkan");
+  });
+  $("export-data-btn").addEventListener("click", exportData);
+  $("import-data-input").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (file) importData(file);
+    e.target.value = "";
+  });
+  // Hapus semua: tekan dua kali (tombol berubah jadi konfirmasi dulu)
+  $("wipe-data-btn").addEventListener("click", () => {
+    const btn = $("wipe-data-btn");
+    if (!btn.dataset.armed) {
+      btn.dataset.armed = "1";
+      btn.textContent = "Yakin? Tekan sekali lagi untuk menghapus";
+      return;
+    }
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      /* ignore */
+    }
+    showToast("Semua data di perangkat ini dihapus. Memuat ulang...");
+    setTimeout(() => window.location.reload(), 700);
+  });
+  $("wipe-data-btn").addEventListener("blur", () => {
+    const btn = $("wipe-data-btn");
+    btn.dataset.armed = "";
+    btn.textContent = "Hapus semua data";
+  });
+
+  // ----- Pembaca online: kirim sinyal tiap 45 detik selama tab terlihat -----
+  pingPresence();
+  setInterval(pingPresence, 45000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") pingPresence();
+  });
+
   applySiteTheme();
+  applyReaderPrefs();
+  updateProfileButton();
   applyHash(window.location.hash || "#home");
 })();
